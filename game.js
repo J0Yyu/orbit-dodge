@@ -1,0 +1,7550 @@
+(() => {
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const root = document.documentElement;
+  const scoreLabelEl = document.getElementById("scoreLabel");
+  const bestLabelEl = document.getElementById("bestLabel");
+  const scoreEl = document.getElementById("scoreValue");
+  const bestEl = document.getElementById("bestValue");
+  const dustEl = document.getElementById("dustValue");
+  const menuDustEl = document.getElementById("menuDustValue");
+  const shopDustEl = document.getElementById("shopDustValue");
+  const sectorPill = document.getElementById("sectorPill");
+  const campaignProgressBar = document.getElementById("campaignProgressBar");
+  const campaignStageLabel = document.getElementById("campaignStageLabel");
+  const campaignPctLabel = document.getElementById("campaignPctLabel");
+  const campaignFill = document.getElementById("campaignFill");
+  const titanBar = document.getElementById("titanBar");
+  const titanLabel = document.getElementById("titanLabel");
+  const titanFill = document.getElementById("titanFill");
+  const modeStatusBar = document.getElementById("modeStatusBar");
+  const modeStatusLabel = document.getElementById("modeStatusLabel");
+  const modeStatusValue = document.getElementById("modeStatusValue");
+  const bossBar = document.getElementById("bossBar");
+  const bossOrbsLeftEl = document.getElementById("bossOrbsLeft");
+  const bossFill = document.getElementById("bossFill");
+  const overdriveBadge = document.getElementById("overdriveBadge");
+  const echoBadge = document.getElementById("echoBadge");
+  const comboBadge = document.getElementById("comboBadge");
+  const powerupBar = document.getElementById("powerupBar");
+  const powerupLabel = document.getElementById("powerupLabel");
+  const powerupFill = document.getElementById("powerupFill");
+  const milestoneToast = document.getElementById("milestoneToast");
+  const milestoneSub = document.getElementById("milestoneSub");
+  const milestoneName = document.getElementById("milestoneName");
+
+  const startOverlay = document.getElementById("startOverlay");
+  const gameOverOverlay = document.getElementById("gameOverOverlay");
+  const gameOverSectorEl = document.getElementById("gameOverSector");
+  const pauseOverlay = document.getElementById("pauseOverlay");
+  const hangarOverlay = document.getElementById("hangarOverlay");
+  const startMissionsEl = document.getElementById("startMissions");
+  const gameOverMissionsEl = document.getElementById("gameOverMissions");
+  const upgradesListEl = document.getElementById("upgradesList");
+  const skinsGridEl = document.getElementById("skinsGrid");
+  const coreSkinsGridEl = document.getElementById("coreSkinsGrid");
+  const modeSelectorEl = document.getElementById("modeSelector");
+  const modeDescEl = document.getElementById("modeDesc");
+  const modeCueEl = document.getElementById("modeCue");
+  const menuExtrasEl = document.getElementById("menuExtras");
+  const toggleExtrasBtn = document.getElementById("toggleExtrasBtn");
+  const menuSecondaryRow = document.getElementById("menuSecondaryRow");
+  const menuRankStrip = document.getElementById("menuRankStrip");
+  const tutorialBanner = document.getElementById("tutorialBanner");
+  const tutorialStepTag = document.getElementById("tutorialStepTag");
+  const tutorialGoalText = document.getElementById("tutorialGoalText");
+  const skipTutorialBtn = document.getElementById("skipTutorialBtn");
+
+  const menuRankBadge = document.getElementById("menuRankBadge");
+  const menuStarsBadge = document.getElementById("menuStarsBadge");
+  const menuTrophyCount = document.getElementById("menuTrophyCount");
+  const streakBadge = document.getElementById("streakBadge");
+  const overRankLabel = document.getElementById("overRankLabel");
+  const overXpGain = document.getElementById("overXpGain");
+  const overXpFill = document.getElementById("overXpFill");
+
+  const finalScoreLabelEl = document.getElementById("finalScoreLabel");
+  const finalBestLabelEl = document.getElementById("finalBestLabel");
+  const finalScoreEl = document.getElementById("finalScore");
+  const finalBestEl = document.getElementById("finalBest");
+  const runSummaryEl = document.getElementById("runSummary");
+  const nudgeTag = document.getElementById("nudgeTag");
+
+  const campaignOverlay = document.getElementById("campaignOverlay");
+  const campaignModeSelectorEl = document.getElementById("campaignModeSelector");
+  const campaignModeSubEl = document.getElementById("campaignModeSub");
+  const campaignGridEl = document.getElementById("campaignGrid");
+  const campaignTotalStarsEl = document.getElementById("campaignTotalStars");
+  const closeCampaignBtn = document.getElementById("closeCampaignBtn");
+
+  const victoryOverlay = document.getElementById("victoryOverlay");
+  const victorySectorLabel = document.getElementById("victorySectorLabel");
+  const victoryChecklistEl = document.getElementById("victoryChecklist");
+  const victoryRewardText = document.getElementById("victoryRewardText");
+  const vStar1 = document.getElementById("vStar1");
+  const vStar2 = document.getElementById("vStar2");
+  const vStar3 = document.getElementById("vStar3");
+  const nextLevelBtn = document.getElementById("nextLevelBtn");
+  const replayLevelBtn = document.getElementById("replayLevelBtn");
+  const victoryMapBtn = document.getElementById("victoryMapBtn");
+
+  const trophiesOverlay = document.getElementById("trophiesOverlay");
+  const trophiesListEl = document.getElementById("trophiesList");
+  const trophyUnlockedCountEl = document.getElementById("trophyUnlockedCount");
+  const openTrophiesBtn = document.getElementById("openTrophiesBtn");
+  const closeTrophiesBtn = document.getElementById("closeTrophiesBtn");
+
+  const dailyTrialBtn = document.getElementById("dailyTrialBtn");
+  const dailyTrialLabel = document.getElementById("dailyTrialLabel");
+  const dailyCountdown = document.getElementById("dailyCountdown");
+  const menuChestBtn = document.getElementById("menuChestBtn");
+  const menuChestText = document.getElementById("menuChestText");
+  const hangarAlertDot = document.getElementById("hangarAlertDot");
+  const overHangarDot = document.getElementById("overHangarDot");
+  const openRanksBtn = document.getElementById("openRanksBtn");
+
+  const chestOverlay = document.getElementById("chestOverlay");
+  const chestEyebrow = document.getElementById("chestEyebrow");
+  const chestTitle = document.getElementById("chestTitle");
+  const chestBoxBtn = document.getElementById("chestBoxBtn");
+  const chestEmoji = document.getElementById("chestEmoji");
+  const chestTapHint = document.getElementById("chestTapHint");
+  const chestRarityTag = document.getElementById("chestRarityTag");
+  const chestRewardDesc = document.getElementById("chestRewardDesc");
+  const closeChestBtn = document.getElementById("closeChestBtn");
+
+  const leaderboardOverlay = document.getElementById("leaderboardOverlay");
+  const ranksModeLabel = document.getElementById("ranksModeLabel");
+  const passTierChip = document.getElementById("passTierChip");
+  const tabRanksBtn = document.getElementById("tabRanksBtn");
+  const tabPassBtn = document.getElementById("tabPassBtn");
+  const ranksListEl = document.getElementById("ranksList");
+  const passListEl = document.getElementById("passList");
+  const closeRanksBtn = document.getElementById("closeRanksBtn");
+
+  const rivalNudgeEl = document.getElementById("rivalNudge");
+  const failTipEl = document.getElementById("failTip");
+  const overChestLabel = document.getElementById("overChestLabel");
+  const overUpgradeHint = document.getElementById("overUpgradeHint");
+  const openChestBtn = document.getElementById("openChestBtn");
+
+  const startBtn = document.getElementById("startBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const reviveBtn = document.getElementById("reviveBtn");
+  const changeModeBtn = document.getElementById("changeModeBtn");
+  const pauseBtn = document.getElementById("pauseBtn");
+  const resumeBtn = document.getElementById("resumeBtn");
+  const pauseRestartBtn = document.getElementById("pauseRestartBtn");
+  const pauseMenuBtn = document.getElementById("pauseMenuBtn");
+  const openHangarBtn = document.getElementById("openHangarBtn");
+  const gameOverHangarBtn = document.getElementById("gameOverHangarBtn");
+  const closeHangarBtn = document.getElementById("closeHangarBtn");
+  const tabUpgradesBtn = document.getElementById("tabUpgradesBtn");
+  const tabSkinsBtn = document.getElementById("tabSkinsBtn");
+  const tabCoreSkinsBtn = document.getElementById("tabCoreSkinsBtn");
+  const musicBtn = document.getElementById("musicBtn");
+  const hapticBtn = document.getElementById("hapticBtn");
+  const motionBtn = document.getElementById("motionBtn");
+  const soundBtn = document.getElementById("soundBtn");
+
+  const DUST_KEY = "orbit_dodge_stardust_v2";
+  const SKINS_KEY = "orbit_dodge_skins_v2";
+  const EQUIPPED_SKIN_KEY = "orbit_dodge_equipped_skin_v2";
+  const CORE_SKINS_KEY = "orbit_dodge_core_skins_v2";
+  const EQUIPPED_CORE_SKIN_KEY = "orbit_dodge_equipped_core_skin_v2";
+  const UPGRADES_KEY = "orbit_dodge_upgrades_v2";
+  const XP_KEY = "orbit_dodge_xp_v1";
+  const STREAK_KEY = "orbit_dodge_streak_v1";
+  const MISSIONS_KEY = "orbit_dodge_missions_v1";
+  const HAPTIC_KEY = "orbit_dodge_haptic_v1";
+  const MOTION_KEY = "orbit_dodge_reduced_motion_v1";
+  const SOUND_KEY = "orbit_dodge_sound_v1";
+  const MUSIC_KEY = "orbit_dodge_music_v1";
+  const CAMPAIGN_KEY = "orbit_dodge_campaign_v1";
+  const TROPHIES_KEY = "orbit_dodge_trophies_v1";
+  const CHEST_KEY = "orbit_dodge_chest_v1";
+  const PASS_KEY = "orbit_dodge_pass_v1";
+  const TUTORIAL_KEY = "orbit_dodge_tutorial_done_v1";
+  const FIRST_RUN_KEY = "orbit_dodge_first_run_v1";
+  const TWO_PI = Math.PI * 2;
+  const REVIVE_COST = 15;
+
+  // --- 6 Distinct Game Modes (Crisp One-Line Goal + Clear How-It-Plays Cue) ---
+  const MODES = {
+    campaign: {
+      id: "campaign",
+      name: "CAMPAIGN",
+      cta: "SELECT SECTOR",
+      desc: "Clear 15 short stages and earn up to 3 stars on each.",
+      cue: "HOW IT PLAYS: Tap / Click or press Space / ↑ ↓ to swap rings — dodge red, grab gold.",
+      bestKey: "orbit_dodge_best_campaign_v1",
+    },
+    classic: {
+      id: "classic",
+      name: "CLASSIC",
+      cta: "PLAY CLASSIC",
+      desc: "Survive as long as you can as the arena speeds up and evolves.",
+      cue: "HOW IT PLAYS: Swap between the 2 rings to dodge hazards and collect gold orbs.",
+      bestKey: "orbit_dodge_best_v1",
+    },
+    titan: {
+      id: "titan",
+      name: "TITAN SLAYER",
+      cta: "HUNT TITANS",
+      desc: "Defeat giant center bosses by charging and firing your railgun.",
+      cue: "HOW IT PLAYS: Dodge until 100% charged, then swap to the Inner Ring's cyan target zone to fire.",
+      bestKey: "orbit_dodge_best_titan_v1",
+    },
+    chroma: {
+      id: "chroma",
+      name: "CHROMA SHATTER",
+      cta: "PLAY CHROMA",
+      desc: "Match each incoming wall's randomized ring color & shape to smash through it.",
+      cue: "HOW IT PLAYS: Colors randomize every run & shift! Inner = ◆ solid, Outer = ▲ dashed.",
+      bestKey: "orbit_dodge_best_chroma_v1",
+    },
+    dual: {
+      id: "dual",
+      name: "DUAL-CORE",
+      cta: "PLAY DUAL-CORE",
+      desc: "Pilot two linked orbs on opposite sides and keep both alive.",
+      cue: "HOW IT PLAYS: One tap or Space swaps both orbs between rings at the same time.",
+      bestKey: "orbit_dodge_best_dual_v1",
+    },
+    hunter: {
+      id: "hunter",
+      name: "ORBIT HUNTER",
+      cta: "PLAY HUNTER",
+      desc: "Ram rogue drones across escalating waves before your fuel runs out.",
+      cue: "HOW IT PLAYS: Swap rings to line up and slam drones for fuel — watch out for red mines.",
+      bestKey: "orbit_dodge_best_hunter_v1",
+    },
+  };
+
+  // --- 15 Handcrafted Campaign Levels (3-Star Mastery across 10 Cosmic Biomes) ---
+  const CAMPAIGN_LEVELS = [
+    { id: 1, name: "FIRST LIGHT", biome: 0, sectorIdx: 0, duration: 26, speed: 1.78, spawnRate: 1.22, features: { flares: false, warpGates: false, pulseWaves: false, phantom: false }, isBoss: false, star3Text: "Collect 6 Orbs", star3Type: "orbs", star3Target: 6, dustReward: 30 },
+    { id: 2, name: "DRIFT CORRIDOR", biome: 6, sectorIdx: 0, duration: 30, speed: 1.98, spawnRate: 1.06, features: { flares: false, warpGates: true, pulseWaves: false, phantom: false }, isBoss: false, star3Text: "Collect 8 Orbs", star3Type: "orbs", star3Target: 8, dustReward: 35 },
+    { id: 3, name: "ION SURGE", biome: 1, sectorIdx: 1, duration: 32, speed: 2.15, spawnRate: 0.96, features: { flares: true, warpGates: true, pulseWaves: false, phantom: false }, isBoss: false, star3Text: "2 Close Calls", star3Type: "closeCalls", star3Target: 2, dustReward: 40 },
+    { id: 4, name: "SOLAR CORONA", biome: 3, sectorIdx: 1, duration: 34, speed: 2.4, spawnRate: 0.8, features: { flares: true, warpGates: true, pulseWaves: true, phantom: false }, isBoss: false, star3Text: "Collect 10 Orbs", star3Type: "orbs", star3Target: 10, dustReward: 45 },
+    { id: 5, name: "TITAN MK.I", biome: 8, sectorIdx: 4, duration: 0, speed: 2.25, spawnRate: 1.0, features: { flares: true, warpGates: false, pulseWaves: true, phantom: false }, isBoss: true, bossName: "TITAN MK.I", bossHp: 100, star3Text: "Beat in under 45s", star3Type: "bossTime", star3Target: 45, dustReward: 70 },
+    { id: 6, name: "WARP VELOCITY", biome: 2, sectorIdx: 2, duration: 34, speed: 2.55, spawnRate: 0.78, features: { flares: false, warpGates: true, pulseWaves: true, phantom: false }, isBoss: false, star3Text: "3 Close Calls", star3Type: "closeCalls", star3Target: 3, dustReward: 50 },
+    { id: 7, name: "GRAVITY RIFT", biome: 9, sectorIdx: 2, duration: 36, speed: 2.65, spawnRate: 0.74, features: { flares: true, warpGates: true, pulseWaves: true, phantom: false }, isBoss: false, star3Text: "Collect 12 Orbs", star3Type: "orbs", star3Target: 12, dustReward: 55 },
+    { id: 8, name: "PRISM PHANTOM", biome: 7, sectorIdx: 3, duration: 36, speed: 2.72, spawnRate: 0.72, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "3 Close Calls", star3Type: "closeCalls", star3Target: 3, dustReward: 60 },
+    { id: 9, name: "ECLIPSE BURN", biome: 3, sectorIdx: 6, duration: 38, speed: 2.82, spawnRate: 0.68, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "Collect 14 Orbs", star3Type: "orbs", star3Target: 14, dustReward: 65 },
+    { id: 10, name: "SOLAR LEVIATHAN", biome: 8, sectorIdx: 4, duration: 0, speed: 2.5, spawnRate: 0.88, features: { flares: true, warpGates: false, pulseWaves: true, phantom: true }, isBoss: true, bossName: "SOLAR LEVIATHAN", bossHp: 150, star3Text: "Beat in under 55s", star3Type: "bossTime", star3Target: 55, dustReward: 95 },
+    { id: 11, name: "CYBER TUNNEL", biome: 4, sectorIdx: 5, duration: 38, speed: 2.9, spawnRate: 0.65, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "4 Close Calls", star3Type: "closeCalls", star3Target: 4, dustReward: 70 },
+    { id: 12, name: "HYPER MATRIX", biome: 6, sectorIdx: 5, duration: 40, speed: 3.0, spawnRate: 0.62, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "Collect 15 Orbs", star3Type: "orbs", star3Target: 15, dustReward: 75 },
+    { id: 13, name: "VOID VORTEX", biome: 9, sectorIdx: 7, duration: 40, speed: 3.1, spawnRate: 0.6, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "5 Close Calls", star3Type: "closeCalls", star3Target: 5, dustReward: 85 },
+    { id: 14, name: "EVENT HORIZON", biome: 5, sectorIdx: 6, duration: 42, speed: 3.22, spawnRate: 0.57, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "Collect 16 Orbs", star3Type: "orbs", star3Target: 16, dustReward: 95 },
+    { id: 15, name: "OMEGA SINGULARITY", biome: 5, sectorIdx: 7, duration: 0, speed: 2.75, spawnRate: 0.78, features: { flares: true, warpGates: false, pulseWaves: true, phantom: true }, isBoss: true, bossName: "OMEGA SINGULARITY", bossHp: 200, star3Text: "Beat in under 65s", star3Type: "bossTime", star3Target: 65, dustReward: 150 },
+  ];
+
+  // --- 12 Permanent Achievement Trophies ---
+  const TROPHIES = [
+    { id: "first_clear", icon: "🌟", name: "First Light", desc: "Clear Campaign Sector 1", reward: 25 },
+    { id: "flawless", icon: "💎", name: "Untouchable", desc: "Earn 3 Stars on any Campaign Sector", reward: 35 },
+    { id: "star_15", icon: "🌠", name: "Star Seeker", desc: "Earn 15 total Campaign Stars", reward: 50 },
+    { id: "campaign_done", icon: "👑", name: "Singularity Conqueror", desc: "Defeat Sector 15: Omega Singularity", reward: 120 },
+    { id: "star_45", icon: "🏆", name: "Galactic Legend", desc: "Earn all 45 Campaign Stars", reward: 200 },
+    { id: "titan_slayer", icon: "☠️", name: "Titan Slayer", desc: "Defeat a Titan Boss", reward: 40 },
+    { id: "titan_3", icon: "⚔️", name: "Godslayer", desc: "Defeat 3 Titans in one Titan Slayer run", reward: 75 },
+    { id: "chroma_20", icon: "◈", name: "Chroma Master", desc: "Shatter 20 walls in one Chroma run", reward: 50 },
+    { id: "close_call_5", icon: "⚡", name: "Razor's Edge", desc: "Land 5 Close Calls in a single run", reward: 40 },
+    { id: "combo_15", icon: "🔥", name: "Flow State", desc: "Reach a 15x Combo in any mode", reward: 45 },
+    { id: "overdrive_2", icon: "☀️", name: "Supernova", desc: "Trigger Overdrive twice in one run", reward: 45 },
+    { id: "score_250", icon: "🚀", name: "Orbit Ace", desc: "Reach Score 250+ in any Endless mode", reward: 60 },
+  ];
+
+  let currentMode = "campaign";
+  let activeCampaignLevelIndex = 0;
+
+  function getModeBest(modeId = currentMode) {
+    if (modeId === "campaign") return getTotalCampaignStars();
+    return Number(localStorage.getItem(MODES[modeId].bestKey) || 0);
+  }
+
+  function setModeBest(val, modeId = currentMode) {
+    if (modeId === "campaign") return;
+    localStorage.setItem(MODES[modeId].bestKey, String(val));
+  }
+
+  // --- 8 Evolving Sectors ---
+  const SECTORS = [
+    {
+      num: 1,
+      name: "NEON GENESIS",
+      minScore: 0,
+      unlockNote: "ORBIT BLADES & CHAINS",
+      bgTop: "#070b14",
+      bgMid: "#12203b",
+      accent: "#38bdf8",
+      accentStrong: "#0ea5e9",
+      accentRgb: "56, 189, 248",
+      playerCore: "#e0f2fe",
+      hazard: "#fb7185",
+      hazardGlow: "#f43f5e",
+      hazardCore: "#ffe4e6",
+      coreBg: "#0e1d38",
+      rootMidi: 48,
+      bpm: 118,
+      features: { flares: false, warpGates: false, pulseWaves: false, echo: false, phantom: false },
+    },
+    {
+      num: 2,
+      name: "SOLAR RIFT",
+      minScore: 35,
+      unlockNote: "SOLAR FLARES & WARP GATES!",
+      bgTop: "#140905",
+      bgMid: "#36180c",
+      accent: "#fb923c",
+      accentStrong: "#ea580c",
+      accentRgb: "251, 146, 60",
+      playerCore: "#ffedd5",
+      hazard: "#f43f5e",
+      hazardGlow: "#e11d48",
+      hazardCore: "#ffe4e6",
+      coreBg: "#2a120a",
+      rootMidi: 50,
+      bpm: 122,
+      features: { flares: true, warpGates: true, pulseWaves: false, echo: false, phantom: false },
+    },
+    {
+      num: 3,
+      name: "GRAVITY WELL",
+      minScore: 80,
+      unlockNote: "JUMP EXPANDING PULSE WAVES!",
+      bgTop: "#09071a",
+      bgMid: "#1e1247",
+      accent: "#818cf8",
+      accentStrong: "#4f46e5",
+      accentRgb: "129, 140, 248",
+      playerCore: "#e0e7ff",
+      hazard: "#f43f5e",
+      hazardGlow: "#e11d48",
+      hazardCore: "#ffe4e6",
+      coreBg: "#150d33",
+      rootMidi: 53,
+      bpm: 126,
+      features: { flares: true, warpGates: true, pulseWaves: true, echo: false, phantom: false },
+    },
+    {
+      num: 4,
+      name: "PRISM MIRROR",
+      minScore: 135,
+      unlockNote: "MIRROR ECHO & PHANTOM BLADES!",
+      bgTop: "#13071c",
+      bgMid: "#30114a",
+      accent: "#e879f9",
+      accentStrong: "#c026d3",
+      accentRgb: "232, 121, 249",
+      playerCore: "#fae8ff",
+      hazard: "#ff2e93",
+      hazardGlow: "#db2777",
+      hazardCore: "#fce7f3",
+      coreBg: "#240c38",
+      rootMidi: 55,
+      bpm: 130,
+      features: { flares: true, warpGates: true, pulseWaves: true, echo: true, phantom: true },
+    },
+    {
+      num: 5,
+      name: "SINGULARITY",
+      minScore: 200,
+      unlockNote: "BOSS SURGE AWAKENS!",
+      bgTop: "#17050c",
+      bgMid: "#3b0a1f",
+      accent: "#fb7185",
+      accentStrong: "#e11d48",
+      accentRgb: "251, 113, 133",
+      playerCore: "#ffe4e6",
+      hazard: "#f59e0b",
+      hazardGlow: "#d97706",
+      hazardCore: "#fef3c7",
+      coreBg: "#2b0716",
+      rootMidi: 52,
+      bpm: 134,
+      features: { flares: true, warpGates: true, pulseWaves: true, echo: true, phantom: true },
+    },
+    {
+      num: 6,
+      name: "EMERALD MATRIX",
+      minScore: 280,
+      unlockNote: "HYPER-GRID VELOCITY!",
+      bgTop: "#04120d",
+      bgMid: "#0d3325",
+      accent: "#34d399",
+      accentStrong: "#059669",
+      accentRgb: "52, 211, 153",
+      playerCore: "#d1fae5",
+      hazard: "#fb7185",
+      hazardGlow: "#f43f5e",
+      hazardCore: "#ffe4e6",
+      coreBg: "#08241a",
+      rootMidi: 57,
+      bpm: 138,
+      features: { flares: true, warpGates: true, pulseWaves: true, echo: true, phantom: true },
+    },
+    {
+      num: 7,
+      name: "EVENT HORIZON",
+      minScore: 370,
+      unlockNote: "ACCRETION STORM!",
+      bgTop: "#140d03",
+      bgMid: "#382406",
+      accent: "#fde047",
+      accentStrong: "#eab308",
+      accentRgb: "253, 224, 71",
+      playerCore: "#fefce8",
+      hazard: "#f43f5e",
+      hazardGlow: "#e11d48",
+      hazardCore: "#ffe4e6",
+      coreBg: "#291a04",
+      rootMidi: 55,
+      bpm: 142,
+      features: { flares: true, warpGates: true, pulseWaves: true, echo: true, phantom: true },
+    },
+    {
+      num: 8,
+      name: "INFINITY CORE",
+      minScore: 480,
+      unlockNote: "ENDLESS HYPERSPACE!",
+      bgTop: "#050714",
+      bgMid: "#1d143d",
+      accent: "#22d3ee",
+      accentStrong: "#06b6d4",
+      accentRgb: "34, 211, 238",
+      playerCore: "#cffafe",
+      hazard: "#ff2e93",
+      hazardGlow: "#db2777",
+      hazardCore: "#fce7f3",
+      coreBg: "#120c29",
+      rootMidi: 60,
+      bpm: 146,
+      features: { flares: true, warpGates: true, pulseWaves: true, echo: true, phantom: true },
+    },
+  ];
+
+  // --- Permanent Upgrades (Long-Term High-End Progression Pricing) ---
+  const UPGRADE_DEFS = [
+    {
+      id: "fever",
+      name: "Overdrive Core",
+      desc: "+14% faster Overdrive charge per level",
+      baseCost: 500,
+      stepCost: 650,
+      max: 5,
+    },
+    {
+      id: "duration",
+      name: "Chrono Cell",
+      desc: "+0.9s longer Slow-Mo, Magnet, Echo & Overdrive",
+      baseCost: 650,
+      stepCost: 850,
+      max: 5,
+    },
+    {
+      id: "greed",
+      name: "Stardust Greed",
+      desc: "+20% chance for bonus 2x Stardust drops",
+      baseCost: 800,
+      stepCost: 1000,
+      max: 5,
+    },
+    {
+      id: "shield",
+      name: "Aegis Protocol",
+      desc: "Lv1: Start with Shield · Lv2+: Auto-regen Shield",
+      baseCost: 1000,
+      stepCost: 1250,
+      max: 5,
+    },
+  ];
+
+  const RANK_TITLES = [
+    "CADET",
+    "DRIFTER",
+    "ORBITER",
+    "VANGUARD",
+    "ACE",
+    "PHANTOM",
+    "NOVA KNIGHT",
+    "STARLORD",
+    "SUPERNOVA",
+    "ORBIT GOD",
+  ];
+
+  function xpForLevel(lvl) {
+    return 80 + (lvl - 1) * 55;
+  }
+
+  function getRankInfo(totalXp) {
+    let lvl = 1;
+    let rem = totalXp;
+    while (rem >= xpForLevel(lvl)) {
+      rem -= xpForLevel(lvl);
+      lvl += 1;
+    }
+    const needed = xpForLevel(lvl);
+    const title = RANK_TITLES[Math.min(lvl - 1, RANK_TITLES.length - 1)];
+    return { lvl, title, rem, needed, pct: Math.min(100, Math.round((rem / needed) * 100)) };
+  }
+
+  const SKINS = [
+    { id: "default", name: "Pulse", cost: 0, icon: "●", color: "#38bdf8" },
+    { id: "comet", name: "Comet", cost: 1200, icon: "◆", color: "#fb923c" },
+    { id: "ring", name: "Halo", cost: 2500, icon: "◎", color: "#2dd4bf" },
+    { id: "star", name: "Nova", cost: 4500, icon: "✦", color: "#fde047" },
+    { id: "prism", name: "Prism", cost: 7500, icon: "◈", color: "#e879f9" },
+    { id: "hex", name: "Cyber Hex", cost: 12000, icon: "⬡", color: "#4ade80" },
+  ];
+
+  const CORE_SKINS = [
+    {
+      id: "reactor",
+      name: "Arc Reactor",
+      cost: 0,
+      color: "#38bdf8",
+      svg: '<svg class="core-skin-svg" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="13" fill="#082f49" stroke="#38bdf8" stroke-width="2"/><circle cx="18" cy="18" r="8" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="5 3"/><circle cx="18" cy="18" r="3.8" fill="#e0f2fe"/><path d="M18 5V10M18 26V31M5 18H10M26 18H31" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    },
+    {
+      id: "solar",
+      name: "Solar Star",
+      cost: 1800,
+      color: "#fb923c",
+      svg: '<svg class="core-skin-svg" viewBox="0 0 36 36" fill="none"><path d="M18 3L21 10L29 7L26 15L33 18L26 21L29 29L21 26L18 33L15 26L7 29L10 21L3 18L10 15L7 7L15 10Z" fill="#ea580c" fill-opacity="0.35" stroke="#fb923c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="18" r="8" fill="#fb923c"/><circle cx="18" cy="18" r="4.2" fill="#fef08a"/></svg>',
+    },
+    {
+      id: "blackhole",
+      name: "Event Horizon",
+      cost: 3600,
+      color: "#a855f7",
+      svg: '<svg class="core-skin-svg" viewBox="0 0 36 36" fill="none"><ellipse cx="18" cy="18" rx="15" ry="6.5" transform="rotate(-22 18 18)" stroke="#fde047" stroke-width="1.8"/><circle cx="18" cy="18" r="8.5" fill="#05030a" stroke="#c084fc" stroke-width="2"/><circle cx="18" cy="18" r="6.2" fill="#000000"/></svg>',
+    },
+    {
+      id: "cyber",
+      name: "Cyber Eye",
+      cost: 6500,
+      color: "#4ade80",
+      svg: '<svg class="core-skin-svg" viewBox="0 0 36 36" fill="none"><polygon points="18,4 30,11 30,25 18,32 6,25 6,11" fill="#052e16" stroke="#4ade80" stroke-width="1.8"/><circle cx="18" cy="18" r="6.8" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="4 2.5"/><circle cx="18" cy="18" r="3.2" fill="#4ade80"/><circle cx="19.2" cy="16.8" r="1.2" fill="#ffffff"/></svg>',
+    },
+    {
+      id: "prism",
+      name: "Prism Crystal",
+      cost: 10500,
+      color: "#e879f9",
+      svg: '<svg class="core-skin-svg" viewBox="0 0 36 36" fill="none"><polygon points="18,3 31,18 18,33 5,18" fill="#c026d3" fill-opacity="0.28" stroke="#e879f9" stroke-width="1.8"/><polygon points="18,8 25,18 18,28 11,18" fill="#22d3ee" fill-opacity="0.38" stroke="#67e8f9" stroke-width="1.4"/><circle cx="18" cy="18" r="2.8" fill="#ffffff"/></svg>',
+    },
+    {
+      id: "omega",
+      name: "Omega Nova",
+      cost: 16000,
+      color: "#f43f5e",
+      svg: '<svg class="core-skin-svg" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="13.5" stroke="#f43f5e" stroke-width="1.7" stroke-dasharray="6 3"/><path d="M18 5L21.5 14.5L31 18L21.5 21.5L18 31L14.5 21.5L5 18L14.5 14.5Z" fill="#f43f5e" fill-opacity="0.4" stroke="#fde047" stroke-width="1.5"/><circle cx="18" cy="18" r="4" fill="#fef08a"/></svg>',
+    },
+  ];
+
+  const MISSION_POOL = [
+    { type: "orbs", text: "Collect 12 Gold Orbs", target: 12, reward: 20 },
+    { type: "titan_hit", text: "Fire 4 Railgun Beams at Titans", target: 4, reward: 30 },
+    { type: "chroma_shatter", text: "Shatter 12 Walls in Chroma", target: 12, reward: 25 },
+    { type: "hunter_kill", text: "Smash 6 Drones in Hunter", target: 6, reward: 25 },
+    { type: "near_miss", text: "Pull off 5 Close Calls", target: 5, reward: 25 },
+    { type: "overdrive", text: "Trigger Overdrive 2 times", target: 2, reward: 30 },
+    { type: "score_run", text: "Reach Score 75 in any mode", target: 75, reward: 35 },
+  ];
+
+  const POWERUP_META = {
+    shield: { label: "SHIELD", color: "#2dd4bf", symbol: "S" },
+    slowmo: { label: "SLOW-MO", color: "#a78bfa", symbol: "T", duration: 5.2 },
+    magnet: { label: "MAGNET", color: "#4ade80", symbol: "M", duration: 6.0 },
+    echo: { label: "MIRROR ECHO", color: "#e879f9", symbol: "◈", duration: 9.0 },
+  };
+
+  // --- Persistent Progression ---
+  let stardust = Number(localStorage.getItem(DUST_KEY) || 0);
+  let pilotXp = Number(localStorage.getItem(XP_KEY) || 0);
+
+  let upgrades = (() => {
+    try {
+      const u = JSON.parse(localStorage.getItem(UPGRADES_KEY) || "{}");
+      return {
+        fever: Number(u.fever || 0),
+        duration: Number(u.duration || 0),
+        greed: Number(u.greed || 0),
+        shield: Number(u.shield || 0),
+      };
+    } catch (_) {
+      return { fever: 0, duration: 0, greed: 0, shield: 0 };
+    }
+  })();
+
+  let unlockedSkins = (() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SKINS_KEY) || '["default"]');
+      return Array.isArray(parsed) && parsed.length ? parsed : ["default"];
+    } catch (_) {
+      return ["default"];
+    }
+  })();
+  let equippedSkin = localStorage.getItem(EQUIPPED_SKIN_KEY) || "default";
+  if (!unlockedSkins.includes(equippedSkin)) equippedSkin = "default";
+
+  let unlockedCoreSkins = (() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(CORE_SKINS_KEY) || '["reactor"]');
+      return Array.isArray(parsed) && parsed.length ? parsed : ["reactor"];
+    } catch (_) {
+      return ["reactor"];
+    }
+  })();
+  let equippedCoreSkin = localStorage.getItem(EQUIPPED_CORE_SKIN_KEY) || "reactor";
+  if (!unlockedCoreSkins.includes(equippedCoreSkin)) equippedCoreSkin = "reactor";
+
+  let activeMissions = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(MISSIONS_KEY) || "null");
+      if (Array.isArray(saved) && saved.length === 2) return saved;
+    } catch (_) {}
+    return [createMission([]), createMission([])];
+  })();
+  if (activeMissions[0].type === activeMissions[1].type) {
+    activeMissions[1] = createMission([activeMissions[0].type]);
+  }
+  saveMissions();
+
+  let dailyStreak = 1;
+  function checkDailyStreak() {
+    const today = new Date().toISOString().slice(0, 10);
+    let data = { lastDate: "", count: 0 };
+    try {
+      data = JSON.parse(localStorage.getItem(STREAK_KEY) || "{}");
+    } catch (_) {}
+
+    if (data.lastDate === today) {
+      dailyStreak = Math.max(1, Number(data.count || 1));
+    } else {
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      dailyStreak = data.lastDate === yesterday ? Number(data.count || 0) + 1 : 1;
+      const bonus = Math.min(50, 10 + dailyStreak * 5);
+      stardust += bonus;
+      localStorage.setItem(STREAK_KEY, JSON.stringify({ lastDate: today, count: dailyStreak }));
+      saveProgression();
+      setTimeout(() => {
+        showToast(`🔥 DAY ${dailyStreak} STREAK!`, `DAILY BONUS +${bonus} ✦`);
+      }, 450);
+    }
+    streakBadge.textContent = `🔥 DAY ${dailyStreak}`;
+  }
+
+  function createMission(excludeTypes) {
+    const candidates = MISSION_POOL.filter((m) => !excludeTypes.includes(m.type));
+    const pick = candidates[Math.floor(Math.random() * candidates.length)] || MISSION_POOL[0];
+    return { ...pick, progress: 0 };
+  }
+
+  function saveProgression() {
+    localStorage.setItem(DUST_KEY, String(stardust));
+    localStorage.setItem(XP_KEY, String(pilotXp));
+    localStorage.setItem(SKINS_KEY, JSON.stringify(unlockedSkins));
+    localStorage.setItem(EQUIPPED_SKIN_KEY, equippedSkin);
+    localStorage.setItem(CORE_SKINS_KEY, JSON.stringify(unlockedCoreSkins));
+    localStorage.setItem(EQUIPPED_CORE_SKIN_KEY, equippedCoreSkin);
+    localStorage.setItem(UPGRADES_KEY, JSON.stringify(upgrades));
+  }
+
+  function saveMissions() {
+    localStorage.setItem(MISSIONS_KEY, JSON.stringify(activeMissions));
+  }
+
+  function advanceMission(type, amount, isAbsoluteMax = false) {
+    let changed = false;
+    for (let i = 0; i < activeMissions.length; i++) {
+      const m = activeMissions[i];
+      if (m.type !== type) continue;
+      m.progress = isAbsoluteMax ? Math.max(m.progress, amount) : m.progress + amount;
+      changed = true;
+
+      if (m.progress >= m.target) {
+        stardust += m.reward;
+        runDustEarned += m.reward;
+        saveProgression();
+        showToast("MISSION COMPLETE!", `${m.text} (+${m.reward} ✦)`);
+        playMilestoneSound();
+        vibrate([20, 30, 20, 30, 45]);
+
+        const otherTypes = activeMissions.filter((_, idx) => idx !== i).map((x) => x.type);
+        activeMissions[i] = createMission([...otherTypes, m.type]);
+      }
+    }
+    if (changed) {
+      saveMissions();
+      updateDustDisplays();
+    }
+  }
+
+  function renderMissions(container) {
+    container.innerHTML = activeMissions
+      .map((m) => {
+        const pct = Math.min(100, Math.round((m.progress / m.target) * 100));
+        return `
+          <div class="mission-row">
+            <div class="mission-top">
+              <span>${m.text} (${Math.min(m.progress, m.target)}/${m.target})</span>
+              <span class="mission-reward">+${m.reward} ✦</span>
+            </div>
+            <div class="mission-track">
+              <div class="mission-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  // --- Campaign (2 Selectors: Game Mode + Level 1–15 per Mode) & Trophy Persistence ---
+  const CAMPAIGN_MODES = ["classic", "titan", "chroma", "dual", "hunter"];
+  let campaignPlayMode = "classic";
+
+  function getActivePlayMode() {
+    return currentMode === "campaign" ? campaignPlayMode : currentMode;
+  }
+
+  let campaignData = (() => {
+    const emptyModes = {};
+    for (const m of CAMPAIGN_MODES) emptyModes[m] = { unlocked: 1, stars: {} };
+    try {
+      const parsed = JSON.parse(localStorage.getItem(CAMPAIGN_KEY) || "null");
+      if (parsed && parsed.modes) {
+        for (const m of CAMPAIGN_MODES) {
+          if (!parsed.modes[m]) parsed.modes[m] = { unlocked: 1, stars: {} };
+        }
+        return parsed;
+      }
+      if (parsed && typeof parsed.unlocked === "number" && parsed.stars) {
+        emptyModes.classic = { unlocked: parsed.unlocked, stars: parsed.stars };
+        return { modes: emptyModes };
+      }
+    } catch (_) {}
+    return { modes: emptyModes };
+  })();
+
+  function getCampaignModeData(modeId = campaignPlayMode) {
+    if (!campaignData.modes[modeId]) {
+      campaignData.modes[modeId] = { unlocked: 1, stars: {} };
+    }
+    return campaignData.modes[modeId];
+  }
+
+  function getCampaignLevelConfig(modeId, lvl) {
+    const n = lvl.id;
+    if (modeId === "titan") {
+      return {
+        goalType: "boss",
+        bossHp: 85 + n * 24,
+        bossName: `${TITAN_NAMES[(n - 1) % TITAN_NAMES.length]} L${n}`,
+        speed: 1.92 + (n - 1) * 0.085,
+        spawnRate: Math.max(0.54, 1.18 - (n - 1) * 0.045),
+        subtitle: `TITAN LVL ${n} · Defeat ${85 + n * 24} HP Boss`,
+        targetLabel: "BOSS HP",
+        target: 85 + n * 24,
+      };
+    }
+    if (modeId === "chroma") {
+      const targetWalls = 8 + n * 3;
+      return {
+        goalType: "chroma",
+        target: targetWalls,
+        speed: 1.95 + (n - 1) * 0.095,
+        spawnRate: Math.max(0.52, 1.28 - (n - 1) * 0.052),
+        subtitle: `CHROMA LVL ${n} · Shatter ${targetWalls} Walls`,
+        targetLabel: "WALLS",
+      };
+    }
+    if (modeId === "dual") {
+      const dur = 22 + n * 2;
+      return {
+        goalType: "survive",
+        duration: dur,
+        target: dur,
+        speed: 1.68 + (n - 1) * 0.085,
+        spawnRate: Math.max(0.62, 1.32 - (n - 1) * 0.048),
+        subtitle: `DUAL-CORE LVL ${n} · Survive ${dur}s`,
+        targetLabel: "TIME",
+      };
+    }
+    if (modeId === "hunter") {
+      const targetKills = 5 + n * 2;
+      return {
+        goalType: "hunter",
+        target: targetKills,
+        speed: 2.3 + (n - 1) * 0.085,
+        spawnRate: Math.max(0.55, 1.1 - (n - 1) * 0.04),
+        subtitle: `HUNTER LVL ${n} · Destroy ${targetKills} Drones`,
+        targetLabel: "DRONES",
+      };
+    }
+    // Classic Campaign
+    return {
+      goalType: lvl.isBoss ? "boss" : "survive",
+      duration: lvl.duration,
+      bossHp: lvl.bossHp || 100,
+      bossName: lvl.bossName || "TITAN MK.I",
+      target: lvl.isBoss ? (lvl.bossHp || 100) : lvl.duration,
+      speed: lvl.speed,
+      spawnRate: lvl.spawnRate,
+      subtitle: lvl.isBoss ? `BOSS · ${lvl.bossName}` : `CLASSIC LVL ${n} · Survive ${lvl.duration}s`,
+      targetLabel: lvl.isBoss ? "BOSS HP" : "TIME",
+    };
+  }
+
+  let unlockedTrophies = (() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(TROPHIES_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  })();
+
+  function saveCampaign() {
+    localStorage.setItem(CAMPAIGN_KEY, JSON.stringify(campaignData));
+  }
+
+  function saveTrophies() {
+    localStorage.setItem(TROPHIES_KEY, JSON.stringify(unlockedTrophies));
+  }
+
+  function getTotalCampaignStars(modeId = null) {
+    if (modeId) {
+      const md = getCampaignModeData(modeId);
+      return Object.values(md.stars).reduce((acc, s) => acc + Number(s || 0), 0);
+    }
+    return CAMPAIGN_MODES.reduce((sum, m) => sum + getTotalCampaignStars(m), 0);
+  }
+
+  function unlockTrophy(id) {
+    if (unlockedTrophies.includes(id)) return false;
+    const t = TROPHIES.find((x) => x.id === id);
+    if (!t) return false;
+    unlockedTrophies.push(id);
+    stardust += t.reward;
+    runDustEarned += t.reward;
+    saveTrophies();
+    saveProgression();
+    updateDustDisplays();
+    showToast(`🏆 TROPHY UNLOCKED!`, `${t.name} (+${t.reward} ✦)`);
+    playMilestoneSound();
+    vibrate([25, 30, 25, 30, 50]);
+    return true;
+  }
+
+  function selectCampaignMode(modeId) {
+    if (!CAMPAIGN_MODES.includes(modeId)) return;
+    campaignPlayMode = modeId;
+    campaignModeSelectorEl.querySelectorAll(".campaign-mode-pill").forEach((pill) => {
+      const active = pill.dataset.cmode === modeId;
+      pill.classList.toggle("active", active);
+      pill.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    renderCampaignMap();
+  }
+
+  function renderCampaignMap() {
+    const md = getCampaignModeData(campaignPlayMode);
+    const modeStars = getTotalCampaignStars(campaignPlayMode);
+    campaignTotalStarsEl.textContent = String(modeStars);
+    const modeLabel = MODES[campaignPlayMode]?.name || campaignPlayMode.toUpperCase();
+    campaignModeSubEl.textContent = `${modeLabel} · Clear Levels 1–15 (difficulty ramps every level!)`;
+
+    campaignGridEl.innerHTML = CAMPAIGN_LEVELS.map((lvl, idx) => {
+      const locked = lvl.id > md.unlocked;
+      const stars = Number(md.stars[lvl.id] || 0);
+      const isBossTile = campaignPlayMode === "titan" || (campaignPlayMode === "classic" && lvl.isBoss);
+      const cfg = getCampaignLevelConfig(campaignPlayMode, lvl);
+      const cls = [
+        "level-tile",
+        isBossTile ? "boss" : "",
+        locked ? "locked" : stars >= 3 ? "perfect" : stars > 0 ? "cleared" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const starHtml = locked
+        ? "🔒"
+        : "★".repeat(stars) + `<span class="dim">${"★".repeat(3 - stars)}</span>`;
+      const tileSub =
+        campaignPlayMode === "classic"
+          ? lvl.name
+          : campaignPlayMode === "titan"
+          ? `${cfg.bossHp} HP`
+          : campaignPlayMode === "chroma"
+          ? `${cfg.target} WALLS`
+          : campaignPlayMode === "hunter"
+          ? `${cfg.target} DRONES`
+          : `${cfg.duration}s DUAL`;
+      return `
+        <button class="${cls}" data-level-idx="${idx}" type="button" ${locked ? "disabled" : ""}>
+          <span class="level-num">${isBossTile ? "☠ " : ""}L${lvl.id}</span>
+          <span class="level-name">${tileSub}</span>
+          <span class="level-stars">${starHtml}</span>
+        </button>
+      `;
+    }).join("");
+
+    campaignGridEl.querySelectorAll(".level-tile:not([disabled])").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.levelIdx);
+        initAudio();
+        playSwapSound(true);
+        vibrate(14);
+        startCampaignLevel(idx);
+      });
+    });
+  }
+
+  campaignModeSelectorEl.querySelectorAll(".campaign-mode-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      initAudio();
+      playSwapSound(true);
+      vibrate(10);
+      selectCampaignMode(pill.dataset.cmode);
+    });
+  });
+
+  function openCampaignMap() {
+    selectCampaignMode(campaignPlayMode);
+    startOverlay.classList.add("hidden");
+    victoryOverlay.classList.add("hidden");
+    gameOverOverlay.classList.add("hidden");
+    pauseOverlay.classList.add("hidden");
+    campaignOverlay.classList.remove("hidden");
+  }
+
+  function closeCampaignMap() {
+    campaignOverlay.classList.add("hidden");
+    startOverlay.classList.remove("hidden");
+    updateDustDisplays();
+  }
+
+  function startCampaignLevel(levelIdx) {
+    activeCampaignLevelIndex = Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, levelIdx));
+    currentMode = "campaign";
+    campaignOverlay.classList.add("hidden");
+    victoryOverlay.classList.add("hidden");
+    startGame();
+  }
+
+  let trophiesReturnOverlay = startOverlay;
+  function renderTrophies() {
+    trophyUnlockedCountEl.textContent = String(unlockedTrophies.length);
+    trophiesListEl.innerHTML = TROPHIES.map((t) => {
+      const done = unlockedTrophies.includes(t.id);
+      return `
+        <div class="trophy-row ${done ? "unlocked" : ""}">
+          <div class="trophy-icon">${done ? t.icon : "🔒"}</div>
+          <div class="trophy-info">
+            <div class="trophy-name">${t.name}</div>
+            <div class="trophy-desc">${t.desc}</div>
+          </div>
+          <div class="trophy-reward">${done ? "✓ EARNED" : `+${t.reward} ✦`}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openTrophies(fromOverlay) {
+    trophiesReturnOverlay = fromOverlay || startOverlay;
+    renderTrophies();
+    trophiesReturnOverlay.classList.add("hidden");
+    trophiesOverlay.classList.remove("hidden");
+  }
+
+  function closeTrophies() {
+    trophiesOverlay.classList.add("hidden");
+    trophiesReturnOverlay.classList.remove("hidden");
+  }
+
+  function updateDustDisplays() {
+    dustEl.textContent = String(stardust);
+    menuDustEl.textContent = String(stardust);
+    shopDustEl.textContent = String(stardust);
+    const r = getRankInfo(pilotXp);
+    menuRankBadge.textContent = `LVL ${r.lvl} · ${r.title}`;
+    menuStarsBadge.textContent = `★ ${getTotalCampaignStars()}/45`;
+    menuTrophyCount.textContent = `${unlockedTrophies.length}/${TROPHIES.length}`;
+    if (typeof syncRetentionBadges === "function") syncRetentionBadges();
+  }
+
+  // --- 7-Pillar Retention Systems: Mystery Chest, Daily Trial, Fail-Better Tips, Leaderboard & Orbit Pass ---
+  let chestData = (() => {
+    try {
+      const c = JSON.parse(localStorage.getItem(CHEST_KEY) || "{}");
+      return { runs: Number(c.runs || 0), ready: Boolean(c.ready) };
+    } catch (_) {
+      return { runs: 0, ready: false };
+    }
+  })();
+  function saveChest() {
+    localStorage.setItem(CHEST_KEY, JSON.stringify(chestData));
+  }
+
+  let passClaimed = (() => {
+    try {
+      const p = JSON.parse(localStorage.getItem(PASS_KEY) || "[]");
+      return Array.isArray(p) ? p : [];
+    } catch (_) {
+      return [];
+    }
+  })();
+  function savePass() {
+    localStorage.setItem(PASS_KEY, JSON.stringify(passClaimed));
+  }
+
+  const ORBIT_PASS_TIERS = [
+    { tier: 1, xp: 60, title: "Cadet Supply", reward: 25 },
+    { tier: 2, xp: 150, title: "Ion Boost", reward: 35 },
+    { tier: 3, xp: 280, title: "Pulse Cache", reward: 45 },
+    { tier: 4, xp: 450, title: "Nebula Vault", reward: 60 },
+    { tier: 5, xp: 680, title: "Solar Crate", reward: 80 },
+    { tier: 6, xp: 960, title: "Warp Reserve", reward: 100 },
+    { tier: 7, xp: 1300, title: "Titan Bounty", reward: 125 },
+    { tier: 8, xp: 1720, title: "Nova Core", reward: 150 },
+    { tier: 9, xp: 2220, title: "Astral Crown", reward: 185 },
+    { tier: 10, xp: 2800, title: "Singularity Legend", reward: 250 },
+  ];
+
+  const RIVAL_PILOTS = {
+    campaign: [
+      { name: "KAI-9", score: 6 }, { name: "VEX", score: 12 }, { name: "NOVA", score: 18 },
+      { name: "SOLARIS", score: 25 }, { name: "ZEPHER", score: 33 }, { name: "AETHER", score: 40 }, { name: "APEX", score: 45 },
+    ],
+    classic: [
+      { name: "KAI-9", score: 35 }, { name: "VEX", score: 75 }, { name: "NOVA", score: 125 },
+      { name: "SOLARIS", score: 185 }, { name: "ZEPHER", score: 260 }, { name: "AETHER", score: 350 }, { name: "APEX", score: 480 },
+    ],
+    titan: [
+      { name: "KAI-9", score: 60 }, { name: "VEX", score: 130 }, { name: "NOVA", score: 220 },
+      { name: "SOLARIS", score: 320 }, { name: "ZEPHER", score: 450 }, { name: "AETHER", score: 600 }, { name: "APEX", score: 800 },
+    ],
+    chroma: [
+      { name: "KAI-9", score: 45 }, { name: "VEX", score: 95 }, { name: "NOVA", score: 165 },
+      { name: "SOLARIS", score: 240 }, { name: "ZEPHER", score: 330 }, { name: "AETHER", score: 440 }, { name: "APEX", score: 580 },
+    ],
+    dual: [
+      { name: "KAI-9", score: 30 }, { name: "VEX", score: 65 }, { name: "NOVA", score: 115 },
+      { name: "SOLARIS", score: 175 }, { name: "ZEPHER", score: 245 }, { name: "AETHER", score: 330 }, { name: "APEX", score: 450 },
+    ],
+    hunter: [
+      { name: "KAI-9", score: 40 }, { name: "VEX", score: 85 }, { name: "NOVA", score: 145 },
+      { name: "SOLARIS", score: 220 }, { name: "ZEPHER", score: 310 }, { name: "AETHER", score: 420 }, { name: "APEX", score: 560 },
+    ],
+  };
+
+  const DAILY_TRIAL_NAMES = [
+    "HYPERION OVERCLOCK", "SOLAR FLUX", "QUANTUM DRIFT", "ECLIPSE SPRINT",
+    "NEBULA RUSH", "VOID VELOCITY", "STARLIGHT SURGE",
+  ];
+  let dailyTrialActive = false;
+  let lastDeathCause = "blade";
+  let firstTapDone = false;
+  let cameraZoom = 1;
+  let chestReturnOverlay = startOverlay;
+  let chestTapsLeft = 3;
+  let chestOpened = false;
+  let activeRanksTab = "ranks";
+
+  function getTodayTrialName() {
+    const dayIdx = Math.floor(Date.now() / 86400000) % DAILY_TRIAL_NAMES.length;
+    return DAILY_TRIAL_NAMES[dayIdx];
+  }
+
+  function updateDailyCountdown() {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    const diff = Math.max(0, Math.floor((midnight - now) / 1000));
+    const h = String(Math.floor(diff / 3600)).padStart(2, "0");
+    const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+    const s = String(diff % 60).padStart(2, "0");
+    dailyCountdown.textContent = `${h}:${m}:${s}`;
+    dailyTrialLabel.textContent = dailyTrialActive
+      ? `⚡ ${getTodayTrialName()} · ON (2x ✦)`
+      : `⚡ DAILY TRIAL · 2x DUST`;
+    dailyTrialBtn.classList.toggle("active", dailyTrialActive);
+  }
+  updateDailyCountdown();
+  setInterval(updateDailyCountdown, 1000);
+
+  function getUpgradeNudgeInfo() {
+    let cheapest = Infinity;
+    let canAfford = false;
+    for (const def of UPGRADE_DEFS) {
+      const lvl = upgrades[def.id] || 0;
+      if (lvl >= def.max) continue;
+      const cost = def.baseCost + lvl * def.stepCost;
+      if (stardust >= cost) canAfford = true;
+      if (cost < cheapest) cheapest = cost;
+    }
+    for (const s of SKINS) {
+      if (unlockedSkins.includes(s.id)) continue;
+      if (stardust >= s.cost) canAfford = true;
+      if (s.cost < cheapest) cheapest = s.cost;
+    }
+    for (const c of CORE_SKINS) {
+      if (unlockedCoreSkins.includes(c.id)) continue;
+      if (stardust >= c.cost) canAfford = true;
+      if (c.cost < cheapest) cheapest = c.cost;
+    }
+    const needed = cheapest === Infinity ? 0 : Math.max(0, cheapest - stardust);
+    return { canAfford, needed };
+  }
+
+  function syncRetentionBadges() {
+    const { canAfford, needed } = getUpgradeNudgeInfo();
+    hangarAlertDot.classList.toggle("hidden", !canAfford);
+    overHangarDot.classList.toggle("hidden", !canAfford);
+    if (chestData.ready) {
+      menuChestText.textContent = "OPEN!";
+      menuChestBtn.classList.add("ready");
+      overChestLabel.textContent = "🎁 MYSTERY CHEST READY!";
+      openChestBtn.classList.remove("hidden");
+    } else {
+      menuChestText.textContent = `${chestData.runs}/3`;
+      menuChestBtn.classList.remove("ready");
+      overChestLabel.textContent = `🎁 MYSTERY CHEST: ${chestData.runs}/3 RUNS`;
+      openChestBtn.classList.add("hidden");
+    }
+    if (canAfford) {
+      overUpgradeHint.textContent = "UPGRADE READY!";
+    } else if (needed > 0) {
+      overUpgradeHint.textContent = `Only ${needed} ✦ to upgrade`;
+    } else {
+      overUpgradeHint.textContent = "MAXED OUT!";
+    }
+  }
+
+  function getFailBetterTip(cause) {
+    const tips = {
+      pulse: "💡 Pulse Wave Tip: Tap right as the red ring hits you to phase-jump over it — or slip through the cyan doorway gap!",
+      flare: "💡 Solar Flare Tip: Watch the orange dashed laser on the Inner Ring and hop to the Outer Ring before it ignites.",
+      chroma: "💡 Chroma Tip: Inner Ring = CYAN, Outer Ring = MAGENTA. Tap early to match the wall's color and shatter it!",
+      mine: "💡 Hunter Tip: Rogue Drones drop spiked mines behind them — switch rings right after they blink!",
+      fuel: "💡 Hunter Tip: Each tap gives a brief speed surge! Chain ring-swaps to catch fleeing drones before fuel runs dry.",
+      dual: "💡 Dual-Core Tip: Track the closer orb to incoming blades — both orbs swap rings together on every tap.",
+      phantom: "💡 Phantom Blade Tip: Faded purple blades are harmless while phased out — pass straight through them!",
+      titan: "💡 Titan Tip: Charge to 100% by grabbing Gold Orbs or Close Calls, then sweep the Inner Cyan Crosshair to fire!",
+      blade: "💡 Pro Tip: Swap rings just before a blade hits to trigger a CLOSE CALL (+3 pts & +20% Overdrive charge)!",
+    };
+    return tips[cause] || tips.blade;
+  }
+
+  function openChestOverlay(returnOverlay) {
+    chestReturnOverlay = returnOverlay || startOverlay;
+    if (!chestData.ready) {
+      showToast("MYSTERY CHEST", `Play ${3 - chestData.runs} more run${3 - chestData.runs === 1 ? "" : "s"} to unlock!`);
+      playTone(220, 0.08, "sine", 0.05, 180);
+      return;
+    }
+    initAudio();
+    chestTapsLeft = 3;
+    chestOpened = false;
+    chestEyebrow.textContent = "MYSTERY SUPPLY DROP";
+    chestTitle.textContent = "TAP TO CRACK!";
+    chestEmoji.textContent = "🎁";
+    chestTapHint.textContent = "TAP 3× TO UNLOCK";
+    chestBoxBtn.classList.remove("opened", "shaking");
+    chestRarityTag.classList.add("hidden");
+    chestRewardDesc.classList.add("hidden");
+    closeChestBtn.classList.add("hidden");
+    chestReturnOverlay.classList.add("hidden");
+    chestOverlay.classList.remove("hidden");
+  }
+
+  function tapMysteryChest() {
+    if (chestOpened) return;
+    initAudio();
+    chestTapsLeft -= 1;
+    chestBoxBtn.classList.remove("shaking");
+    void chestBoxBtn.offsetWidth;
+    chestBoxBtn.classList.add("shaking");
+
+    if (chestTapsLeft > 0) {
+      const pitch = chestTapsLeft === 2 ? 360 : 520;
+      playTone(pitch, 0.12, "triangle", 0.09, pitch * 1.35);
+      vibrate(20);
+      chestTapHint.textContent = `TAP ${chestTapsLeft}× MORE!`;
+      chestEmoji.textContent = chestTapsLeft === 2 ? "📦" : "✨";
+      return;
+    }
+
+    // Final crack: Variable Reward Roll!
+    chestOpened = true;
+    chestData.ready = false;
+    chestData.runs = 0;
+    saveChest();
+
+    const roll = Math.random();
+    let rarity = { label: "COMMON DROP", cls: "common", dust: 30, emoji: "💠" };
+    if (roll > 0.9) rarity = { label: "★ LEGENDARY JACKPOT!", cls: "legendary", dust: 220, emoji: "👑" };
+    else if (roll > 0.72) rarity = { label: "EPIC SUPPLY!", cls: "epic", dust: 110, emoji: "💎" };
+    else if (roll > 0.42) rarity = { label: "RARE CACHE!", cls: "rare", dust: 60, emoji: "⚡" };
+
+    stardust += rarity.dust;
+    saveProgression();
+    playBossShatterSound();
+    vibrate([25, 25, 45, 25, 85]);
+    spawnParticles(cx, cy, "#fde047", 36, 260);
+    spawnRingWave(cx, cy, outerRadius * 1.6, "#fde047", 4);
+
+    chestBoxBtn.classList.add("opened");
+    chestEmoji.textContent = rarity.emoji;
+    chestTitle.textContent = "UNLOCKED!";
+    chestTapHint.textContent = `+${rarity.dust} ✦ STARDUST`;
+    chestRarityTag.textContent = rarity.label;
+    chestRarityTag.className = `chest-rarity ${rarity.cls}`;
+    chestRewardDesc.textContent = `+${rarity.dust} ✦ Stardust added to your Hangar!`;
+    chestRewardDesc.classList.remove("hidden");
+    closeChestBtn.classList.remove("hidden");
+    updateDustDisplays();
+  }
+
+  function closeChestOverlay() {
+    chestOverlay.classList.add("hidden");
+    chestReturnOverlay.classList.remove("hidden");
+    syncRetentionBadges();
+  }
+
+  function getPlayerModeScoreForRanks(modeId) {
+    return modeId === "campaign" ? getTotalCampaignStars() : getModeBest(modeId);
+  }
+
+  function getNextRival(modeId, myScore) {
+    const list = RIVAL_PILOTS[modeId] || RIVAL_PILOTS.classic;
+    for (const r of list) {
+      if (r.score > myScore) return r;
+    }
+    return null;
+  }
+
+  function renderLeaderboard() {
+    const modeId = currentMode;
+    const myScore = getPlayerModeScoreForRanks(modeId);
+    ranksModeLabel.textContent = `${MODES[modeId].name} RANKINGS`;
+    const entries = [...(RIVAL_PILOTS[modeId] || RIVAL_PILOTS.classic), { name: "YOU", score: myScore, isYou: true }];
+    entries.sort((a, b) => b.score - a.score);
+    ranksListEl.innerHTML = entries.map((e, idx) => `
+      <div class="rank-row ${e.isYou ? "is-you" : ""}">
+        <div class="rank-left">
+          <span class="rank-pos">#${idx + 1}</span>
+          <span>${e.isYou ? "★ YOU" : e.name}</span>
+        </div>
+        <span class="rank-score">${modeId === "campaign" ? `${e.score} ★` : e.score}</span>
+      </div>
+    `).join("");
+  }
+
+  function renderOrbitPass() {
+    let highestUnlocked = 0;
+    for (const t of ORBIT_PASS_TIERS) {
+      if (pilotXp >= t.xp) highestUnlocked = t.tier;
+    }
+    passTierChip.textContent = `TIER ${highestUnlocked}/10`;
+    passListEl.innerHTML = ORBIT_PASS_TIERS.map((t) => {
+      const unlocked = pilotXp >= t.xp;
+      const claimed = passClaimed.includes(t.tier);
+      const btnClass = claimed ? "claimed" : unlocked ? "" : "locked";
+      const btnText = claimed ? "CLAIMED ✓" : unlocked ? `CLAIM +${t.reward}✦` : `${t.xp} XP`;
+      return `
+        <div class="pass-row ${unlocked ? "unlocked" : ""} ${claimed ? "claimed" : ""}">
+          <div>
+            <div class="upgrade-title">TIER ${t.tier} · ${t.title}</div>
+            <div class="upgrade-desc">Reward: +${t.reward} ✦ Stardust</div>
+          </div>
+          <button class="pass-claim-btn ${btnClass}" data-tier="${t.tier}" type="button">${btnText}</button>
+        </div>
+      `;
+    }).join("");
+
+    passListEl.querySelectorAll(".pass-claim-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tierNum = Number(btn.dataset.tier);
+        const tierObj = ORBIT_PASS_TIERS.find((x) => x.tier === tierNum);
+        if (!tierObj || pilotXp < tierObj.xp || passClaimed.includes(tierNum)) return;
+        initAudio();
+        passClaimed.push(tierNum);
+        savePass();
+        stardust += tierObj.reward;
+        saveProgression();
+        playMilestoneSound();
+        vibrate([20, 20, 45]);
+        showToast(`ORBIT PASS TIER ${tierNum}`, `+${tierObj.reward} ✦ CLAIMED!`);
+        renderOrbitPass();
+        updateDustDisplays();
+      });
+    });
+  }
+
+  function setRanksTab(tab) {
+    activeRanksTab = tab;
+    tabRanksBtn.classList.toggle("active", tab === "ranks");
+    tabPassBtn.classList.toggle("active", tab === "pass");
+    tabRanksBtn.setAttribute("aria-selected", tab === "ranks" ? "true" : "false");
+    tabPassBtn.setAttribute("aria-selected", tab === "pass" ? "true" : "false");
+    ranksListEl.classList.toggle("hidden", tab !== "ranks");
+    passListEl.classList.toggle("hidden", tab !== "pass");
+  }
+
+  function openRanksOverlay() {
+    initAudio();
+    renderLeaderboard();
+    renderOrbitPass();
+    setRanksTab(activeRanksTab);
+    startOverlay.classList.add("hidden");
+    leaderboardOverlay.classList.remove("hidden");
+  }
+
+  function closeRanksOverlay() {
+    leaderboardOverlay.classList.add("hidden");
+    startOverlay.classList.remove("hidden");
+    syncRetentionBadges();
+  }
+
+  // --- First-Run Quiet Menu State ---
+  let hasCompletedFirstRun =
+    localStorage.getItem(FIRST_RUN_KEY) === "1" ||
+    pilotXp > 0 ||
+    Object.keys(MODES).some((id) => getModeBest(id) > 0) ||
+    getTotalCampaignStars() > 0;
+  let menuExtrasExpanded = false;
+
+  function syncMenuClutter() {
+    const showAll = hasCompletedFirstRun || menuExtrasExpanded;
+    menuExtrasEl.classList.toggle("hidden", !showAll);
+    openTrophiesBtn.classList.toggle("hidden", !showAll);
+    openRanksBtn.classList.toggle("hidden", !showAll);
+    menuRankStrip.classList.toggle("hidden", !showAll);
+    menuSecondaryRow.classList.toggle("single-col", !showAll);
+    toggleExtrasBtn.classList.toggle("hidden", hasCompletedFirstRun);
+    if (!hasCompletedFirstRun) {
+      toggleExtrasBtn.setAttribute("aria-expanded", menuExtrasExpanded ? "true" : "false");
+      toggleExtrasBtn.textContent = menuExtrasExpanded
+        ? "HIDE MISSIONS & DAILY TRIAL ▴"
+        : "SHOW MISSIONS & DAILY TRIAL ▾";
+    }
+  }
+
+  function markFirstRunCompleted() {
+    if (hasCompletedFirstRun) return;
+    hasCompletedFirstRun = true;
+    localStorage.setItem(FIRST_RUN_KEY, "1");
+    syncMenuClutter();
+  }
+
+  // --- Mode Selection ---
+  function selectMode(modeId) {
+    if (!MODES[modeId]) return;
+    currentMode = modeId;
+    const m = MODES[modeId];
+    modeSelectorEl.querySelectorAll(".mode-chip").forEach((chip) => {
+      const isSelected = chip.dataset.mode === modeId;
+      chip.classList.toggle("active", isSelected);
+      chip.setAttribute("aria-pressed", isSelected ? "true" : "false");
+    });
+    modeDescEl.textContent = m.desc;
+    modeCueEl.textContent = m.cue;
+    startBtn.textContent = m.cta;
+    scoreLabelEl.textContent = modeId === "campaign" ? "ORBS" : "SCORE";
+    bestLabelEl.textContent = modeId === "campaign" ? "STARS" : "BEST";
+    bestEl.textContent = modeId === "campaign" ? `${getTotalCampaignStars()}/45` : String(getModeBest(modeId));
+    sectorPill.textContent = modeId === "classic" ? "S1 · NEON GENESIS" : m.name;
+    if (typeof pickRandomTrack === "function") pickRandomTrack(false);
+
+    // Preview themed accent color per mode on menu
+    const themeIdx =
+      modeId === "campaign"
+        ? 0
+        : modeId === "classic"
+        ? 0
+        : modeId === "titan"
+        ? 4
+        : modeId === "chroma"
+        ? 3
+        : modeId === "dual"
+        ? 2
+        : 5;
+    applySector(themeIdx, false);
+    if (modeId !== "classic") sectorPill.textContent = m.name;
+  }
+
+  modeSelectorEl.querySelectorAll(".mode-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      initAudio();
+      playSwapSound(true);
+      vibrate(10);
+      selectMode(chip.dataset.mode);
+    });
+  });
+
+  // --- Hangar ---
+  let hangarReturnOverlay = startOverlay;
+  let activeHangarTab = "upgrades";
+
+  function renderUpgrades() {
+    updateDustDisplays();
+    upgradesListEl.innerHTML = UPGRADE_DEFS.map((def) => {
+      const lvl = upgrades[def.id] || 0;
+      const maxed = lvl >= def.max;
+      const cost = def.baseCost + lvl * def.stepCost;
+      const pips = Array.from({ length: def.max }, (_, idx) =>
+        `<span class="pip ${idx < lvl ? "filled" : ""}"></span>`
+      ).join("");
+      return `
+        <div class="upgrade-row">
+          <div class="upgrade-info">
+            <div class="upgrade-title">${def.name} <span style="color:var(--accent);font-size:0.72rem;">Lv.${lvl}</span></div>
+            <div class="upgrade-desc">${def.desc}</div>
+            <div class="upgrade-pips">${pips}</div>
+          </div>
+          <button class="upgrade-buy-btn ${maxed ? "maxed" : ""}" data-upgrade="${def.id}" type="button">
+            ${maxed ? "MAX" : `✦ ${cost}`}
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    upgradesListEl.querySelectorAll(".upgrade-buy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.upgrade;
+        const def = UPGRADE_DEFS.find((d) => d.id === id);
+        if (!def) return;
+        const lvl = upgrades[id] || 0;
+        if (lvl >= def.max) return;
+        const cost = def.baseCost + lvl * def.stepCost;
+        initAudio();
+        if (stardust >= cost) {
+          stardust -= cost;
+          upgrades[id] = lvl + 1;
+          saveProgression();
+          playMilestoneSound();
+          vibrate([20, 25, 40]);
+          renderUpgrades();
+        } else {
+          playTone(170, 0.12, "sawtooth", 0.06, 120);
+          vibrate(30);
+        }
+      });
+    });
+  }
+
+  function renderSkinsShop() {
+    updateDustDisplays();
+    skinsGridEl.innerHTML = SKINS.map((s) => {
+      const owned = unlockedSkins.includes(s.id);
+      const active = equippedSkin === s.id;
+      const statusHtml = active
+        ? `<span class="skin-status active">EQUIPPED</span>`
+        : owned
+        ? `<span class="skin-status">TAP TO EQUIP</span>`
+        : `<span class="skin-status cost">✦ ${s.cost}</span>`;
+      return `
+        <button class="skin-item ${active ? "equipped" : ""}" data-skin="${s.id}" type="button">
+          <div class="skin-preview" style="color:${s.color}; box-shadow: 0 0 14px ${s.color}44; border: 1px solid ${s.color}66;">
+            ${s.icon}
+          </div>
+          <span class="skin-name">${s.name}</span>
+          ${statusHtml}
+        </button>
+      `;
+    }).join("");
+
+    skinsGridEl.querySelectorAll(".skin-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.skin;
+        const skin = SKINS.find((x) => x.id === id);
+        if (!skin) return;
+        initAudio();
+        if (unlockedSkins.includes(id)) {
+          equippedSkin = id;
+          saveProgression();
+          playSwapSound(true);
+          vibrate(14);
+          renderSkinsShop();
+        } else if (stardust >= skin.cost) {
+          stardust -= skin.cost;
+          unlockedSkins.push(id);
+          equippedSkin = id;
+          saveProgression();
+          playMilestoneSound();
+          vibrate([20, 25, 40]);
+          renderSkinsShop();
+        } else {
+          playTone(170, 0.12, "sawtooth", 0.06, 120);
+          vibrate(30);
+        }
+      });
+    });
+  }
+
+  function renderCoreSkinsShop() {
+    updateDustDisplays();
+    coreSkinsGridEl.innerHTML = CORE_SKINS.map((c) => {
+      const owned = unlockedCoreSkins.includes(c.id);
+      const active = equippedCoreSkin === c.id;
+      const statusHtml = active
+        ? `<span class="skin-status active">EQUIPPED</span>`
+        : owned
+        ? `<span class="skin-status">TAP TO EQUIP</span>`
+        : `<span class="skin-status cost">✦ ${c.cost}</span>`;
+      return `
+        <button class="skin-item ${active ? "equipped" : ""}" data-core-skin="${c.id}" type="button">
+          <div class="skin-preview" style="color:${c.color}; box-shadow: 0 0 16px ${c.color}55; border: 1px solid ${c.color}77;">
+            ${c.svg}
+          </div>
+          <span class="skin-name">${c.name}</span>
+          ${statusHtml}
+        </button>
+      `;
+    }).join("");
+
+    coreSkinsGridEl.querySelectorAll(".skin-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.coreSkin;
+        const skin = CORE_SKINS.find((x) => x.id === id);
+        if (!skin) return;
+        initAudio();
+        if (unlockedCoreSkins.includes(id)) {
+          equippedCoreSkin = id;
+          saveProgression();
+          playSwapSound(true);
+          vibrate(14);
+          renderCoreSkinsShop();
+        } else if (stardust >= skin.cost) {
+          stardust -= skin.cost;
+          unlockedCoreSkins.push(id);
+          equippedCoreSkin = id;
+          saveProgression();
+          playMilestoneSound();
+          vibrate([20, 25, 40]);
+          renderCoreSkinsShop();
+        } else {
+          playTone(170, 0.12, "sawtooth", 0.06, 120);
+          vibrate(30);
+        }
+      });
+    });
+  }
+
+  function setHangarTab(tab) {
+    activeHangarTab = tab;
+    tabUpgradesBtn.classList.toggle("active", tab === "upgrades");
+    tabSkinsBtn.classList.toggle("active", tab === "skins");
+    tabCoreSkinsBtn.classList.toggle("active", tab === "cores");
+    tabUpgradesBtn.setAttribute("aria-selected", tab === "upgrades" ? "true" : "false");
+    tabSkinsBtn.setAttribute("aria-selected", tab === "skins" ? "true" : "false");
+    tabCoreSkinsBtn.setAttribute("aria-selected", tab === "cores" ? "true" : "false");
+    upgradesListEl.classList.toggle("hidden", tab !== "upgrades");
+    skinsGridEl.classList.toggle("hidden", tab !== "skins");
+    coreSkinsGridEl.classList.toggle("hidden", tab !== "cores");
+    if (tab === "upgrades") renderUpgrades();
+    else if (tab === "skins") renderSkinsShop();
+    else renderCoreSkinsShop();
+  }
+
+  function openHangar(fromOverlay) {
+    hangarReturnOverlay = fromOverlay;
+    fromOverlay.classList.add("hidden");
+    setHangarTab(activeHangarTab);
+    hangarOverlay.classList.remove("hidden");
+  }
+
+  function closeHangar() {
+    hangarOverlay.classList.add("hidden");
+    renderMissions(startMissionsEl);
+    renderMissions(gameOverMissionsEl);
+    updateDustDisplays();
+    if (hangarReturnOverlay === gameOverOverlay) {
+      reviveBtn.classList.toggle("hidden", usedRevive || score < 20 || stardust < REVIVE_COST);
+    }
+    hangarReturnOverlay.classList.remove("hidden");
+  }
+
+  // --- Sector Management ---
+  let currentSectorIndex = 0;
+  let toastTimeout = null;
+
+  function showToast(sub, title) {
+    milestoneSub.textContent = sub;
+    milestoneName.textContent = title;
+    milestoneToast.classList.remove("hidden");
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      milestoneToast.classList.add("hidden");
+    }, 2400);
+  }
+
+  function applySector(index, announce = false) {
+    currentSectorIndex = index;
+    const s = SECTORS[index];
+    root.style.setProperty("--bg-top", s.bgTop);
+    root.style.setProperty("--bg-mid", s.bgMid);
+    root.style.setProperty("--accent", s.accent);
+    root.style.setProperty("--accent-strong", s.accentStrong);
+    root.style.setProperty("--border", `rgba(${s.accentRgb}, 0.28)`);
+    sectorPill.textContent =
+      currentMode === "classic" ? `S${s.num} · ${s.name}` : MODES[currentMode].name;
+
+    if (announce && currentMode === "classic") {
+      playMilestoneSound();
+      vibrate([18, 25, 18, 25, 45]);
+      spawnRingWave(cx, cy, outerRadius * 1.55, s.accent, 3.8);
+      showToast(`SECTOR ${s.num} · ${s.name}`, s.unlockNote);
+    }
+  }
+
+  function checkSectorProgress() {
+    if (currentMode !== "classic") return;
+    let targetIndex = 0;
+    for (let i = SECTORS.length - 1; i >= 0; i--) {
+      if (score >= SECTORS[i].minScore) {
+        targetIndex = i;
+        break;
+      }
+    }
+    if (targetIndex > currentSectorIndex) {
+      applySector(targetIndex, true);
+    }
+  }
+
+  // --- Haptics, Reduced Motion & Audio Preferences ---
+  const prefersReducedMotionMedia =
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+  let hapticEnabled = localStorage.getItem(HAPTIC_KEY) !== "0";
+  let soundEnabled = localStorage.getItem(SOUND_KEY) !== "0";
+  let musicEnabled = localStorage.getItem(MUSIC_KEY) !== "0";
+  const savedMotionPref = localStorage.getItem(MOTION_KEY);
+  let reducedMotion =
+    savedMotionPref !== null
+      ? savedMotionPref === "1"
+      : Boolean(prefersReducedMotionMedia && prefersReducedMotionMedia.matches);
+
+  const supportsVibrate =
+    typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+
+  function vibrate(pattern) {
+    if (!hapticEnabled || !supportsVibrate) return;
+    try {
+      navigator.vibrate(pattern);
+    } catch (_) {}
+  }
+
+  function syncToggleButtons() {
+    soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+    soundBtn.classList.toggle("muted", !soundEnabled);
+    soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+    musicBtn.textContent = musicEnabled ? "🎵" : "🔇";
+    musicBtn.classList.toggle("muted", !musicEnabled);
+    musicBtn.setAttribute("aria-pressed", musicEnabled ? "true" : "false");
+    hapticBtn.textContent = hapticEnabled ? "📳" : "📴";
+    hapticBtn.classList.toggle("muted", !hapticEnabled);
+    hapticBtn.setAttribute("aria-pressed", hapticEnabled ? "true" : "false");
+    motionBtn.textContent = reducedMotion ? "🫧" : "✨";
+    motionBtn.classList.toggle("muted", reducedMotion);
+    motionBtn.setAttribute("aria-pressed", reducedMotion ? "true" : "false");
+    motionBtn.title = reducedMotion ? "Reduced motion: ON" : "Reduced motion: OFF";
+    document.body.classList.toggle("reduced-motion", reducedMotion);
+  }
+
+  // --- Lush Multi-Track Electronic Soundtrack Engine (7 Songs + Echo Bus + Real-Time Analyser) ---
+  let audioCtx = null;
+  let musicMaster = null;
+  let musicAnalyser = null;
+  let audioBins = null;
+  let audioBass = 0;
+  let audioMid = 0;
+  let audioTreble = 0;
+  let audioEnergy = 0;
+  const audioSpectrum = new Float32Array(32);
+  let musicFilter = null;
+  let musicDelay = null;
+  let musicDelaySend = null;
+  let noiseBuffer = null;
+  let musicStep = 0;
+  let musicNextTime = 0;
+  let musicTimerId = null;
+  let beatPulse = 0;
+
+  function midiToFreq(m) {
+    return 440 * Math.pow(2, (m - 69) / 12);
+  }
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      audioCtx = new AudioCtx();
+
+      musicFilter = audioCtx.createBiquadFilter();
+      musicFilter.type = "lowpass";
+      musicFilter.frequency.value = 2400;
+
+      musicMaster = audioCtx.createGain();
+      musicMaster.gain.value = musicEnabled ? 0.28 : 0;
+
+      // Real-time FFT analyser across all 7 soundtracks for cosmic biome reactivity
+      musicAnalyser = audioCtx.createAnalyser();
+      musicAnalyser.fftSize = 128;
+      musicAnalyser.smoothingTimeConstant = 0.76;
+      audioBins = new Uint8Array(musicAnalyser.frequencyBinCount);
+
+      // Lush damped stereo-style echo/reverb bus for melodies & bells
+      musicDelay = audioCtx.createDelay(1.0);
+      musicDelay.delayTime.value = 0.36;
+      const delayFilter = audioCtx.createBiquadFilter();
+      delayFilter.type = "lowpass";
+      delayFilter.frequency.value = 1850;
+      const delayFb = audioCtx.createGain();
+      delayFb.gain.value = 0.38;
+      const delayWet = audioCtx.createGain();
+      delayWet.gain.value = 0.34;
+      musicDelaySend = audioCtx.createGain();
+      musicDelaySend.gain.value = 0.55;
+
+      musicFilter.connect(musicMaster);
+      musicDelaySend.connect(musicDelay);
+      musicDelay.connect(delayFilter);
+      delayFilter.connect(delayFb);
+      delayFb.connect(musicDelay);
+      delayFilter.connect(delayWet);
+      delayWet.connect(musicMaster);
+      musicMaster.connect(musicAnalyser);
+      musicAnalyser.connect(audioCtx.destination);
+
+      const len = Math.floor(audioCtx.sampleRate * 0.14);
+      noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+      musicNextTime = audioCtx.currentTime + 0.05;
+      if (!musicTimerId) {
+        musicTimerId = setInterval(scheduleMusic, 30);
+      }
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function updateAudioReactivity(rawDt) {
+    const smooth = Math.min(1, rawDt * 14);
+    if (musicAnalyser && audioBins && musicEnabled && audioCtx && audioCtx.state === "running" && state !== "PAUSED") {
+      musicAnalyser.getByteFrequencyData(audioBins);
+      let bassSum = 0;
+      let midSum = 0;
+      let trebSum = 0;
+      for (let i = 0; i < 6; i++) bassSum += audioBins[i];
+      for (let i = 6; i < 18; i++) midSum += audioBins[i];
+      for (let i = 18; i < 42; i++) trebSum += audioBins[i];
+      const rawBass = Math.min(1, (bassSum / (6 * 255)) * 1.65);
+      const rawMid = Math.min(1, (midSum / (12 * 255)) * 2.1);
+      const rawTreb = Math.min(1, (trebSum / (24 * 255)) * 2.6);
+      audioBass += (rawBass - audioBass) * smooth;
+      audioMid += (rawMid - audioMid) * smooth;
+      audioTreble += (rawTreb - audioTreble) * smooth;
+      audioEnergy = Math.min(1, audioBass * 0.5 + audioMid * 0.32 + audioTreble * 0.25);
+      if (rawBass > 0.42) {
+        beatPulse = Math.max(beatPulse, Math.min(1, rawBass * 1.15));
+      }
+      for (let i = 0; i < 32; i++) {
+        const v = Math.min(1, (audioBins[i] / 255) * (1.35 + i * 0.03));
+        audioSpectrum[i] += (v - audioSpectrum[i]) * smooth;
+      }
+    } else {
+      const decay = Math.max(0, 1 - rawDt * 5);
+      audioBass *= decay;
+      audioMid *= decay;
+      audioTreble *= decay;
+      audioEnergy *= decay;
+      for (let i = 0; i < 32; i++) audioSpectrum[i] *= decay;
+    }
+  }
+
+  function playMusicKick(time) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(125, time);
+    osc.frequency.exponentialRampToValueAtTime(38, time + 0.14);
+    gain.gain.setValueAtTime(0.42, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+    osc.connect(gain);
+    gain.connect(musicFilter);
+    osc.start(time);
+    osc.stop(time + 0.19);
+  }
+
+  function playMusicSnare(time) {
+    if (!noiseBuffer) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1850;
+    bp.Q.value = 1.1;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.11, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+    src.connect(bp);
+    bp.connect(gain);
+    gain.connect(musicFilter);
+    src.start(time);
+    src.stop(time + 0.12);
+  }
+
+  function playMusicHat(time, accent = false) {
+    if (!noiseBuffer) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const hp = audioCtx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 7200;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(accent ? 0.09 : 0.04, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.042);
+    src.connect(hp);
+    hp.connect(gain);
+    gain.connect(musicFilter);
+    src.start(time);
+    src.stop(time + 0.05);
+  }
+
+  // Warm detuned ambient pad chord (rich 4-note harmony)
+  function playPadChord(time, midiNotes, dur, vol = 0.065) {
+    const perNote = vol / midiNotes.length;
+    for (const m of midiNotes) {
+      const freq = midiToFreq(m);
+      for (const detune of [-6, 6]) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, time);
+        osc.detune.setValueAtTime(detune, time);
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.linearRampToValueAtTime(perNote, time + Math.min(0.28, dur * 0.22));
+        gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+        osc.connect(gain);
+        gain.connect(musicFilter);
+        if (musicDelaySend) gain.connect(musicDelaySend);
+        osc.start(time);
+        osc.stop(time + dur + 0.03);
+      }
+    }
+  }
+
+  // Clean, punchy warm sub-bass (sine + soft triangle harmonics)
+  function playWarmBass(time, midi, dur, vol = 0.22) {
+    const freq = midiToFreq(midi);
+    const osc = audioCtx.createOscillator();
+    const sub = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    sub.type = "sine";
+    osc.frequency.setValueAtTime(freq, time);
+    sub.frequency.setValueAtTime(freq * 0.5, time);
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+    osc.connect(gain);
+    sub.connect(gain);
+    gain.connect(musicFilter);
+    osc.start(time);
+    sub.start(time);
+    osc.stop(time + dur + 0.02);
+    sub.stop(time + dur + 0.02);
+  }
+
+  // Shimmering crystal bell / lyrical synth lead routed through Echo Bus
+  function playLeadPluck(time, midi, dur, vol = 0.11, bright = false) {
+    const freq = midiToFreq(midi);
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc1.type = bright ? "triangle" : "sine";
+    osc2.type = "sine";
+    osc1.frequency.setValueAtTime(freq, time);
+    osc2.frequency.setValueAtTime(freq * 2, time);
+    const overGain = audioCtx.createGain();
+    overGain.gain.setValueAtTime(bright ? 0.28 : 0.16, time);
+    overGain.gain.exponentialRampToValueAtTime(0.001, time + Math.min(0.18, dur * 0.5));
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+    osc1.connect(gain);
+    osc2.connect(overGain);
+    overGain.connect(gain);
+    gain.connect(musicFilter);
+    if (musicDelaySend) gain.connect(musicDelaySend);
+    osc1.start(time);
+    osc2.start(time);
+    osc1.stop(time + dur + 0.03);
+    osc2.stop(time + dur + 0.03);
+  }
+
+  // Classic Synthwave note helper (preserves original Orbit Dodge synthwave groove!)
+  function playClassicNote(time, freq, dur, type, vol) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, time);
+    gain.gain.setValueAtTime(vol, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+    osc.connect(gain);
+    gain.connect(musicFilter);
+    osc.start(time);
+    osc.stop(time + dur + 0.01);
+  }
+
+  // Shimmering electric-piano / harp note for Celestial Piano
+  function playHarpNote(time, midi, dur, vol = 0.075) {
+    const freq = midiToFreq(midi);
+    const osc = audioCtx.createOscillator();
+    const harm = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const hGain = audioCtx.createGain();
+    osc.type = "sine";
+    harm.type = "triangle";
+    osc.frequency.setValueAtTime(freq, time);
+    harm.frequency.setValueAtTime(freq * 3, time);
+    hGain.gain.setValueAtTime(0.12, time);
+    hGain.gain.exponentialRampToValueAtTime(0.001, time + Math.min(0.14, dur * 0.4));
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0007, time + dur);
+    osc.connect(gain);
+    harm.connect(hGain);
+    hGain.connect(gain);
+    gain.connect(musicFilter);
+    if (musicDelaySend) gain.connect(musicDelaySend);
+    osc.start(time);
+    harm.start(time);
+    osc.stop(time + dur + 0.03);
+    harm.stop(time + dur + 0.03);
+  }
+
+  // Supersaw-style lush anthem chord for Hyperion Pulse
+  function playAnthemChord(time, midiNotes, dur, vol = 0.08) {
+    const perNote = vol / midiNotes.length;
+    for (const m of midiNotes) {
+      const freq = midiToFreq(m);
+      for (const det of [-9, 0, 9]) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, time);
+        osc.detune.setValueAtTime(det, time);
+        gain.gain.setValueAtTime(0.0005, time);
+        gain.gain.linearRampToValueAtTime(perNote * 0.42, time + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+        osc.connect(gain);
+        gain.connect(musicFilter);
+        if (musicDelaySend) gain.connect(musicDelaySend);
+        osc.start(time);
+        osc.stop(time + dur + 0.03);
+      }
+    }
+  }
+
+  // Metallic FM Cowbell Synth for Cosmic Phonk tracks
+  function playPhonkBell(time, midi, dur, vol = 0.095) {
+    const freq = midiToFreq(midi);
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const bp = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    osc1.type = "square";
+    osc2.type = "square";
+    osc1.frequency.setValueAtTime(freq, time);
+    osc2.frequency.setValueAtTime(freq * 1.482, time);
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(freq * 2.1, time);
+    bp.Q.value = 2.4;
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+    osc1.connect(bp);
+    osc2.connect(bp);
+    bp.connect(gain);
+    gain.connect(musicFilter);
+    if (musicDelaySend) gain.connect(musicDelaySend);
+    osc1.start(time);
+    osc2.start(time);
+    osc1.stop(time + dur + 0.02);
+    osc2.stop(time + dur + 0.02);
+  }
+
+  // Crisp Retro 8-Bit / 16-Bit Chiptune Pulse Lead & Arpeggio
+  function playChipNote(time, midi, dur, vol = 0.085, wave = "square") {
+    const freq = midiToFreq(midi);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(freq, time);
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+    osc.connect(gain);
+    gain.connect(musicFilter);
+    if (musicDelaySend) gain.connect(musicDelaySend);
+    osc.start(time);
+    osc.stop(time + dur + 0.015);
+  }
+
+  // Deep Detuned Reese / 808 Sub-Bass for DnB & Phonk
+  function playReeseBass(time, midi, dur, vol = 0.16) {
+    const freq = midiToFreq(midi);
+    const gain = audioCtx.createGain();
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(420, time);
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+    for (const det of [-14, 14]) {
+      const osc = audioCtx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, time);
+      osc.detune.setValueAtTime(det, time);
+      osc.connect(lp);
+      osc.start(time);
+      osc.stop(time + dur + 0.02);
+    }
+    lp.connect(gain);
+    gain.connect(musicFilter);
+  }
+
+  // Japanese Cosmic Koto Pluck (bright resonant string sweep + subtle pitch inflection)
+  function playKotoPluck(time, midi, dur, vol = 0.095) {
+    const freq = midiToFreq(midi);
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const lp = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    osc1.type = "sawtooth";
+    osc2.type = "triangle";
+    osc1.frequency.setValueAtTime(freq * 1.012, time);
+    osc1.frequency.exponentialRampToValueAtTime(freq, time + 0.045);
+    osc2.frequency.setValueAtTime(freq * 2, time);
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(3400, time);
+    lp.frequency.exponentialRampToValueAtTime(750, time + Math.min(dur, 0.45));
+    lp.Q.value = 3.2;
+    gain.gain.setValueAtTime(0.0008, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+    osc1.connect(lp);
+    osc2.connect(lp);
+    lp.connect(gain);
+    gain.connect(musicFilter);
+    if (musicDelaySend) gain.connect(musicDelaySend);
+    osc1.start(time);
+    osc2.start(time);
+    osc1.stop(time + dur + 0.03);
+    osc2.stop(time + dur + 0.03);
+  }
+
+  // Ethereal Shakuhachi-style Cosmic Flute with gentle vibrato
+  function playFluteNote(time, midi, dur, vol = 0.085) {
+    const freq = midiToFreq(midi);
+    const osc = audioCtx.createOscillator();
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, time);
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(5.2, time);
+    lfoGain.gain.setValueAtTime(freq * 0.01, time);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+    gain.gain.setValueAtTime(0.0008, time);
+    gain.gain.linearRampToValueAtTime(vol, time + Math.min(0.09, dur * 0.28));
+    gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+    osc.connect(gain);
+    gain.connect(musicFilter);
+    if (musicDelaySend) gain.connect(musicDelaySend);
+    osc.start(time);
+    lfo.start(time);
+    osc.stop(time + dur + 0.03);
+    lfo.stop(time + dur + 0.03);
+  }
+
+  // Expressive Middle-Eastern Oud / Sitar Resonator Pluck
+  function playOudPluck(time, midi, dur, vol = 0.095) {
+    const freq = midiToFreq(midi);
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const bp = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    osc1.type = "sawtooth";
+    osc2.type = "triangle";
+    osc1.frequency.setValueAtTime(freq, time);
+    osc2.frequency.setValueAtTime(freq * 0.5, time);
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(Math.min(2600, freq * 2.2), time);
+    bp.Q.value = 1.6;
+    gain.gain.setValueAtTime(0.0008, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+    osc1.connect(bp);
+    bp.connect(gain);
+    osc2.connect(gain);
+    gain.connect(musicFilter);
+    if (musicDelaySend) gain.connect(musicDelaySend);
+    osc1.start(time);
+    osc2.start(time);
+    osc1.stop(time + dur + 0.03);
+    osc2.stop(time + dur + 0.03);
+  }
+
+  // Crystalline Glass Celesta / Music Box for 3/4 Waltz
+  function playMusicBox(time, midi, dur, vol = 0.082) {
+    const freq = midiToFreq(midi);
+    const fund = audioCtx.createOscillator();
+    const bell = audioCtx.createOscillator();
+    const bellGain = audioCtx.createGain();
+    const gain = audioCtx.createGain();
+    fund.type = "sine";
+    bell.type = "sine";
+    fund.frequency.setValueAtTime(freq, time);
+    bell.frequency.setValueAtTime(freq * 2.756, time);
+    bellGain.gain.setValueAtTime(0.24, time);
+    bellGain.gain.exponentialRampToValueAtTime(0.0008, time + Math.min(0.16, dur * 0.38));
+    gain.gain.setValueAtTime(0.0008, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0007, time + dur);
+    fund.connect(gain);
+    bell.connect(bellGain);
+    bellGain.connect(gain);
+    gain.connect(musicFilter);
+    if (musicDelaySend) gain.connect(musicDelaySend);
+    fund.start(time);
+    bell.start(time);
+    fund.stop(time + dur + 0.03);
+    bell.stop(time + dur + 0.03);
+  }
+
+  // Expressive Bowed Cosmic Cello / Violin String
+  function playBowedString(time, midi, dur, vol = 0.08) {
+    const freq = midiToFreq(midi);
+    const lp = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(650, time);
+    lp.frequency.linearRampToValueAtTime(1650, time + Math.min(0.22, dur * 0.35));
+    lp.frequency.exponentialRampToValueAtTime(520, time + dur);
+    gain.gain.setValueAtTime(0.0008, time);
+    gain.gain.linearRampToValueAtTime(vol, time + Math.min(0.16, dur * 0.3));
+    gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+    for (const det of [-5, 5]) {
+      const osc = audioCtx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, time);
+      osc.detune.setValueAtTime(det, time);
+      osc.connect(lp);
+      osc.start(time);
+      osc.stop(time + dur + 0.03);
+    }
+    lp.connect(gain);
+    gain.connect(musicFilter);
+    if (musicDelaySend) gain.connect(musicDelaySend);
+  }
+
+  // Woody Glass Cosmic Marimba / Kalimba
+  function playMarimba(time, midi, dur, vol = 0.105) {
+    const freq = midiToFreq(midi);
+    const osc = audioCtx.createOscillator();
+    const over = audioCtx.createOscillator();
+    const oGain = audioCtx.createGain();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    over.type = "sine";
+    osc.frequency.setValueAtTime(freq, time);
+    over.frequency.setValueAtTime(freq * 4, time);
+    oGain.gain.setValueAtTime(0.22, time);
+    oGain.gain.exponentialRampToValueAtTime(0.0008, time + 0.055);
+    gain.gain.setValueAtTime(0.0008, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+    osc.connect(gain);
+    over.connect(oGain);
+    oGain.connect(gain);
+    gain.connect(musicFilter);
+    if (musicDelaySend) gain.connect(musicDelaySend);
+    osc.start(time);
+    over.start(time);
+    osc.stop(time + dur + 0.02);
+    over.stop(time + dur + 0.02);
+  }
+
+  // Ethereal Vowel-Formant Vocal Choir Pad
+  function playChoirPad(time, midiNotes, dur, vol = 0.072) {
+    const perNote = vol / midiNotes.length;
+    const formant = audioCtx.createBiquadFilter();
+    formant.type = "bandpass";
+    formant.frequency.setValueAtTime(880, time);
+    formant.Q.value = 1.8;
+    formant.connect(musicFilter);
+    if (musicDelaySend) formant.connect(musicDelaySend);
+    for (const m of midiNotes) {
+      const freq = midiToFreq(m);
+      for (const det of [-7, 7]) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, time);
+        osc.detune.setValueAtTime(det, time);
+        gain.gain.setValueAtTime(0.0005, time);
+        gain.gain.linearRampToValueAtTime(perNote, time + Math.min(0.32, dur * 0.25));
+        gain.gain.exponentialRampToValueAtTime(0.0007, time + dur);
+        osc.connect(gain);
+        gain.connect(formant);
+        osc.start(time);
+        osc.stop(time + dur + 0.03);
+      }
+    }
+  }
+
+  // Cinematic Hybrid Brass Swell for Cyber Symphony
+  function playBrassSwell(time, midiNotes, dur, vol = 0.078) {
+    const perNote = vol / midiNotes.length;
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(320, time);
+    lp.frequency.exponentialRampToValueAtTime(2100, time + Math.min(0.28, dur * 0.3));
+    lp.frequency.exponentialRampToValueAtTime(680, time + dur);
+    lp.connect(musicFilter);
+    if (musicDelaySend) lp.connect(musicDelaySend);
+    for (const m of midiNotes) {
+      const freq = midiToFreq(m);
+      for (const det of [-6, 6]) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, time);
+        osc.detune.setValueAtTime(det, time);
+        gain.gain.setValueAtTime(0.0005, time);
+        gain.gain.linearRampToValueAtTime(perNote * 0.6, time + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+        osc.connect(gain);
+        gain.connect(lp);
+        osc.start(time);
+        osc.stop(time + dur + 0.03);
+      }
+    }
+  }
+
+  // Warm Spanish Nylon Acoustic Guitar Pluck
+  function playNylonGuitar(time, midi, dur, vol = 0.095) {
+    const freq = midiToFreq(midi);
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const lp = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    osc1.type = "triangle";
+    osc2.type = "sine";
+    osc1.frequency.setValueAtTime(freq, time);
+    osc2.frequency.setValueAtTime(freq * 2, time);
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(1950, time);
+    lp.frequency.exponentialRampToValueAtTime(620, time + Math.min(dur, 0.4));
+    gain.gain.setValueAtTime(0.0008, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+    osc1.connect(lp);
+    osc2.connect(lp);
+    lp.connect(gain);
+    gain.connect(musicFilter);
+    if (musicDelaySend) gain.connect(musicDelaySend);
+    osc1.start(time);
+    osc2.start(time);
+    osc1.stop(time + dur + 0.02);
+    osc2.stop(time + dur + 0.02);
+  }
+
+  // Deep Cinematic Taiko / Darbuka Doum Drum
+  function playTaikoDrum(time, pitch = 94, vol = 0.34) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(pitch, time);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(32, pitch * 0.42), time + 0.22);
+    gain.gain.setValueAtTime(vol, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.26);
+    osc.connect(gain);
+    gain.connect(musicFilter);
+    osc.start(time);
+    osc.stop(time + 0.27);
+  }
+
+  // Crisp World Percussion Tick (Darbuka Tak / Spanish Castanet / Shaker)
+  function playPercTick(time, freq = 2400, vol = 0.075) {
+    if (!noiseBuffer) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = freq;
+    bp.Q.value = 3.6;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(vol, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
+    src.connect(bp);
+    bp.connect(gain);
+    gain.connect(musicFilter);
+    src.start(time);
+    src.stop(time + 0.05);
+  }
+
+  const CLASSIC_MINOR_SCALE = [0, 2, 3, 5, 7, 10, 12, 15];
+  const CLASSIC_BASS_PATTERN = [0, 0, 0, 0, 3, 3, 5, 5, 0, 0, 7, 7, 5, 5, 3, 2];
+  const CLASSIC_ARP_PATTERN = [0, 2, 4, 6, 4, 2, 5, 4, 0, 2, 4, 7, 6, 4, 3, 2];
+
+  // 18-Track Original Soundtrack (12 Electronic Classics + 6 Distinguished World/Cinematic/Waltz Originals!)
+  const MUSIC_TRACKS = [
+    {
+      name: "CLASSIC SYNTHWAVE",
+      engine: "classic",
+      bpm: 124,
+    },
+    {
+      name: "ASTRAL DRIFT",
+      engine: "lush",
+      bpm: 116,
+      chords: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 67]],
+      bass: [45, 41, 36, 43],
+      melodyA: [76, null, 72, null, 71, 72, 76, null, 79, null, 76, null, 74, null, 72, null,
+                76, null, 72, null, 71, 72, 74, null, 72, null, 69, null, 67, null, null, null],
+      melodyB: [81, null, 79, null, 76, null, 74, 76, 79, null, 76, null, 72, null, 74, null,
+                76, null, 79, null, 81, 79, 76, null, 74, null, 71, null, 72, null, null, null],
+    },
+    {
+      name: "SOLARIS",
+      engine: "lush",
+      bpm: 122,
+      chords: [[52, 55, 59, 62], [48, 52, 55, 59], [55, 59, 62, 66], [50, 54, 57, 62]],
+      bass: [40, 36, 43, 38],
+      melodyA: [71, null, 74, null, 76, null, 79, null, 78, null, 76, null, 74, null, 71, null,
+                72, null, 76, null, 79, null, 83, null, 81, null, 78, null, 74, null, null, null],
+      melodyB: [83, null, 79, 78, 76, null, 74, null, 79, null, 76, null, 74, 72, 71, null,
+                74, null, 78, null, 81, null, 79, 78, 76, null, 74, null, 76, null, null, null],
+    },
+    {
+      name: "NEON PURSUIT",
+      engine: "lush",
+      bpm: 128,
+      chords: [[50, 53, 57, 60], [46, 50, 53, 57], [53, 57, 60, 64], [48, 52, 55, 60]],
+      bass: [38, 34, 41, 36],
+      melodyA: [74, null, 77, null, 81, 79, 77, null, 74, null, 72, null, 74, null, null, null,
+                70, null, 74, null, 77, 76, 74, null, 72, null, 69, null, 72, null, null, null],
+      melodyB: [81, null, 81, 79, 77, null, 74, null, 77, null, 79, null, 81, null, 84, null,
+                81, null, 77, null, 76, 74, 72, null, 74, null, 76, null, 74, null, null, null],
+    },
+    {
+      name: "TITAN REQUIEM",
+      engine: "lush",
+      bpm: 132,
+      chords: [[48, 51, 55, 60], [44, 48, 51, 55], [51, 55, 58, 63], [43, 47, 50, 55]],
+      bass: [36, 32, 39, 31],
+      melodyA: [72, null, 75, null, 79, null, 75, 74, 72, null, 70, null, 72, null, null, null,
+                75, null, 79, null, 80, null, 79, 75, 74, null, 71, null, 74, null, null, null],
+      melodyB: [84, null, 82, 80, 79, null, 75, null, 80, null, 79, null, 75, null, 74, null,
+                79, null, 75, null, 74, 72, 71, null, 72, null, 74, null, 75, null, null, null],
+    },
+    {
+      name: "CELESTIAL PIANO",
+      engine: "celestial",
+      bpm: 114,
+      chords: [[54, 57, 61, 66], [50, 54, 57, 62], [57, 61, 64, 69], [52, 56, 59, 64]],
+      bass: [42, 38, 45, 40],
+      melodyA: [73, null, 76, null, 78, null, 81, null, 78, null, 76, null, 73, null, null, null,
+                74, null, 76, null, 81, null, 80, null, 76, null, 73, null, 71, null, null, null],
+      melodyB: [85, null, 81, null, 78, null, 81, 80, 78, null, 76, null, 73, null, 76, null,
+                81, null, 85, null, 88, 85, 81, null, 80, null, 76, null, 78, null, null, null],
+    },
+    {
+      name: "HYPERION PULSE",
+      engine: "anthem",
+      bpm: 128,
+      chords: [[55, 58, 62, 67], [51, 55, 58, 63], [58, 62, 65, 70], [53, 57, 60, 65]],
+      bass: [43, 39, 46, 41],
+      melodyA: [79, null, 82, null, 86, null, 84, 82, 79, null, 77, null, 79, null, null, null,
+                75, null, 79, null, 82, null, 81, 79, 77, null, 74, null, 77, null, null, null],
+      melodyB: [86, null, 84, 82, 86, null, 89, null, 86, null, 82, null, 79, null, 82, null,
+                84, null, 82, 79, 82, null, 86, null, 84, null, 81, null, 79, null, null, null],
+    },
+    {
+      name: "CYBER DNB",
+      engine: "dnb",
+      bpm: 164,
+      chords: [[57, 60, 64, 69], [53, 57, 60, 65], [50, 53, 57, 62], [52, 55, 59, 64]],
+      bass: [45, 41, 38, 40],
+      melodyA: [81, null, 79, null, 76, null, 79, 81, 84, null, 81, null, 79, null, 76, null,
+                77, null, 76, null, 74, null, 76, 77, 79, null, 76, null, 72, null, null, null],
+      melodyB: [88, null, 84, null, 81, null, 84, 86, 88, null, 86, 84, 81, null, 79, null,
+                81, null, 79, null, 77, null, 79, 81, 76, null, 79, null, 81, null, null, null],
+    },
+    {
+      name: "NEON PHONK",
+      engine: "phonk",
+      bpm: 136,
+      chords: [[48, 51, 55, 58], [48, 51, 55, 58], [44, 48, 51, 55], [43, 47, 50, 55]],
+      bass: [36, 36, 32, 31],
+      melodyA: [72, 72, 75, null, 79, null, 75, 74, 72, null, 75, 74, 72, null, 70, null,
+                68, 68, 72, null, 75, null, 72, 70, 67, null, 71, 70, 67, null, null, null],
+      melodyB: [79, 79, 75, 74, 72, null, 75, 79, 80, null, 79, 75, 74, null, 72, null,
+                75, 75, 72, 70, 68, null, 72, 75, 74, null, 71, 72, 74, null, null, null],
+    },
+    {
+      name: "VOID TRANCE",
+      engine: "trance",
+      bpm: 138,
+      chords: [[54, 57, 61, 66], [52, 56, 59, 64], [50, 54, 57, 62], [49, 52, 56, 61]],
+      bass: [42, 40, 38, 37],
+      melodyA: [78, null, 81, null, 85, null, 83, 81, 78, null, 76, null, 78, null, null, null,
+                74, null, 78, null, 81, null, 80, 78, 76, null, 73, null, 76, null, null, null],
+      melodyB: [85, null, 83, 81, 85, null, 88, null, 90, null, 88, 85, 83, null, 81, null,
+                85, null, 81, null, 78, null, 81, 83, 80, null, 76, null, 78, null, null, null],
+    },
+    {
+      name: "STARLIGHT CHILL",
+      engine: "lofi",
+      bpm: 104,
+      chords: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]],
+      bass: [41, 40, 38, 36],
+      melodyA: [76, null, null, 72, 74, null, 76, null, 79, null, null, 76, 74, null, null, null,
+                72, null, 74, null, 76, null, 72, null, 69, null, 71, null, 72, null, null, null],
+      melodyB: [81, null, null, 79, 76, null, 74, null, 76, null, 79, null, 81, null, null, null,
+                79, null, 76, null, 74, null, 72, null, 74, null, 71, null, 72, null, null, null],
+    },
+    {
+      name: "ARCADE OVERDRIVE",
+      engine: "chiptune",
+      bpm: 144,
+      chords: [[52, 55, 59, 64], [48, 52, 55, 60], [50, 54, 57, 62], [47, 50, 54, 59]],
+      bass: [40, 36, 38, 35],
+      melodyA: [76, 79, 83, null, 83, 81, 79, 76, 79, null, 83, null, 88, null, 86, null,
+                84, 83, 81, null, 79, 76, 74, 76, 79, null, 78, null, 76, null, null, null],
+      melodyB: [88, null, 86, 84, 83, 79, 83, 86, 88, null, 91, null, 88, null, 86, null,
+                84, 81, 84, 86, 83, 79, 81, 83, 78, null, 81, 79, 76, null, null, null],
+    },
+    {
+      name: "SAKURA NEBULA",
+      engine: "koto",
+      bpm: 108,
+      // Japanese Hirajoshi Pentatonic (D - E - F - A - Bb)
+      chords: [[50, 57, 62, 65], [46, 53, 58, 62], [53, 57, 62, 64], [45, 52, 57, 61]],
+      bass: [38, 34, 41, 33],
+      melodyA: [74, null, 76, 77, 81, null, 82, null, 81, null, 77, null, 76, null, 74, null,
+                70, null, 74, 76, 77, null, 81, null, 76, null, 74, null, 69, null, null, null],
+      melodyB: [86, null, 82, null, 81, null, 77, 81, 82, null, 81, null, 77, null, 76, null,
+                77, null, 81, null, 86, null, 82, 81, 76, null, 74, null, 74, null, null, null],
+    },
+    {
+      name: "DUNE MIRAGE",
+      engine: "arabesque",
+      bpm: 118,
+      // Hijaz / Phrygian Dominant Cosmic Scale (E - F - G# - A - B - C - D)
+      chords: [[52, 56, 59, 64], [53, 57, 60, 65], [50, 53, 57, 62], [52, 56, 59, 64]],
+      bass: [40, 41, 38, 40],
+      melodyA: [76, null, 77, 80, 77, null, 76, 74, 76, null, 80, null, 81, null, 80, null,
+                77, null, 76, 74, 72, null, 74, 76, 77, 80, 77, 76, 76, null, null, null],
+      melodyB: [83, null, 81, 80, 77, null, 80, 81, 83, null, 84, 83, 81, null, 80, null,
+                81, null, 80, 77, 76, null, 77, 80, 77, null, 76, 74, 76, null, null, null],
+    },
+    {
+      name: "GLASS WALTZ",
+      engine: "waltz",
+      bpm: 132,
+      // True 3/4 Waltz (12 steps per bar, 24-step A/B melodies!) in dreamy C Lydian / Major-7th
+      chords: [[48, 55, 60, 64], [53, 57, 60, 64], [50, 57, 62, 66], [55, 59, 62, 67]],
+      bass: [36, 41, 38, 43],
+      melodyA: [79, null, 76, 72, 74, null, 76, null, 79, 81, 79, null,
+                78, null, 74, 76, 78, null, 79, null, 74, 71, 72, null],
+      melodyB: [84, null, 83, 79, 76, null, 81, null, 79, 76, 74, null,
+                78, null, 81, 83, 81, null, 79, null, 76, 74, 72, null],
+    },
+    {
+      name: "DEEP OCEANIC",
+      engine: "marimba",
+      bpm: 112,
+      // Sunlit F Lydian Major-9th (F - G - A - B - C - D - E)
+      chords: [[53, 57, 60, 64], [55, 59, 62, 66], [57, 60, 64, 67], [52, 55, 59, 64]],
+      bass: [41, 43, 45, 40],
+      melodyA: [77, null, 81, 79, 76, null, 79, null, 83, null, 81, 79, 76, null, null, null,
+                79, null, 81, 83, 84, null, 81, null, 79, null, 76, 74, 76, null, null, null],
+      melodyB: [84, null, 83, 81, 79, null, 81, 83, 86, null, 84, 81, 79, null, 76, null,
+                81, null, 79, 76, 77, null, 79, 81, 79, null, 76, null, 77, null, null, null],
+    },
+    {
+      name: "CYBER SYMPHONY",
+      engine: "orchestral",
+      bpm: 126,
+      // Epic Cinematic D Minor Heroic Brass & Choir
+      chords: [[50, 53, 57, 62], [46, 50, 53, 58], [48, 52, 55, 60], [45, 50, 53, 57]],
+      bass: [38, 34, 36, 33],
+      melodyA: [74, null, null, 77, 81, null, 79, null, 77, null, 74, null, 76, null, null, null,
+                70, null, 74, null, 77, null, 76, 74, 72, null, 76, null, 74, null, null, null],
+      melodyB: [86, null, 84, null, 81, null, 82, null, 81, null, 77, null, 79, null, null, null,
+                82, null, 81, 79, 77, null, 79, 81, 79, null, 76, null, 74, null, null, null],
+    },
+    {
+      name: "SOLAR FLAMENCO",
+      engine: "guitar",
+      bpm: 120,
+      // Andalusian Cadence (Am - G - F - E7)
+      chords: [[57, 60, 64, 69], [55, 59, 62, 67], [53, 57, 60, 65], [52, 56, 59, 64]],
+      bass: [45, 43, 41, 40],
+      melodyA: [76, 77, 76, 74, 72, null, 76, null, 74, 76, 74, 72, 71, null, 74, null,
+                72, 74, 72, 71, 69, null, 72, null, 71, null, 74, 72, 71, 68, 71, null],
+      melodyB: [81, null, 79, 77, 76, null, 77, 76, 79, null, 77, 76, 74, null, 76, 74,
+                77, null, 76, 74, 72, null, 74, 72, 76, 74, 72, 71, 76, null, null, null],
+    },
+  ];
+
+  let activeTrackIndex = Math.floor(Math.random() * MUSIC_TRACKS.length);
+  let recentTrackIndices = [activeTrackIndex];
+  let trackRotateTimer = 34;
+
+  function getNextTrackRotateInterval() {
+    // Rotate every 32–42 seconds while alive so long runs keep evolving musically
+    return 32 + Math.random() * 10;
+  }
+
+  function pickRandomTrack(announce = false, isLiveSwitch = false) {
+    const pool = [];
+    for (let i = 0; i < MUSIC_TRACKS.length; i++) {
+      if (!recentTrackIndices.includes(i)) pool.push(i);
+    }
+    let next;
+    if (pool.length > 0) {
+      next = pool[Math.floor(Math.random() * pool.length)];
+    } else {
+      next = Math.floor(Math.random() * MUSIC_TRACKS.length);
+      if (MUSIC_TRACKS.length > 1 && next === activeTrackIndex) {
+        next = (next + 1 + Math.floor(Math.random() * (MUSIC_TRACKS.length - 1))) % MUSIC_TRACKS.length;
+      }
+      recentTrackIndices = [];
+    }
+    activeTrackIndex = next;
+    recentTrackIndices.push(next);
+    if (recentTrackIndices.length > Math.min(8, MUSIC_TRACKS.length - 1)) {
+      recentTrackIndices.shift();
+    }
+    musicStep = 0;
+
+    // Gentle gain dip on mid-run switch so tempo/key changes feel smooth
+    if (isLiveSwitch && audioCtx && musicMaster && audioCtx.state === "running" && musicEnabled) {
+      const now = audioCtx.currentTime;
+      musicMaster.gain.cancelScheduledValues(now);
+      musicMaster.gain.setTargetAtTime(0.03, now, 0.05);
+      musicNextTime = Math.max(musicNextTime, now + 0.14);
+    }
+
+    if (announce && musicEnabled) {
+      showToast(isLiveSwitch ? "♪ NEXT TRACK" : "♪ NOW PLAYING", MUSIC_TRACKS[activeTrackIndex].name);
+    }
+  }
+
+  function scheduleMusic() {
+    if (!audioCtx || audioCtx.state !== "running") return;
+
+    const track = MUSIC_TRACKS[activeTrackIndex] || MUSIC_TRACKS[0];
+    const eng = track.engine;
+    const isClassic = eng === "classic";
+    const targetGain = !musicEnabled
+      ? 0
+      : state === "PLAYING"
+      ? isClassic || eng === "chiptune" ? 0.25 : 0.3
+      : state === "MENU"
+      ? isClassic ? 0.1 : 0.16
+      : state === "PAUSED" || state === "GAME_OVER"
+      ? 0.08
+      : 0.06;
+    const targetCutoff =
+      state === "PAUSED" || state === "GAME_OVER"
+        ? 560
+        : state !== "PLAYING"
+        ? isClassic ? 880 : 1550
+        : slowmoTimer > 0
+        ? 480
+        : overdriveTimer > 0 || bossActive || isTitanBattle()
+        ? 5200
+        : eng === "lofi"
+        ? 1750
+        : isClassic ? 2250 : 3100;
+    musicMaster.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.11);
+    musicFilter.frequency.setTargetAtTime(targetCutoff, audioCtx.currentTime, 0.11);
+
+    if (!musicEnabled || state === "PAUSED") {
+      musicNextTime = audioCtx.currentTime + 0.06;
+      return;
+    }
+
+    const sector = SECTORS[currentSectorIndex];
+    const baseBpm = isClassic ? sector.bpm : track.bpm;
+    const effectiveBpm =
+      baseBpm * (overdriveTimer > 0 ? 1.09 : slowmoTimer > 0 ? 0.72 : 1);
+    const stepDur = 60 / effectiveBpm / 4;
+    if (musicDelay) {
+      musicDelay.delayTime.setTargetAtTime(stepDur * 3, audioCtx.currentTime, 0.12);
+    }
+
+    while (musicNextTime < audioCtx.currentTime + 0.14) {
+      if (isClassic) {
+        const step = musicStep % 16;
+        const root = sector.rootMidi;
+        if (state === "PLAYING") {
+          if (step % 4 === 0) {
+            playMusicKick(musicNextTime);
+            beatPulse = 1;
+          }
+          if (step % 2 === 1 || overdriveTimer > 0 || bossActive) {
+            playMusicHat(musicNextTime, step % 4 === 2);
+          }
+          const bassDegree = CLASSIC_BASS_PATTERN[step];
+          const bassFreq = midiToFreq(root - 12 + CLASSIC_MINOR_SCALE[bassDegree % CLASSIC_MINOR_SCALE.length]);
+          playClassicNote(musicNextTime, bassFreq, stepDur * 0.9, "sawtooth", 0.16);
+        }
+        if (state === "PLAYING" || step % 2 === 0) {
+          const arpDegree = CLASSIC_ARP_PATTERN[step];
+          const octaveLift = overdriveTimer > 0 ? 12 : 0;
+          const arpFreq = midiToFreq(
+            root + 12 + octaveLift + CLASSIC_MINOR_SCALE[arpDegree % CLASSIC_MINOR_SCALE.length]
+          );
+          playClassicNote(
+            musicNextTime,
+            arpFreq,
+            stepDur * (state === "PLAYING" ? 0.85 : 1.5),
+            overdriveTimer > 0 ? "square" : "triangle",
+            state === "PLAYING" ? 0.11 : 0.08
+          );
+        }
+      } else if (eng === "waltz") {
+        // True 3/4 Cosmic Glass Waltz (12 steps per bar, 96 steps per full A/B cycle!)
+        const waltzBar = Math.floor(musicStep / 12) % 4;
+        const waltzStep = musicStep % 12;
+        const isBSection = musicStep >= 48;
+        const chord = track.chords[waltzBar];
+        const bassMidi = track.bass[waltzBar];
+
+        // Beat 1: deep bowed cello bass + gentle pulse; Beats 2 & 3: graceful waltz harp accompaniment
+        if (waltzStep === 0) {
+          playBowedString(musicNextTime, bassMidi + 12, stepDur * 10.5, state === "PLAYING" ? 0.085 : 0.065);
+          if (state === "PLAYING") {
+            playTaikoDrum(musicNextTime, 78, 0.24);
+            beatPulse = 0.9;
+          }
+        } else if (waltzStep === 4 || waltzStep === 8) {
+          playHarpNote(musicNextTime, chord[waltzStep === 4 ? 1 : 2], stepDur * 3.8, 0.055);
+          playHarpNote(musicNextTime, chord[3], stepDur * 3.8, 0.045);
+          if (state === "PLAYING") {
+            playPercTick(musicNextTime, 3800, 0.035);
+          }
+        }
+
+        // Sparkling Glass Music Box Melody in 3/4 time
+        if (waltzStep % 2 === 0) {
+          const melIdx = (waltzBar * 6 + waltzStep / 2) % 24;
+          const melArr = isBSection ? track.melodyB : track.melodyA;
+          const noteMidi = melArr[melIdx];
+          if (noteMidi !== null && noteMidi !== undefined) {
+            const lift = overdriveTimer > 0 ? 12 : 0;
+            playMusicBox(musicNextTime, noteMidi + lift, stepDur * 5.2, state === "PLAYING" ? 0.105 : 0.08);
+          }
+        }
+      } else {
+        const barInCycle = Math.floor(musicStep / 16) % 4;
+        const stepInBar = musicStep % 16;
+        const isBSection = musicStep >= 64;
+        const chord = track.chords[barInCycle];
+        const bassMidi = track.bass[barInCycle];
+
+        // --- Chords & Harmonic Pads ---
+        if (stepInBar === 0) {
+          if ((eng === "anthem" || eng === "trance") && state === "PLAYING") {
+            playAnthemChord(musicNextTime, chord, stepDur * 8.0, eng === "trance" ? 0.068 : 0.075);
+          } else if (eng === "orchestral") {
+            playBrassSwell(musicNextTime, chord, stepDur * 14.5, state === "PLAYING" ? 0.085 : 0.06);
+            playChoirPad(musicNextTime, chord.map((n) => n + 12), stepDur * 16.0, 0.062);
+          } else if (eng === "marimba") {
+            playChoirPad(musicNextTime, chord, stepDur * 16.5, state === "PLAYING" ? 0.072 : 0.065);
+          } else if (eng === "chiptune") {
+            playChipNote(musicNextTime, chord[0], stepDur * 6, 0.045, "triangle");
+          } else if (eng === "guitar") {
+            // Warm Spanish nylon chord strum on bar start
+            chord.forEach((n, idx) => playNylonGuitar(musicNextTime + idx * 0.022, n, stepDur * 7.5, 0.055));
+          } else {
+            playPadChord(musicNextTime, chord, stepDur * 16.5, state === "PLAYING" ? 0.085 : 0.095);
+          }
+        }
+        if ((eng === "anthem" || eng === "trance") && stepInBar === 8 && state === "PLAYING") {
+          playAnthemChord(musicNextTime, chord, stepDur * 7.5, 0.065);
+        }
+        if (eng === "guitar" && (stepInBar === 6 || stepInBar === 12)) {
+          // Flamenco rasgueado offbeat chord accent
+          chord.forEach((n, idx) => playNylonGuitar(musicNextTime + idx * 0.016, n, stepDur * 4.5, 0.048));
+        }
+
+        // --- Arpeggios / Counter-Textures ---
+        if (eng === "celestial" || eng === "lofi") {
+          const harpIdx = [0, 1, 2, 3, 2, 1, 3, 2][stepInBar % 8];
+          const harpNote = chord[harpIdx] + (stepInBar >= 8 && eng === "celestial" ? 12 : 0);
+          if (eng === "celestial" ? (state === "PLAYING" || stepInBar % 2 === 0) : stepInBar % 4 === 0) {
+            playHarpNote(musicNextTime, harpNote, stepDur * 3.6, state === "PLAYING" ? 0.062 : 0.048);
+          }
+        } else if (eng === "koto") {
+          // Plucked Koto pentatonic shimmer arpeggio
+          if (stepInBar % 2 === 0) {
+            const kNote = chord[[0, 2, 1, 3, 2, 3, 1, 2][(stepInBar / 2) % 8]];
+            playKotoPluck(musicNextTime, kNote, stepDur * 3.2, state === "PLAYING" ? 0.065 : 0.05);
+          }
+        } else if (eng === "arabesque") {
+          // Hypnotic Oud drone & Hijaz counter-pluck
+          if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10 || stepInBar === 14) {
+            playOudPluck(musicNextTime, chord[stepInBar === 0 ? 0 : (stepInBar % 3) + 1], stepDur * 3.0, 0.058);
+          }
+        } else if (eng === "marimba") {
+          // Polyrhythmic sunlit marimba droplets
+          if (stepInBar % 3 === 0 || stepInBar === 14) {
+            const mNote = chord[(stepInBar % 4)] + (stepInBar >= 8 ? 12 : 0);
+            playMarimba(musicNextTime, mNote, stepDur * 2.8, 0.068);
+          }
+        } else if (eng === "orchestral" && state === "PLAYING" && stepInBar % 4 === 0) {
+          // Driving staccato orchestral low strings ostinato
+          playBowedString(musicNextTime, chord[0], stepDur * 3.2, 0.052);
+        } else if (eng === "trance" && state === "PLAYING") {
+          const arpNote = chord[stepInBar % 4] + (stepInBar >= 8 ? 12 : 0);
+          playLeadPluck(musicNextTime, arpNote, stepDur * 1.15, 0.055, true);
+        } else if (eng === "chiptune" && (state === "PLAYING" || stepInBar % 2 === 0)) {
+          const chipArp = chord[[0, 1, 2, 3, 2, 1, 3, 2][stepInBar % 8]] + 12;
+          playChipNote(musicNextTime, chipArp, stepDur * 0.85, 0.045, "square");
+        } else if (stepInBar === 8 && eng !== "phonk" && eng !== "guitar") {
+          const bellNote = chord[2] + 12;
+          playLeadPluck(musicNextTime, bellNote, stepDur * 5, state === "PLAYING" ? 0.055 : 0.05, false);
+        }
+
+        // --- Drums & Bassline per Genre Engine ---
+        if (state === "PLAYING") {
+          if (eng === "koto") {
+            // Ceremonial Taiko drum pulse + delicate wooden clack
+            if (stepInBar === 0 || stepInBar === 10) {
+              playTaikoDrum(musicNextTime, 88, 0.34);
+              beatPulse = 1;
+            }
+            if (stepInBar === 4 || stepInBar === 12 || stepInBar === 14) {
+              playPercTick(musicNextTime, 1900, 0.065);
+            }
+            if (stepInBar === 0 || stepInBar === 8) {
+              playWarmBass(musicNextTime, bassMidi, stepDur * 7.2, 0.18);
+            }
+          } else if (eng === "arabesque") {
+            // Authentic Darbuka Maqsum rhythm (Doum - Tak - - Tak - Doum - - Tak -)
+            if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10) {
+              playTaikoDrum(musicNextTime, 102, 0.32);
+              beatPulse = 1;
+            }
+            if (stepInBar === 3 || stepInBar === 8 || stepInBar === 12 || stepInBar === 14) {
+              playPercTick(musicNextTime, 3100, 0.08);
+            }
+            if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10) {
+              playWarmBass(musicNextTime, bassMidi, stepDur * 3.8, 0.19);
+            }
+          } else if (eng === "marimba") {
+            // Soft aquatic sub-kick + gentle tropical shaker
+            if (stepInBar === 0 || stepInBar === 6 || stepInBar === 12) {
+              playTaikoDrum(musicNextTime, 76, 0.25);
+              beatPulse = 0.85;
+            }
+            if (stepInBar % 2 === 1) {
+              playPercTick(musicNextTime, 4800, stepInBar % 4 === 3 ? 0.055 : 0.03);
+            }
+            if (stepInBar === 0 || stepInBar === 8) {
+              playWarmBass(musicNextTime, bassMidi, stepDur * 6.8, 0.17);
+            }
+          } else if (eng === "orchestral") {
+            // Thunderous Cinematic War Drums & Timpani
+            if (stepInBar === 0 || stepInBar === 6 || stepInBar === 8) {
+              playTaikoDrum(musicNextTime, stepInBar === 6 ? 118 : 82, 0.38);
+              beatPulse = 1;
+            }
+            if (stepInBar === 4 || stepInBar === 12 || stepInBar === 14 || stepInBar === 15) {
+              playMusicSnare(musicNextTime);
+            }
+            if (stepInBar === 0 || stepInBar === 8) {
+              playReeseBass(musicNextTime, bassMidi, stepDur * 7.5, 0.16);
+            }
+          } else if (eng === "guitar") {
+            // Flamenco Cajon + Castanet Palmas syncopation
+            if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10) {
+              playTaikoDrum(musicNextTime, 96, 0.3);
+              beatPulse = 0.95;
+            }
+            if (stepInBar === 3 || stepInBar === 4 || stepInBar === 9 || stepInBar === 12 || stepInBar === 15) {
+              playPercTick(musicNextTime, 2750, 0.085);
+            }
+            if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10) {
+              playNylonGuitar(musicNextTime, bassMidi + 12, stepDur * 3.5, 0.12);
+            }
+          } else if (eng === "dnb") {
+            // Fast Liquid DnB two-step breakbeat
+            if (stepInBar === 0 || stepInBar === 10) {
+              playMusicKick(musicNextTime);
+              beatPulse = 1;
+            }
+            if (stepInBar === 4 || stepInBar === 12) {
+              playMusicSnare(musicNextTime);
+            }
+            if (stepInBar % 2 === 0 || stepInBar === 7 || stepInBar === 15) {
+              playMusicHat(musicNextTime, stepInBar % 4 === 2);
+            }
+            if (stepInBar === 0 || stepInBar === 10) {
+              playReeseBass(musicNextTime, bassMidi, stepDur * (stepInBar === 0 ? 9.5 : 5.5), 0.17);
+            }
+          } else if (eng === "phonk") {
+            // Hard-hitting Cosmic Phonk / Drift 808 groove
+            if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10) {
+              playMusicKick(musicNextTime);
+              beatPulse = 1;
+            }
+            if (stepInBar === 4 || stepInBar === 12) {
+              playMusicSnare(musicNextTime);
+            }
+            if (stepInBar % 2 === 1 || stepInBar === 14 || stepInBar === 15) {
+              playMusicHat(musicNextTime, stepInBar === 14);
+            }
+            if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10) {
+              playReeseBass(musicNextTime, bassMidi, stepDur * 3.8, 0.2);
+            }
+          } else if (eng === "trance") {
+            // Four-on-the-floor + rolling 16th-note offbeat trance bass
+            if (stepInBar % 4 === 0) {
+              playMusicKick(musicNextTime);
+              beatPulse = 1;
+            }
+            if (stepInBar % 4 === 2) {
+              playMusicHat(musicNextTime, true);
+            } else if (stepInBar % 2 === 1) {
+              playMusicHat(musicNextTime, false);
+            }
+            if (stepInBar % 4 !== 0) {
+              const oct = stepInBar % 4 === 2 ? 12 : 0;
+              playWarmBass(musicNextTime, bassMidi + oct, stepDur * 0.9, 0.18);
+            }
+          } else if (eng === "lofi") {
+            // Laid-back boom-bap cosmic groove
+            if (stepInBar === 0 || stepInBar === 7 || stepInBar === 10) {
+              playMusicKick(musicNextTime);
+              beatPulse = 0.85;
+            }
+            if (stepInBar === 4 || stepInBar === 12) {
+              playMusicSnare(musicNextTime);
+            }
+            if (stepInBar % 2 === 0) {
+              playMusicHat(musicNextTime, stepInBar % 4 === 2);
+            }
+            if (stepInBar === 0 || stepInBar === 8) {
+              playWarmBass(musicNextTime, bassMidi, stepDur * 6.5, 0.19);
+            }
+          } else if (eng === "chiptune") {
+            // Energetic 16-bit Arcade Boss Rush rhythm
+            if (stepInBar % 4 === 0 || stepInBar === 14) {
+              playMusicKick(musicNextTime);
+              beatPulse = 1;
+            }
+            if (stepInBar === 4 || stepInBar === 12) {
+              playMusicSnare(musicNextTime);
+            }
+            if (stepInBar % 2 === 1) {
+              playMusicHat(musicNextTime, stepInBar % 4 === 3);
+            }
+            if (stepInBar % 2 === 0) {
+              const oct = stepInBar % 4 === 2 ? 12 : 0;
+              playChipNote(musicNextTime, bassMidi + oct, stepDur * 1.4, 0.14, "triangle");
+            }
+          } else {
+            // Default lush / celestial / anthem electronic groove
+            if (stepInBar % 4 === 0) {
+              playMusicKick(musicNextTime);
+              beatPulse = 1;
+            }
+            if (stepInBar === 4 || stepInBar === 12) {
+              playMusicSnare(musicNextTime);
+            }
+            if (stepInBar % 2 === 1 || (overdriveTimer > 0 && stepInBar % 2 === 0)) {
+              playMusicHat(musicNextTime, stepInBar % 4 === 2);
+            }
+            if (stepInBar % 2 === 0) {
+              const octBounce = stepInBar % 4 === 2 ? 12 : 0;
+              playWarmBass(musicNextTime, bassMidi + octBounce, stepDur * 1.65, octBounce ? 0.14 : 0.21);
+            }
+          }
+        }
+
+        // --- Main Melody ---
+        if (stepInBar % 2 === 0) {
+          const melIdx = (barInCycle * 8 + stepInBar / 2) % 32;
+          const melArr = isBSection ? track.melodyB : track.melodyA;
+          const noteMidi = melArr[melIdx];
+          if (noteMidi !== null && noteMidi !== undefined) {
+            const lift = overdriveTimer > 0 ? 12 : 0;
+            if (eng === "koto") {
+              playFluteNote(musicNextTime, noteMidi + lift, stepDur * 4.2, state === "PLAYING" ? 0.1 : 0.075);
+            } else if (eng === "arabesque") {
+              playOudPluck(musicNextTime, noteMidi + lift, stepDur * 3.0, state === "PLAYING" ? 0.11 : 0.085);
+            } else if (eng === "marimba") {
+              playMarimba(musicNextTime, noteMidi + lift, stepDur * 3.4, state === "PLAYING" ? 0.12 : 0.09);
+            } else if (eng === "orchestral") {
+              playBowedString(musicNextTime, noteMidi + lift, stepDur * 4.6, state === "PLAYING" ? 0.095 : 0.072);
+            } else if (eng === "guitar") {
+              playNylonGuitar(musicNextTime, noteMidi + lift, stepDur * 2.8, state === "PLAYING" ? 0.115 : 0.085);
+            } else if (eng === "celestial" || eng === "lofi") {
+              playHarpNote(musicNextTime, noteMidi + lift, stepDur * 4.5, state === "PLAYING" ? 0.115 : 0.085);
+            } else if (eng === "phonk") {
+              playPhonkBell(musicNextTime, noteMidi + lift, stepDur * 2.1, state === "PLAYING" ? 0.105 : 0.075);
+            } else if (eng === "chiptune") {
+              playChipNote(musicNextTime, noteMidi + lift, stepDur * 1.85, state === "PLAYING" ? 0.095 : 0.07, "square");
+            } else {
+              playLeadPluck(
+                musicNextTime,
+                noteMidi + lift,
+                stepDur * (state === "PLAYING" ? 2.8 : 4.2),
+                state === "PLAYING" ? 0.11 : 0.08,
+                overdriveTimer > 0 || isBSection || eng === "anthem" || eng === "trance" || eng === "dnb"
+              );
+            }
+          }
+        }
+      }
+
+      musicNextTime += stepDur;
+      musicStep = (musicStep + 1) % (eng === "waltz" ? 96 : 128);
+    }
+  }
+
+  function playTone(freq, duration, type = "sine", volume = 0.08, slideTo = null, delay = 0) {
+    if (!soundEnabled || !audioCtx) return;
+    const start = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
+    }
+    gain.gain.setValueAtTime(volume, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + duration);
+  }
+
+  const PENTATONIC_SEMITONES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+
+  const KALIMBA_SCALE_HZ = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+
+  function playSoftTone(freq, duration, volume = 0.1, slideTo = null, delay = 0, attack = 0.005) {
+    if (!soundEnabled || !audioCtx) return;
+    const start = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, start);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0008, start + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.005);
+  }
+
+  function playSwapSound(toOuter) {
+    // Option C: Silky Waterdrop bloop (up for outer ring, down for inner ring)
+    const jitter = 0.96 + Math.random() * 0.08;
+    const startF = (toOuter ? 280 : 440) * jitter;
+    const endF = (toOuter ? 620 : 230) * jitter;
+    playSoftTone(startF, 0.088, 0.125, endF, 0, 0.006);
+  }
+
+  function playPickupSound(comboCount) {
+    // Option C: Warm Wooden Kalimba chime + brief tine overtone + soft echo
+    const idx = Math.min(Math.max(0, comboCount), KALIMBA_SCALE_HZ.length - 1);
+    const freq = KALIMBA_SCALE_HZ[idx];
+    playSoftTone(freq, 0.24, 0.135, null, 0, 0.004);
+    playSoftTone(freq * 2.75, 0.048, 0.038, null, 0, 0.002);
+    playSoftTone(freq, 0.22, 0.032, null, 0.115, 0.006);
+  }
+
+  function playWarpSound() {
+    playTone(320, 0.16, "sine", 0.11, 1180, 0);
+    playTone(760, 0.18, "triangle", 0.09, 440, 0.06);
+  }
+
+  function playNearMissSound() {
+    const idx = Math.min(runCloseCalls % PENTATONIC_SEMITONES.length, PENTATONIC_SEMITONES.length - 1);
+    const f = 587.33 * Math.pow(2, PENTATONIC_SEMITONES[idx] / 12);
+    playTone(f, 0.09, "sine", 0.085, f * 1.5);
+    playTone(f * 2, 0.07, "triangle", 0.04, f * 2.2, 0.02);
+  }
+
+  function playOverdriveSound() {
+    playTone(330, 0.14, "sawtooth", 0.08, 440, 0);
+    playTone(440, 0.14, "sawtooth", 0.08, 660, 0.08);
+    playTone(660, 0.24, "triangle", 0.11, 990, 0.16);
+  }
+
+  function playFilteredNoise(duration, volume = 0.09, cutoffHz = 420, delay = 0) {
+    if (!soundEnabled || !audioCtx || !noiseBuffer) return;
+    const start = audioCtx.currentTime + delay;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    src.loop = true;
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(cutoffHz, start);
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0008, start + duration);
+    src.connect(lp);
+    lp.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start(start);
+    src.stop(start + duration + 0.01);
+  }
+
+  function playSmashSound() {
+    // Option 4: Warm Analog 808 — tight synth-tom punch + crisp woodblock snap
+    playSoftTone(210, 0.145, 0.165, 82, 0, 0.002);
+    playTone(880, 0.048, "triangle", 0.075, 620, 0);
+  }
+
+  function playBossShatterSound() {
+    playTone(180, 0.35, "sawtooth", 0.14, 48, 0);
+    playTone(440, 0.18, "triangle", 0.1, 880, 0.05);
+    playTone(660, 0.22, "triangle", 0.11, 1320, 0.14);
+  }
+
+  function playPowerupSound(type) {
+    if (type === "shield") {
+      playTone(440, 0.12, "triangle", 0.1, 660, 0);
+      playTone(660, 0.18, "sine", 0.1, 880, 0.08);
+    } else if (type === "slowmo") {
+      playTone(620, 0.28, "sine", 0.1, 240, 0);
+    } else {
+      playTone(500, 0.12, "triangle", 0.09, 750, 0);
+      playTone(750, 0.16, "triangle", 0.09, 980, 0.07);
+    }
+  }
+
+  function playShieldBreakSound() {
+    // Option 4: Warm Analog 808 — soft rimshot deflection + warm downward shimmer
+    playTone(460, 0.16, "triangle", 0.11, 220, 0);
+    playSoftTone(690, 0.13, 0.07, 520, 0.02, 0.003);
+  }
+
+  function playMilestoneSound() {
+    playTone(440, 0.12, "triangle", 0.09, 440, 0);
+    playTone(554, 0.12, "triangle", 0.09, 554, 0.09);
+    playTone(659, 0.16, "triangle", 0.1, 880, 0.18);
+  }
+
+  function playCrashSound() {
+    // Option 4: Warm Analog 808 — deep 808 pitch-drop boom + warm filtered thud
+    playSoftTone(160, 0.55, 0.22, 38, 0, 0.003);
+    playTone(240, 0.24, "triangle", 0.085, 72, 0);
+    playFilteredNoise(0.22, 0.085, 380, 0);
+  }
+
+  // --- Viewport & Geometry ---
+  let width = 0;
+  let height = 0;
+  let cx = 0;
+  let cy = 0;
+  let innerRadius = 90;
+  let outerRadius = 148;
+  let playerSize = 11;
+
+  const stars = Array.from({ length: 76 }, () => ({
+    angle: Math.random() * TWO_PI,
+    dist: 0.18 + Math.random() * 0.92,
+    r: 0.6 + Math.random() * 1.6,
+    a: 0.15 + Math.random() * 0.5,
+    speed: 0.02 + Math.random() * 0.05,
+  }));
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    cx = width / 2;
+    cy = height / 2;
+    const minDim = Math.min(width, height);
+    outerRadius = Math.max(106, Math.min(minDim * 0.36, 212));
+    innerRadius = outerRadius * 0.62;
+    playerSize = Math.max(9, Math.min(minDim * 0.024, 13));
+  }
+
+  // --- Game State ---
+  let state = "MENU"; // MENU | PLAYING | PAUSED | GAME_OVER | VICTORY
+  let score = 0;
+  let runDustEarned = 0;
+  let runCloseCalls = 0;
+  let runSmashes = 0;
+  let runOrbsCollected = 0;
+  let runOverdrives = 0;
+  let runShieldBroken = false;
+  let usedRevive = false;
+  let nextShieldRegenScore = 999999;
+  let nextBossScore = 195;
+  let combo = 0;
+  let elapsed = 0;
+  let hitStopTimer = 0;
+  let shakeTime = 0;
+  let shakeIntensity = 0;
+  let corePulse = 0;
+  let coreRot = 0;
+  let flipFlash = 0;
+  let hueShift = 0;
+  let chainSeqId = 1;
+  const activeChainRemaining = new Map();
+
+  // Dynamic Background Animation State (10 Living Audio-Reactive Cosmic Biomes)
+  const BIOME_NAMES = [
+    "DEEP NEBULA",
+    "ION STORM",
+    "HYPERSPACE WARP",
+    "SOLAR ECLIPSE",
+    "CYBER TUNNEL",
+    "EVENT HORIZON",
+    "QUANTUM AURORA",
+    "CRYSTAL PRISM",
+    "PULSAR FORGE",
+    "ASTRAL MATRIX",
+  ];
+  let bgTime = 0;
+  let bgLightning = [];
+  let bgLightningTimer = 1.0;
+  let bgChromaFlash = 0;
+  const accretionParts = Array.from({ length: 48 }, () => ({
+    angle: Math.random() * TWO_PI,
+    dist: 0.25 + Math.random() * 0.85,
+    speed: 0.35 + Math.random() * 0.55,
+    size: 1.2 + Math.random() * 2.2,
+  }));
+  const prismShards = Array.from({ length: 18 }, (_, i) => ({
+    angle: (i / 18) * TWO_PI + Math.random() * 0.25,
+    dist: 0.42 + Math.random() * 0.55,
+    rot: Math.random() * TWO_PI,
+    rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (0.28 + Math.random() * 0.55),
+    size: 10 + Math.random() * 18,
+    hueOffset: (i * 22) % 360,
+  }));
+  const pulsarEmbers = Array.from({ length: 34 }, () => ({
+    angle: Math.random() * TWO_PI,
+    dist: 0.2 + Math.random() * 0.85,
+    speed: 0.45 + Math.random() * 0.7,
+    size: 1.4 + Math.random() * 2.3,
+  }));
+  const constellationNodes = Array.from({ length: 22 }, (_, i) => ({
+    angle: (i / 22) * TWO_PI + (Math.random() - 0.5) * 0.2,
+    dist: 0.34 + (i % 4) * 0.18 + Math.random() * 0.08,
+    speed: (i % 2 === 0 ? 1 : -1) * (0.04 + Math.random() * 0.06),
+    phase: Math.random() * TWO_PI,
+  }));
+
+  // Boss Surge State (Classic)
+  let bossActive = false;
+  let bossTimer = 0;
+  let bossOrbsRemaining = 3;
+  const BOSS_DURATION = 14.0;
+
+  // TITAN SLAYER & Campaign Boss State
+  const TITAN_NAMES = ["TITAN MK.I", "SOLAR LEVIATHAN", "VOID EMPEROR", "OMEGA SINGULARITY", "APEX ETERNITY"];
+  let titanTier = 1;
+  let titanName = "TITAN MK.I";
+  let titanHp = 100;
+  let titanMaxHp = 100;
+  let titanCharge = 0;
+  let titanLockAngle = Math.PI / 2;
+  let titanLockSpan = 0.72;
+  let titanBeamTimer = 0;
+  let titanBeamFrom = { x: 0, y: 0 };
+  let titanKillsThisRun = 0;
+  let titanShieldAngle = 0;
+
+  // CHROMA SHATTER State (Randomized High-Contrast Ring Colors + Fixed Non-Color Shapes: Inner ◆ solid, Outer ▲ dashed)
+  const CHROMA_PALETTES = [
+    [
+      { hex: "#22d3ee", rgb: "34, 211, 238", glow: "#06b6d4", core: "#cffafe", name: "CYAN" },
+      { hex: "#f472b6", rgb: "244, 114, 182", glow: "#db2777", core: "#fce7f3", name: "MAGENTA" },
+    ],
+    [
+      { hex: "#4ade80", rgb: "74, 222, 128", glow: "#16a34a", core: "#dcfce7", name: "LIME" },
+      { hex: "#fb7185", rgb: "251, 113, 133", glow: "#e11d48", core: "#ffe4e6", name: "CORAL" },
+    ],
+    [
+      { hex: "#fde047", rgb: "253, 224, 71", glow: "#ca8a04", core: "#fef9c3", name: "GOLD" },
+      { hex: "#a855f7", rgb: "168, 85, 247", glow: "#7e22ce", core: "#f3e8ff", name: "VIOLET" },
+    ],
+    [
+      { hex: "#38bdf8", rgb: "56, 189, 248", glow: "#0284c7", core: "#e0f2fe", name: "AZURE" },
+      { hex: "#fb923c", rgb: "251, 146, 60", glow: "#ea580c", core: "#ffedd5", name: "AMBER" },
+    ],
+    [
+      { hex: "#2dd4bf", rgb: "45, 212, 191", glow: "#0d9488", core: "#ccfbf1", name: "MINT" },
+      { hex: "#f43f5e", rgb: "244, 63, 94", glow: "#be123c", core: "#ffe4e6", name: "CRIMSON" },
+    ],
+    [
+      { hex: "#818cf8", rgb: "129, 140, 248", glow: "#4f46e5", core: "#e0e7ff", name: "INDIGO" },
+      { hex: "#facc15", rgb: "250, 204, 21", glow: "#ca8a04", core: "#fefce8", name: "SOLAR" },
+    ],
+  ];
+  let chromaPaletteIdx = -1;
+  const CHROMA_COLORS = [
+    { ...CHROMA_PALETTES[0][0], symbol: "◆", ringLabel: "INNER" },
+    { ...CHROMA_PALETTES[0][1], symbol: "▲", ringLabel: "OUTER" },
+  ];
+
+  function randomizeChromaColors(announce = false) {
+    let idx = Math.floor(Math.random() * CHROMA_PALETTES.length);
+    if (CHROMA_PALETTES.length > 1 && idx === chromaPaletteIdx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (CHROMA_PALETTES.length - 1))) % CHROMA_PALETTES.length;
+    }
+    chromaPaletteIdx = idx;
+    const pair = CHROMA_PALETTES[idx];
+    const flip = Math.random() < 0.5;
+    const innerCol = flip ? pair[1] : pair[0];
+    const outerCol = flip ? pair[0] : pair[1];
+    CHROMA_COLORS[0] = { ...innerCol, symbol: "◆", ringLabel: "INNER" };
+    CHROMA_COLORS[1] = { ...outerCol, symbol: "▲", ringLabel: "OUTER" };
+    if (announce) {
+      showToast("◈ CHROMA SHIFT!", `◆ ${innerCol.name} (INNER) · ▲ ${outerCol.name} (OUTER)`);
+    }
+  }
+  let chromaWalls = [];
+  let chromaTimer = 0;
+  let chromaShatters = 0;
+  let chromaLastColor = 0;
+
+  // --- Interactive Skippable First-Run Tutorial (Safe Practice Moment) ---
+  let tutorialDone = localStorage.getItem(TUTORIAL_KEY) === "1";
+  let tutorialActive = false;
+  let tutorialSwaps = 0;
+  let tutorialReadyTimer = 0;
+
+  function isTutorialPracticeActive() {
+    return tutorialActive && tutorialReadyTimer <= 0;
+  }
+
+  function getTutorialModeGoal() {
+    const pm = getActivePlayMode();
+    if (pm === "chroma") {
+      return `Match ◆ ${CHROMA_COLORS[0].name} (inner) & ▲ ${CHROMA_COLORS[1].name} (outer) walls to shatter them.`;
+    }
+    if (currentMode === "titan") {
+      return "Dodge red hazards to charge 100%, then enter the inner cyan zone to fire.";
+    }
+    if (currentMode === "dual") {
+      return "One swap moves BOTH linked orbs — keep both clear of red hazards.";
+    }
+    if (currentMode === "hunter") {
+      return "Swap rings to slam rogue drones for fuel and avoid red mines.";
+    }
+    return "Dodge red hazards and grab gold orbs between the inner & outer rings.";
+  }
+
+  function renderTutorialBanner() {
+    if (!tutorialActive) {
+      tutorialBanner.classList.add("hidden");
+      tutorialBanner.classList.remove("tutorial-ready");
+      return;
+    }
+    tutorialBanner.classList.remove("hidden");
+    if (tutorialReadyTimer > 0) {
+      tutorialBanner.classList.add("tutorial-ready");
+      tutorialStepTag.textContent = "YOU'VE GOT IT · HAZARDS INCOMING!";
+      tutorialGoalText.innerHTML = `${getTutorialModeGoal()}`;
+      skipTutorialBtn.classList.add("hidden");
+    } else {
+      tutorialBanner.classList.remove("tutorial-ready");
+      tutorialStepTag.textContent = `SAFE PRACTICE · ${tutorialSwaps}/2 SWAPS`;
+      tutorialGoalText.innerHTML = `${getTutorialModeGoal()} <strong>Tap / Click</strong> or press <strong>Space / ↑ ↓</strong> to try swapping.`;
+      skipTutorialBtn.classList.remove("hidden");
+    }
+  }
+
+  function startTutorialIfNeeded() {
+    if (tutorialDone) {
+      tutorialActive = false;
+      tutorialReadyTimer = 0;
+      renderTutorialBanner();
+      return;
+    }
+    tutorialActive = true;
+    tutorialSwaps = 0;
+    tutorialReadyTimer = 0;
+    renderTutorialBanner();
+  }
+
+  function finishTutorial(skipped = false) {
+    tutorialDone = true;
+    localStorage.setItem(TUTORIAL_KEY, "1");
+    if (skipped) {
+      tutorialActive = false;
+      tutorialReadyTimer = 0;
+      renderTutorialBanner();
+    } else {
+      tutorialReadyTimer = 1.65;
+      renderTutorialBanner();
+      playTone(660, 0.08, "triangle", 0.07, 880, 0);
+      playTone(880, 0.14, "sine", 0.07, 1180, 0.07);
+    }
+    // Give a clean readable grace period before the first hazard arrives
+    hazardTimer = Math.max(hazardTimer, 1.35);
+    chromaTimer = Math.max(chromaTimer, 1.25);
+  }
+
+  function advanceTutorialSwap() {
+    if (!isTutorialPracticeActive()) return;
+    tutorialSwaps += 1;
+    if (tutorialSwaps >= 2) {
+      finishTutorial(false);
+    } else {
+      renderTutorialBanner();
+    }
+  }
+
+  function hideTutorialBanner() {
+    tutorialActive = false;
+    tutorialReadyTimer = 0;
+    tutorialBanner.classList.add("hidden");
+    tutorialBanner.classList.remove("tutorial-ready");
+  }
+
+  // ORBIT HUNTER State (Escalating Waves + 4 Rogue Drone Classes)
+  const DRONE_CLASSES = {
+    scout:  { id: "scout",  name: "INTERCEPTOR", color: "#4ade80", glow: "#22c55e", accent: "#22d3ee", fuel: 2.5, bonusPts: 0, dust: 1, hp: 1, speedMult: 1.0 },
+    dasher: { id: "dasher", name: "PHANTOM",     color: "#c084fc", glow: "#a855f7", accent: "#f0abfc", fuel: 3.0, bonusPts: 3, dust: 1, hp: 1, speedMult: 1.24 },
+    bomber: { id: "bomber", name: "MINE LAYER",  color: "#fb923c", glow: "#f97316", accent: "#fde047", fuel: 3.2, bonusPts: 4, dust: 1, hp: 1, speedMult: 0.84 },
+    aegis:  { id: "aegis",  name: "AEGIS",       color: "#fde047", glow: "#eab308", accent: "#38bdf8", fuel: 4.2, bonusPts: 10, dust: 2, hp: 2, speedMult: 0.94 },
+  };
+  let hunterFuel = 18.0;
+  let hunterSurge = 0;
+  let hunterWave = 1;
+  let hunterWaveKills = 0;
+  let hunterWaveTarget = 4;
+  let drones = [];
+  let mines = [];
+
+  function isTitanBattle() {
+    const activeLvl = currentMode === "campaign" ? CAMPAIGN_LEVELS[activeCampaignLevelIndex] : null;
+    if (currentMode === "titan") return true;
+    if (activeLvl) {
+      return campaignPlayMode === "titan" || (campaignPlayMode === "classic" && activeLvl.isBoss);
+    }
+    return false;
+  }
+
+  function getBiomeIndex() {
+    if (currentMode === "campaign") {
+      return CAMPAIGN_LEVELS[activeCampaignLevelIndex]?.biome || 0;
+    }
+    if (currentMode === "titan") {
+      const seq = [1, 3, 8, 5, 7, 4, 6, 9, 2, 0];
+      return seq[(Math.max(1, titanTier) - 1) % seq.length];
+    }
+    if (currentMode === "chroma") {
+      const seq = [6, 7, 2, 4, 9, 3, 8, 1, 5, 0];
+      return seq[Math.floor(chromaShatters / 8) % seq.length];
+    }
+    if (currentMode === "classic") {
+      if (bossActive) return 5;
+      const map = [0, 1, 2, 6, 8, 4, 7, 9];
+      return map[currentSectorIndex] ?? 0;
+    }
+    if (currentMode === "hunter") {
+      const seq = [4, 6, 2, 1, 7, 8, 3, 9, 5, 0];
+      return seq[(Math.max(1, hunterWave) - 1) % seq.length];
+    }
+    // Dual-Core cycles smoothly through all 10 cosmic biomes
+    return Math.floor((score / 40) + (elapsed / 28)) % 10;
+  }
+
+  // Fever / Overdrive (balanced: shorter duration, slower charge)
+  let fever = 0;
+  let overdriveTimer = 0;
+  let modeLevel = 1;
+
+  function getOverdriveDuration() {
+    return 3.0 + (upgrades.duration || 0) * 0.4;
+  }
+
+  function getModeLevelLabel() {
+    const activeLvl = currentMode === "campaign" ? CAMPAIGN_LEVELS[activeCampaignLevelIndex] : null;
+    if (activeLvl) {
+      const mLabel = campaignPlayMode === "classic" ? `SECTOR ${activeLvl.id}` : `${MODES[campaignPlayMode].name} · L${activeLvl.id}`;
+      return campaignPlayMode === "classic" ? `${mLabel} · ${activeLvl.name}` : mLabel;
+    }
+    if (currentMode === "classic") return `LVL ${modeLevel} · ${SECTORS[currentSectorIndex].name}`;
+    if (currentMode === "titan") return `TITAN · LVL ${modeLevel}`;
+    if (currentMode === "chroma") return `CHROMA · LVL ${modeLevel}`;
+    if (currentMode === "dual") return `DUAL-CORE · LVL ${modeLevel}`;
+    if (currentMode === "hunter") return `HUNTER · LVL ${modeLevel}`;
+    return `${MODES[currentMode].name} · LVL ${modeLevel}`;
+  }
+
+  function advanceModeLevel(subtitle) {
+    modeLevel += 1;
+    sectorPill.textContent = getModeLevelLabel();
+    stardust += 5;
+    runDustEarned += 5;
+    saveProgression();
+    playMilestoneSound();
+    vibrate([20, 20, 40]);
+    bgChromaFlash = Math.max(bgChromaFlash, 0.7);
+    spawnRingWave(cx, cy, outerRadius * 1.75, "#fde047", 4);
+    spawnFloatingText(cx, cy - 22, `LEVEL ${modeLevel}!`, "#fde047");
+    showToast(`★ LEVEL ${modeLevel}`, subtitle || `${BIOME_NAMES[getBiomeIndex()]} · +5 ✦`);
+    updateHud();
+  }
+
+  function getPowerupDuration(type) {
+    return POWERUP_META[type].duration + (upgrades.duration || 0) * 0.9;
+  }
+
+  // Power-ups
+  let hasShield = false;
+  let invulnTimer = 0;
+  let dashPhaseTimer = 0;
+  let slowmoTimer = 0;
+  let magnetTimer = 0;
+  let echoTimer = 0;
+
+  function shatterMirrorEcho(ex, ey) {
+    if (echoTimer <= 0) return;
+    echoTimer = 0;
+    hitStopTimer = Math.max(hitStopTimer, 0.042);
+    shakeTime = Math.max(shakeTime, 0.22);
+    shakeIntensity = Math.max(shakeIntensity, 7);
+    playShieldBreakSound();
+    vibrate([20, 20, 35]);
+    spawnParticles(ex, ey, POWERUP_META.echo.color, 22, 220);
+    spawnRingWave(ex, ey, 68, POWERUP_META.echo.color, 3.0);
+    spawnFloatingText(ex, ey - 14, "ECHO SHATTERED!", "#f0abfc");
+    updateHud();
+  }
+
+  const player = {
+    angle: -Math.PI / 2,
+    lane: 1,
+    radius: 0,
+    twinRadius: 0,
+    angularSpeed: 1.9,
+    direction: 1,
+    trail: [],
+    twinTrail: [],
+  };
+
+  let hazards = [];
+  let solarFlares = [];
+  let pulseWaves = [];
+  let warpGates = [];
+  let bossOrbs = [];
+  let orbs = [];
+  let powerups = [];
+  let particles = [];
+  let ringWaves = [];
+  let grazeArcs = [];
+  let floatingTexts = [];
+
+  let hazardTimer = 0;
+  let flareTimer = 0;
+  let pulseTimer = 0;
+  let warpTimer = 0;
+  let orbTimer = 0;
+  let powerupTimer = 0;
+  let survivalScoreTimer = 0;
+
+  checkDailyStreak();
+  updateDustDisplays();
+  renderMissions(startMissionsEl);
+
+  function normalizeAngle(a) {
+    return ((a % TWO_PI) + TWO_PI) % TWO_PI;
+  }
+
+  function angleDiff(a, b) {
+    let diff = Math.abs(normalizeAngle(a) - normalizeAngle(b));
+    if (diff > Math.PI) diff = TWO_PI - diff;
+    return diff;
+  }
+
+  function signedAngleDelta(from, to) {
+    let d = normalizeAngle(to - from);
+    if (d > Math.PI) d -= TWO_PI;
+    return d;
+  }
+
+  function laneRadius(lane) {
+    return lane === 0 ? innerRadius : outerRadius;
+  }
+
+  function awardDust(baseAmount) {
+    const greedMult = Math.random() < (upgrades.greed || 0) * 0.2 ? 2 : 1;
+    const trialMult = dailyTrialActive ? 2 : 1;
+    const total = baseAmount * greedMult * trialMult;
+    stardust += total;
+    runDustEarned += total;
+    saveProgression();
+    return total;
+  }
+
+  function addScore(points) {
+    const mult = overdriveTimer > 0 ? 2 : 1;
+    const total = points * mult;
+    score += total;
+    scoreEl.classList.remove("score-pop");
+    void scoreEl.offsetWidth;
+    scoreEl.classList.add("score-pop");
+    setTimeout(() => scoreEl.classList.remove("score-pop"), 130);
+    advanceMission("score_run", score, true);
+    if (currentMode !== "campaign" && score >= 250) unlockTrophy("score_250");
+    if (combo >= 15) unlockTrophy("combo_15");
+    checkSectorProgress();
+
+    if ((upgrades.shield || 0) >= 2 && score >= nextShieldRegenScore) {
+      const interval = Math.max(30, 80 - (upgrades.shield - 1) * 12);
+      nextShieldRegenScore = score + interval;
+      if (!hasShield) {
+        hasShield = true;
+        playPowerupSound("shield");
+        spawnFloatingText(cx, cy - 26, "AEGIS SHIELD!", POWERUP_META.shield.color);
+      }
+    }
+
+    if (currentMode === "classic" && !bossActive && score >= nextBossScore) {
+      startBossSurge();
+    }
+    return total;
+  }
+
+  function startBossSurge() {
+    bossActive = true;
+    bossTimer = BOSS_DURATION;
+    bossOrbsRemaining = 3;
+    nextBossScore = score + 120;
+
+    hazards = [];
+    solarFlares = [];
+    pulseWaves = [];
+    bossOrbs = [];
+
+    spawnBossOrb();
+    pulseTimer = 1.4;
+    flareTimer = 2.6;
+    playOverdriveSound();
+    vibrate([30, 30, 30, 30, 60]);
+    showToast("☠ BOSS SURGE!", "GRAB 3 CORE ORBS TO SHATTER IT!");
+    updateHud();
+  }
+
+  function spawnBossOrb() {
+    const lane = Math.random() < 0.5 ? 0 : 1;
+    const angle = normalizeAngle(player.angle + player.direction * (1.8 + Math.random() * 2.2));
+    bossOrbs.push({ lane, angle, pulse: 0 });
+  }
+
+  function defeatBoss() {
+    bossActive = false;
+    bossOrbs = [];
+    pulseWaves = [];
+    solarFlares = [];
+    invulnTimer = Math.max(invulnTimer, 1.0);
+
+    const pts = addScore(40);
+    stardust += 25;
+    runDustEarned += 25;
+    saveProgression();
+
+    playBossShatterSound();
+    vibrate([40, 30, 40, 30, 90]);
+    shakeTime = 0.4;
+    shakeIntensity = 12;
+    spawnRingWave(cx, cy, outerRadius * 1.85, "#fde047", 5);
+    spawnParticles(cx, cy, "#fde047", 36, 280);
+    spawnParticles(cx, cy, "#f43f5e", 24, 240);
+    spawnFloatingText(cx, cy - 18, `BOSS SHATTERED! +${pts}`, "#fde047");
+    showToast("SINGULARITY SHATTERED!", "+25 ✦ BONUS STARDUST");
+    updateHud();
+  }
+
+  function addFever(amount) {
+    if (overdriveTimer > 0) return;
+    const boost = 1 + (upgrades.fever || 0) * 0.14;
+    fever = Math.min(100, fever + amount * 0.48 * boost);
+    if (fever >= 100) {
+      fever = 0;
+      runOverdrives += 1;
+      overdriveTimer = getOverdriveDuration();
+      bgChromaFlash = 1;
+      playOverdriveSound();
+      vibrate([25, 25, 25, 25, 60]);
+      shakeTime = 0.25;
+      shakeIntensity = 7;
+      spawnRingWave(cx, cy, outerRadius * 1.6, "#fde047", 4);
+      spawnFloatingText(cx, cy - 20, "OVERDRIVE 2x!", "#fde047");
+      advanceMission("overdrive", 1);
+      if (runOverdrives >= 2) unlockTrophy("overdrive_2");
+      updateHud();
+    }
+  }
+
+  function spawnParticles(x, y, color, count = 14, speed = 180) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * TWO_PI;
+      const spd = (0.3 + Math.random() * 0.85) * speed;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.35 + Math.random() * 0.35,
+        maxLife: 0.7,
+        size: 2 + Math.random() * 3.5,
+        color,
+      });
+    }
+  }
+
+  function spawnRingWave(x, y, maxRadius, color, lineWidth = 2.5) {
+    ringWaves.push({
+      x,
+      y,
+      radius: 8,
+      maxRadius,
+      color,
+      lineWidth,
+      life: 0.45,
+      maxLife: 0.45,
+    });
+  }
+
+  function spawnFloatingText(x, y, text, color = "#f8fafc") {
+    floatingTexts.push({
+      x,
+      y,
+      text,
+      color,
+      life: 0.88,
+      maxLife: 0.88,
+    });
+  }
+
+  function updateHud() {
+    if (currentMode === "campaign") {
+      scoreLabelEl.textContent = "ORBS";
+      bestLabelEl.textContent = "STARS";
+      scoreEl.textContent = String(runOrbsCollected);
+      bestEl.textContent = `${getTotalCampaignStars()}/45`;
+    } else {
+      scoreLabelEl.textContent = "SCORE";
+      bestLabelEl.textContent = "BEST";
+      scoreEl.textContent = String(score);
+      bestEl.textContent = String(getModeBest(currentMode));
+    }
+    updateDustDisplays();
+
+    const activeLvl = currentMode === "campaign" ? CAMPAIGN_LEVELS[activeCampaignLevelIndex] : null;
+    const playMode = getActivePlayMode();
+    const campCfg = activeLvl ? getCampaignLevelConfig(campaignPlayMode, activeLvl) : null;
+
+    // Campaign 0% -> 100% Progress Bar (for non-boss Campaign levels across all modes)
+    if (state === "PLAYING" && activeLvl && campCfg && campCfg.goalType !== "boss") {
+      const ratio =
+        campCfg.goalType === "chroma"
+          ? Math.min(1, chromaShatters / campCfg.target)
+          : campCfg.goalType === "hunter"
+          ? Math.min(1, hunterWaveKills / campCfg.target)
+          : Math.min(1, elapsed / campCfg.duration);
+      const pct = Math.min(100, Math.floor(ratio * 100));
+      campaignStageLabel.textContent = campCfg.subtitle;
+      campaignPctLabel.textContent =
+        campCfg.goalType === "chroma"
+          ? `${chromaShatters}/${campCfg.target}`
+          : campCfg.goalType === "hunter"
+          ? `${hunterWaveKills}/${campCfg.target}`
+          : `${pct}%`;
+      campaignFill.style.transform = `scaleX(${ratio})`;
+      campaignProgressBar.classList.remove("hidden");
+    } else {
+      campaignProgressBar.classList.add("hidden");
+    }
+
+    // Titan Boss HP Bar (Titan Slayer + Campaign Boss Sectors)
+    if (state === "PLAYING" && isTitanBattle()) {
+      const hpPct = Math.max(0, Math.ceil((titanHp / titanMaxHp) * 100));
+      titanLabel.textContent = `☠ ${titanName} · HP ${hpPct}%`;
+      titanFill.style.transform = `scaleX(${Math.max(0, titanHp / titanMaxHp)})`;
+      titanBar.classList.remove("hidden");
+    } else {
+      titanBar.classList.add("hidden");
+    }
+
+    // Mode-specific live status bar
+    if (state === "PLAYING" && isTitanBattle()) {
+      modeStatusLabel.textContent = "RAILGUN";
+      modeStatusValue.textContent = titanCharge >= 100 ? "LOCKED · GO INNER!" : `${Math.floor(titanCharge)}%`;
+      modeStatusValue.style.color = titanCharge >= 100 ? "#fde047" : "#38bdf8";
+      modeStatusBar.classList.remove("hidden");
+    } else if (state === "PLAYING" && playMode === "chroma") {
+      const col = CHROMA_COLORS[player.lane];
+      modeStatusLabel.textContent = "PHASE";
+      modeStatusValue.textContent = `${col.symbol} ${col.name} · ${chromaShatters} SMASH`;
+      modeStatusValue.style.color = col.hex;
+      modeStatusBar.classList.remove("hidden");
+    } else if (state === "PLAYING" && playMode === "hunter") {
+      modeStatusLabel.textContent = activeLvl ? `L${activeLvl.id} · FUEL` : `W${hunterWave} · FUEL`;
+      const killGoal = activeLvl && campCfg ? campCfg.target : hunterWaveTarget;
+      modeStatusValue.textContent = `${Math.max(0, hunterFuel).toFixed(1)}s · ${hunterWaveKills}/${killGoal}`;
+      modeStatusValue.style.color = hunterFuel <= 5 ? "#fb7185" : "#4ade80";
+      modeStatusBar.classList.remove("hidden");
+    } else {
+      modeStatusBar.classList.add("hidden");
+    }
+
+    const sector = SECTORS[currentSectorIndex];
+    bossBar.classList.toggle("hidden", !bossActive || state !== "PLAYING" || currentMode !== "classic");
+    if (bossActive && currentMode === "classic") {
+      bossOrbsLeftEl.textContent = String(bossOrbsRemaining);
+      bossFill.style.transform = `scaleX(${Math.max(0, bossTimer / BOSS_DURATION)})`;
+    }
+
+    overdriveBadge.classList.toggle("hidden", overdriveTimer <= 0 || state !== "PLAYING");
+    if (echoTimer > 0 && state === "PLAYING") {
+      echoBadge.textContent = `◈ MIRROR ECHO ${echoTimer.toFixed(1)}s`;
+      echoBadge.classList.remove("hidden");
+    } else {
+      echoBadge.classList.add("hidden");
+    }
+
+    if (combo >= 2) {
+      comboBadge.textContent = `COMBO x${combo}`;
+      comboBadge.classList.remove("hidden");
+    } else {
+      comboBadge.classList.add("hidden");
+    }
+
+    if (overdriveTimer > 0) {
+      const pct = Math.max(0, overdriveTimer / getOverdriveDuration());
+      powerupLabel.textContent = "OVERDRIVE";
+      powerupLabel.style.color = "#fde047";
+      powerupFill.style.background = "linear-gradient(90deg, #fbbf24, #fb7185)";
+      powerupFill.style.transform = `scaleX(${pct})`;
+      powerupBar.classList.remove("hidden");
+    } else if (slowmoTimer > 0) {
+      const pct = Math.max(0, slowmoTimer / getPowerupDuration("slowmo"));
+      powerupLabel.textContent = "SLOW-MO";
+      powerupLabel.style.color = POWERUP_META.slowmo.color;
+      powerupFill.style.background = POWERUP_META.slowmo.color;
+      powerupFill.style.transform = `scaleX(${pct})`;
+      powerupBar.classList.remove("hidden");
+    } else if (magnetTimer > 0) {
+      const pct = Math.max(0, magnetTimer / getPowerupDuration("magnet"));
+      powerupLabel.textContent = "MAGNET";
+      powerupLabel.style.color = POWERUP_META.magnet.color;
+      powerupFill.style.background = POWERUP_META.magnet.color;
+      powerupFill.style.transform = `scaleX(${pct})`;
+      powerupBar.classList.remove("hidden");
+    } else if (echoTimer > 0) {
+      const pct = Math.max(0, echoTimer / getPowerupDuration("echo"));
+      powerupLabel.textContent = "MIRROR ECHO";
+      powerupLabel.style.color = POWERUP_META.echo.color;
+      powerupFill.style.background = POWERUP_META.echo.color;
+      powerupFill.style.transform = `scaleX(${pct})`;
+      powerupBar.classList.remove("hidden");
+    } else {
+      powerupBar.classList.add("hidden");
+    }
+  }
+
+  function initTitanEncounter(tier, customName = null, customHp = null) {
+    titanTier = tier;
+    titanName = customName || TITAN_NAMES[Math.min(tier - 1, TITAN_NAMES.length - 1)] + (tier > TITAN_NAMES.length ? ` +${tier - TITAN_NAMES.length}` : "");
+    titanMaxHp = customHp || 100 + (tier - 1) * 45;
+    titanHp = titanMaxHp;
+    titanCharge = 55; // Give player immediate momentum toward first railgun shot!
+    titanLockAngle = normalizeAngle(player.angle + Math.PI);
+    titanLockSpan = Math.max(0.56, 0.78 - tier * 0.03);
+    titanBeamTimer = 0;
+  }
+
+  function resetGame() {
+    score = 0;
+    runDustEarned = 0;
+    runCloseCalls = 0;
+    runSmashes = 0;
+    runOrbsCollected = 0;
+    runOverdrives = 0;
+    runShieldBroken = false;
+    usedRevive = false;
+    nextBossScore = 195;
+    bossActive = false;
+    bossTimer = 0;
+    bossOrbsRemaining = 3;
+    combo = 0;
+    elapsed = 0;
+    hitStopTimer = 0;
+    shakeTime = 0;
+    corePulse = 0;
+    flipFlash = 0;
+    bgChromaFlash = 0;
+    cameraZoom = 1;
+    grazeArcs = [];
+    lastDeathCause = "blade";
+
+    fever = 0;
+    overdriveTimer = 0;
+    hasShield = (upgrades.shield || 0) >= 1;
+    nextShieldRegenScore =
+      (upgrades.shield || 0) >= 2 ? Math.max(30, 80 - (upgrades.shield - 1) * 12) : 999999;
+    invulnTimer = 0;
+    dashPhaseTimer = 0;
+    slowmoTimer = 0;
+    magnetTimer = 0;
+    echoTimer = 0;
+    activeChainRemaining.clear();
+
+    // Mode-specific resets
+    titanKillsThisRun = 0;
+    chromaWalls = [];
+    chromaTimer = 0.75;
+    chromaShatters = 0;
+    chromaLastColor = 0;
+
+    hunterFuel = 18.0;
+    hunterSurge = 0;
+    hunterWave = 1;
+    hunterWaveKills = 0;
+    hunterWaveTarget = 4;
+    drones = [];
+    mines = [];
+
+    const activeLvl = currentMode === "campaign" ? CAMPAIGN_LEVELS[activeCampaignLevelIndex] : null;
+    const playMode = getActivePlayMode();
+    const campCfg = activeLvl ? getCampaignLevelConfig(campaignPlayMode, activeLvl) : null;
+
+    // Theme per mode / Campaign level
+    const themeIdx = activeLvl
+      ? activeLvl.sectorIdx
+      : playMode === "classic"
+      ? 0
+      : playMode === "titan"
+      ? 4
+      : playMode === "chroma"
+      ? 3
+      : playMode === "dual"
+      ? 2
+      : 5;
+    modeLevel = activeLvl ? activeLvl.id : 1;
+    if (activeLvl && playMode === "hunter") {
+      hunterWave = Math.max(1, Math.ceil(activeLvl.id / 3));
+      hunterWaveTarget = campCfg.target;
+    }
+    applySector(themeIdx, false);
+    sectorPill.textContent = getModeLevelLabel();
+    milestoneToast.classList.add("hidden");
+
+    player.angle = -Math.PI / 2;
+    player.lane = 1;
+    player.radius = laneRadius(1);
+    player.twinRadius = laneRadius(0);
+    player.angularSpeed = campCfg
+      ? campCfg.speed
+      : playMode === "hunter"
+      ? 2.6
+      : playMode === "chroma"
+      ? 2.25
+      : 1.95;
+    player.direction = 1;
+    player.trail = [];
+    player.twinTrail = [];
+
+    hazards = [];
+    solarFlares = [];
+    pulseWaves = [];
+    warpGates = [];
+    bossOrbs = [];
+    orbs = [];
+    powerups = [];
+    particles = [];
+    ringWaves = [];
+    floatingTexts = [];
+
+    hazardTimer = 1.45;
+    flareTimer = 4.8;
+    pulseTimer = 5.6;
+    warpTimer = 8.0;
+    orbTimer = 0.6;
+    powerupTimer = 7.5;
+    chromaTimer = 1.35;
+    survivalScoreTimer = 0;
+    trackRotateTimer = getNextTrackRotateInterval();
+
+    if (playMode === "titan" && !activeLvl) {
+      initTitanEncounter(1);
+      spawnOrb();
+    } else if (activeLvl && campCfg && campCfg.goalType === "boss") {
+      initTitanEncounter(Math.max(1, Math.ceil(activeLvl.id / 3)), campCfg.bossName, campCfg.bossHp);
+      spawnOrb();
+    } else if (playMode === "chroma") {
+      randomizeChromaColors(false);
+      if (tutorialDone) spawnChromaWall();
+    } else if (playMode === "hunter") {
+      spawnDrone();
+      spawnDrone();
+    } else {
+      spawnOrb();
+    }
+
+    updateHud();
+  }
+
+  function startGame() {
+    initAudio();
+    resetGame();
+    pickRandomTrack(true);
+    state = "PLAYING";
+    startOverlay.classList.add("hidden");
+    campaignOverlay.classList.add("hidden");
+    victoryOverlay.classList.add("hidden");
+    trophiesOverlay.classList.add("hidden");
+    chestOverlay.classList.add("hidden");
+    leaderboardOverlay.classList.add("hidden");
+    gameOverOverlay.classList.add("hidden");
+    pauseOverlay.classList.add("hidden");
+    hangarOverlay.classList.add("hidden");
+    pauseBtn.classList.remove("hidden");
+    pauseBtn.textContent = "⏸";
+    pauseBtn.setAttribute("aria-label", "Pause game");
+    startTutorialIfNeeded();
+  }
+
+  function returnToMenu() {
+    state = "MENU";
+    hideTutorialBanner();
+    pauseBtn.classList.add("hidden");
+    pauseOverlay.classList.add("hidden");
+    gameOverOverlay.classList.add("hidden");
+    victoryOverlay.classList.add("hidden");
+    campaignOverlay.classList.add("hidden");
+    trophiesOverlay.classList.add("hidden");
+    chestOverlay.classList.add("hidden");
+    leaderboardOverlay.classList.add("hidden");
+    hangarOverlay.classList.add("hidden");
+    renderMissions(startMissionsEl);
+    selectMode(currentMode);
+    syncMenuClutter();
+    startOverlay.classList.remove("hidden");
+    updateHud();
+  }
+
+  function reviveRun() {
+    if (state !== "GAME_OVER" || usedRevive || stardust < REVIVE_COST) return;
+    initAudio();
+    stardust -= REVIVE_COST;
+    usedRevive = true;
+    saveProgression();
+
+    state = "PLAYING";
+    gameOverOverlay.classList.add("hidden");
+    pauseBtn.classList.remove("hidden");
+    pauseBtn.textContent = "⏸";
+
+    hazards = [];
+    solarFlares = [];
+    pulseWaves = [];
+    chromaWalls = [];
+    mines = [];
+    if (currentMode === "hunter") hunterFuel = 12.0;
+
+    invulnTimer = 1.6;
+    hasShield = true;
+    playOverdriveSound();
+    vibrate([25, 25, 50]);
+    spawnRingWave(cx, cy, outerRadius * 1.6, "#fde047", 4);
+    spawnFloatingText(cx, cy - 20, "SECOND CHANCE!", "#fde047");
+    lastTime = performance.now();
+    updateHud();
+  }
+
+  function pauseGame() {
+    if (state !== "PLAYING") return;
+    state = "PAUSED";
+    pauseOverlay.classList.remove("hidden");
+    pauseBtn.textContent = "▶";
+    pauseBtn.setAttribute("aria-label", "Resume game");
+  }
+
+  function resumeGame() {
+    if (state !== "PAUSED") return;
+    initAudio();
+    state = "PLAYING";
+    pauseOverlay.classList.add("hidden");
+    pauseBtn.textContent = "⏸";
+    pauseBtn.setAttribute("aria-label", "Pause game");
+    lastTime = performance.now();
+  }
+
+  function togglePause() {
+    if (state === "PLAYING") pauseGame();
+    else if (state === "PAUSED") resumeGame();
+  }
+
+  function handlePlayerHit(px, py, clearFn, cause = "blade") {
+    if (invulnTimer > 0) return false;
+    if (hasShield) {
+      hasShield = false;
+      runShieldBroken = true;
+      invulnTimer = 0.8;
+      shakeTime = 0.22;
+      shakeIntensity = 8;
+      playShieldBreakSound();
+      vibrate([45, 35, 65]);
+      spawnParticles(px, py, POWERUP_META.shield.color, 20, 210);
+      spawnRingWave(px, py, 76, POWERUP_META.shield.color, 3);
+      spawnFloatingText(px, py - 14, "SHIELD SAVED!", POWERUP_META.shield.color);
+      if (clearFn) clearFn();
+      return false;
+    }
+    lastDeathCause = cause;
+    triggerGameOver();
+    return true;
+  }
+
+  function triggerCampaignVictory() {
+    state = "VICTORY";
+    hideTutorialBanner();
+    markFirstRunCompleted();
+    pauseBtn.classList.add("hidden");
+    pauseOverlay.classList.add("hidden");
+    playBossShatterSound();
+    vibrate([30, 30, 40, 30, 90]);
+    bgChromaFlash = 1;
+    spawnRingWave(cx, cy, outerRadius * 1.9, "#fde047", 5);
+    spawnParticles(cx, cy, "#fde047", 40, 290);
+    spawnParticles(cx, cy, "#4ade80", 28, 240);
+
+    const lvl = CAMPAIGN_LEVELS[activeCampaignLevelIndex];
+    const campCfg = getCampaignLevelConfig(campaignPlayMode, lvl);
+    const md = getCampaignModeData(campaignPlayMode);
+    const star1 = true;
+    const star2 = !runShieldBroken && !usedRevive;
+    const star3 =
+      campCfg.goalType === "boss"
+        ? elapsed <= (lvl.star3Target || 55)
+        : campCfg.goalType === "chroma"
+        ? runOrbsCollected >= Math.max(3, Math.floor(lvl.id / 2) + 2)
+        : campCfg.goalType === "hunter"
+        ? hunterFuel >= 8
+        : lvl.star3Type === "orbs"
+        ? runOrbsCollected >= lvl.star3Target
+        : runCloseCalls >= lvl.star3Target;
+    const earnedStars = 1 + (star2 ? 1 : 0) + (star3 ? 1 : 0);
+
+    const prevStars = Number(md.stars[lvl.id] || 0);
+    const newStars = Math.max(0, earnedStars - prevStars);
+    if (earnedStars > prevStars) md.stars[lvl.id] = earnedStars;
+    if (lvl.id >= md.unlocked && lvl.id < CAMPAIGN_LEVELS.length) {
+      md.unlocked = lvl.id + 1;
+    }
+    saveCampaign();
+
+    const reward = ((prevStars === 0 ? lvl.dustReward : Math.round(lvl.dustReward * 0.35)) + newStars * 15) * (dailyTrialActive ? 2 : 1);
+    stardust += reward;
+    runDustEarned += reward;
+    pilotXp += 50 + earnedStars * 25;
+    if (!chestData.ready) {
+      chestData.runs = Math.min(3, chestData.runs + (campCfg.goalType === "boss" ? 3 : 1));
+      if (chestData.runs >= 3) chestData.ready = true;
+      saveChest();
+    }
+    saveProgression();
+
+    // Trophy checks
+    if (lvl.id === 1) unlockTrophy("first_clear");
+    if (earnedStars === 3) unlockTrophy("flawless");
+    if (campCfg.goalType === "boss") unlockTrophy("titan_slayer");
+    if (lvl.id === 15) unlockTrophy("campaign_done");
+    const totalStars = getTotalCampaignStars();
+    if (totalStars >= 15) unlockTrophy("star_15");
+    if (totalStars >= 45) unlockTrophy("star_45");
+
+    const modeName = MODES[campaignPlayMode]?.name || "CAMPAIGN";
+    victorySectorLabel.textContent = `${modeName} · LEVEL ${lvl.id} CLEARED`;
+    victoryRewardText.textContent = `+${reward} ✦ Stardust Chest${newStars > 0 ? ` (+${newStars} NEW ★!)` : ""}`;
+    const star3Desc =
+      campCfg.goalType === "boss"
+        ? `Beat in under ${lvl.star3Target || 55}s`
+        : campCfg.goalType === "chroma"
+        ? `Collect ${Math.max(3, Math.floor(lvl.id / 2) + 2)} Orbs`
+        : campCfg.goalType === "hunter"
+        ? "Finish with 8s+ Fuel left"
+        : lvl.star3Text;
+    victoryChecklistEl.innerHTML = `
+      <div class="star-check-row done">★ Level ${lvl.id} Cleared</div>
+      <div class="star-check-row ${star2 ? "done" : ""}">${star2 ? "★" : "☆"} Flawless Run (No Shield Break / Revive)</div>
+      <div class="star-check-row ${star3 ? "done" : ""}">${star3 ? "★" : "☆"} ${star3Desc}</div>
+    `;
+    nextLevelBtn.classList.toggle("hidden", activeCampaignLevelIndex >= CAMPAIGN_LEVELS.length - 1);
+
+    [vStar1, vStar2, vStar3].forEach((el) => el.classList.remove("earned"));
+    updateHud();
+
+    setTimeout(() => {
+      if (state !== "VICTORY") return;
+      victoryOverlay.classList.remove("hidden");
+      if (star1) setTimeout(() => vStar1.classList.add("earned"), 120);
+      if (star2) setTimeout(() => vStar2.classList.add("earned"), 320);
+      if (star3) setTimeout(() => vStar3.classList.add("earned"), 520);
+    }, 320);
+  }
+
+  function triggerGameOver() {
+    state = "GAME_OVER";
+    hideTutorialBanner();
+    markFirstRunCompleted();
+    pauseBtn.classList.add("hidden");
+    pauseOverlay.classList.add("hidden");
+    playCrashSound();
+    vibrate([70, 40, 120]);
+    shakeTime = 0.32;
+    shakeIntensity = 13;
+
+    const sector = SECTORS[currentSectorIndex];
+    const px = cx + Math.cos(player.angle) * player.radius;
+    const py = cy + Math.sin(player.angle) * player.radius;
+    spawnParticles(px, py, sector.accent, 26, 250);
+    spawnParticles(px, py, sector.hazard, 20, 210);
+    spawnRingWave(px, py, 95, sector.hazard, 3);
+
+    const scoreDust = Math.floor(score / 10);
+    if (scoreDust > 0) {
+      stardust += scoreDust;
+      runDustEarned += scoreDust;
+    }
+
+    const prevRank = getRankInfo(pilotXp);
+    const xpEarned = Math.max(8, score + runCloseCalls * 6 + runSmashes * 8);
+    pilotXp += xpEarned;
+    const newRank = getRankInfo(pilotXp);
+    if (newRank.lvl > prevRank.lvl) {
+      const rankBonus = 40;
+      stardust += rankBonus;
+      runDustEarned += rankBonus;
+      setTimeout(() => {
+        showToast(`RANK UP · LVL ${newRank.lvl}`, `${newRank.title} (+${rankBonus} ✦)`);
+        playMilestoneSound();
+      }, 320);
+    }
+    saveProgression();
+
+    let isNewBest = false;
+    const prevBest = getModeBest(currentMode);
+    if (score > prevBest) {
+      setModeBest(score, currentMode);
+      isNewBest = true;
+    }
+    const modeBest = getModeBest(currentMode);
+
+    const activeLvl = currentMode === "campaign" ? CAMPAIGN_LEVELS[activeCampaignLevelIndex] : null;
+    if (activeLvl) {
+      const campCfg = getCampaignLevelConfig(campaignPlayMode, activeLvl);
+      const md = getCampaignModeData(campaignPlayMode);
+      const pct =
+        campCfg.goalType === "boss"
+          ? Math.max(0, Math.round((1 - titanHp / titanMaxHp) * 100))
+          : campCfg.goalType === "chroma"
+          ? Math.min(99, Math.floor((chromaShatters / campCfg.target) * 100))
+          : campCfg.goalType === "hunter"
+          ? Math.min(99, Math.floor((hunterWaveKills / campCfg.target) * 100))
+          : Math.min(99, Math.floor((elapsed / campCfg.duration) * 100));
+      gameOverSectorEl.textContent = `${MODES[campaignPlayMode].name} · LEVEL ${activeLvl.id}`;
+      finalScoreLabelEl.textContent = "PROGRESS";
+      finalBestLabelEl.textContent = "STARS";
+      finalScoreEl.textContent = `${pct}%`;
+      finalBestEl.textContent = `${Number(md.stars[activeLvl.id] || 0)}/3 ★`;
+      if (pct >= 75) {
+        nudgeTag.textContent = `SO CLOSE! YOU REACHED ${pct}% — TRY AGAIN!`;
+        nudgeTag.classList.remove("hidden");
+      } else {
+        nudgeTag.classList.add("hidden");
+      }
+    } else {
+      gameOverSectorEl.textContent =
+        currentMode === "classic"
+          ? `LVL ${modeLevel} · ${sector.name}`
+          : `${MODES[currentMode].name} · LVL ${modeLevel}`;
+      finalScoreLabelEl.textContent = "SCORE";
+      finalBestLabelEl.textContent = "BEST";
+      finalScoreEl.textContent = String(score);
+      finalBestEl.textContent = String(modeBest);
+      if (isNewBest) {
+        nudgeTag.textContent = `NEW ${MODES[currentMode].name} RECORD!`;
+        nudgeTag.classList.remove("hidden");
+      } else if (prevBest > 0 && prevBest - score > 0 && prevBest - score <= 15) {
+        nudgeTag.textContent = `SO CLOSE! ONLY ${prevBest - score} AWAY FROM BEST!`;
+        nudgeTag.classList.remove("hidden");
+      } else {
+        nudgeTag.classList.add("hidden");
+      }
+    }
+    runSummaryEl.textContent = `+${runDustEarned} ✦ Stardust earned${dailyTrialActive ? " (2x Daily Trial!)" : ""}`;
+
+    // Increment Mystery Chest open loop (every 3 runs)
+    if (!chestData.ready) {
+      chestData.runs = Math.min(3, chestData.runs + 1);
+      if (chestData.runs >= 3) chestData.ready = true;
+      saveChest();
+    }
+
+    // Rival leaderboard chase nudge
+    const nextRival = getNextRival(currentMode, currentMode === "campaign" ? getTotalCampaignStars() : modeBest);
+    if (nextRival && currentMode !== "campaign") {
+      const gap = nextRival.score - score;
+      if (gap > 0) {
+        rivalNudgeEl.textContent = `🏅 ${gap} pts away from overtaking ${nextRival.name} (${nextRival.score})!`;
+        rivalNudgeEl.classList.remove("hidden");
+      } else {
+        rivalNudgeEl.textContent = `🏅 You beat ${nextRival.name}'s score!`;
+        rivalNudgeEl.classList.remove("hidden");
+      }
+    } else {
+      rivalNudgeEl.classList.add("hidden");
+    }
+
+    // Fail-better actionable tactical tip
+    failTipEl.textContent = getFailBetterTip(lastDeathCause);
+    failTipEl.classList.remove("hidden");
+
+    overRankLabel.textContent = `LVL ${newRank.lvl} · ${newRank.title}`;
+    overXpGain.textContent = `+${xpEarned} XP`;
+    overXpFill.style.width = `${prevRank.lvl === newRank.lvl ? prevRank.pct : 0}%`;
+    requestAnimationFrame(() => {
+      overXpFill.style.width = `${newRank.pct}%`;
+    });
+
+    reviveBtn.classList.toggle("hidden", usedRevive || (currentMode !== "campaign" && score < 20) || stardust < REVIVE_COST);
+
+    renderMissions(gameOverMissionsEl);
+    syncRetentionBadges();
+    updateHud();
+
+    setTimeout(() => {
+      if (state === "GAME_OVER") {
+        gameOverOverlay.classList.remove("hidden");
+      }
+    }, 240);
+  }
+
+  function switchLane() {
+    if (state !== "PLAYING") return;
+    firstTapDone = true;
+    advanceTutorialSwap();
+    initAudio();
+    const sector = SECTORS[currentSectorIndex];
+    const oldLane = player.lane;
+    player.lane = player.lane === 0 ? 1 : 0;
+    dashPhaseTimer = 0.24;
+    playSwapSound(player.lane === 1);
+    vibrate(12);
+    corePulse = 1;
+    if (!reducedMotion) cameraZoom = Math.max(cameraZoom, 1.012);
+
+    const px = cx + Math.cos(player.angle) * player.radius;
+    const py = cy + Math.sin(player.angle) * player.radius;
+    const playMode = getActivePlayMode();
+    const swapColor = playMode === "chroma" ? CHROMA_COLORS[player.lane].hex : sector.accent;
+    spawnParticles(px, py, swapColor, 9, 125);
+    spawnRingWave(px, py, 40, swapColor, 2.2);
+
+    // Hunter mode: brief dash-surge when switching rings!
+    if (playMode === "hunter") {
+      hunterSurge = 0.24;
+    }
+
+    // Close Call dodge detection (Classic, Dual-Core, Campaign, Titan Slayer)
+    if (playMode !== "hunter" && playMode !== "chroma") {
+      for (const h of hazards) {
+        if (!h.active || h.phasedOut || h.grazed || h.lane !== oldLane) continue;
+        const ahead = normalizeAngle((h.angle - player.angle) * player.direction);
+        if (
+          ahead < h.arcSpan * 0.5 + 0.44 ||
+          angleDiff(player.angle, h.angle) < h.arcSpan * 0.5 + 0.25
+        ) {
+          h.grazed = true;
+          runCloseCalls += 1;
+          const pts = addScore(3);
+          addFever(20);
+          hitStopTimer = Math.max(hitStopTimer, 0.026);
+          cameraZoom = Math.max(cameraZoom, 1.035);
+          const hr = laneRadius(h.lane);
+          const hx = cx + Math.cos(h.angle) * hr;
+          const hy = cy + Math.sin(h.angle) * hr;
+          grazeArcs.push({ x1: px, y1: py, x2: hx, y2: hy, life: 0.28, maxLife: 0.28, color: "#fde047" });
+          if (isTitanBattle()) {
+            titanCharge = Math.min(100, titanCharge + 28);
+          }
+          playNearMissSound();
+          vibrate(16);
+          spawnParticles(px, py, "#fde047", 12, 165);
+          spawnRingWave(px, py, 50, "#fde047", 2.2);
+          spawnFloatingText(px, py - 16, `CLOSE CALL +${pts}`, "#fde047");
+          advanceMission("near_miss", 1);
+          if (runCloseCalls >= 5) unlockTrophy("close_call_5");
+          updateHud();
+          break;
+        }
+      }
+    }
+  }
+
+  // --- Fairness & Anti-Pinch Solver (Classic & Dual-Core) ---
+  function getMinCrossLaneGap(arcA, arcB) {
+    return (arcA + arcB) * 0.5 + Math.max(0.74, player.angularSpeed * 0.32);
+  }
+
+  function getMinSameLaneGap(arcA, arcB) {
+    return (arcA + arcB) * 0.5 + 0.48;
+  }
+
+  function isHazardSpotFair(lane, angle, arcSpan) {
+    if (angleDiff(angle, player.angle) < 1.18) return false;
+    if (currentMode === "dual") {
+      // Never spawn right on top of the twin orb either!
+      const twinAngle = normalizeAngle(player.angle + Math.PI);
+      if (angleDiff(angle, twinAngle) < 1.18) return false;
+    }
+    if (lane === 1) {
+      for (const f of solarFlares) {
+        if (angleDiff(f.angle, angle) < 0.78) return false;
+      }
+    }
+    for (const h of hazards) {
+      const dist = angleDiff(h.angle, angle);
+      const minGap =
+        h.lane === lane
+          ? getMinSameLaneGap(h.arcSpan, arcSpan)
+          : getMinCrossLaneGap(h.arcSpan, arcSpan);
+      if (dist < minGap) return false;
+
+      // Dual-Core antipodal fairness: never trap Orb A on lane X and Orb B on lane X at exact opposite angles!
+      if (currentMode === "dual" && h.lane === lane) {
+        const oppAngle = normalizeAngle(angle + Math.PI);
+        if (angleDiff(h.angle, oppAngle) < getMinCrossLaneGap(h.arcSpan, arcSpan)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  function resolveHazardPinches() {
+    for (let i = 0; i < hazards.length; i++) {
+      for (let j = i + 1; j < hazards.length; j++) {
+        const a = hazards[i];
+        const b = hazards[j];
+        const minGap =
+          a.lane === b.lane
+            ? getMinSameLaneGap(a.arcSpan, b.arcSpan)
+            : getMinCrossLaneGap(a.arcSpan, b.arcSpan);
+
+        const delta = signedAngleDelta(a.angle, b.angle);
+        const absDist = Math.abs(delta);
+        if (absDist < minGap) {
+          const dir = delta >= 0 ? 1 : -1;
+          const push = (minGap - absDist) * 0.52;
+          if (a.driftSpeed !== 0 && b.driftSpeed === 0) {
+            a.angle = normalizeAngle(a.angle - dir * push * 2);
+            a.driftSpeed = -dir * Math.abs(a.driftSpeed);
+          } else if (b.driftSpeed !== 0 && a.driftSpeed === 0) {
+            b.angle = normalizeAngle(b.angle + dir * push * 2);
+            b.driftSpeed = dir * Math.abs(b.driftSpeed);
+          } else {
+            a.angle = normalizeAngle(a.angle - dir * push);
+            b.angle = normalizeAngle(b.angle + dir * push);
+            if (a.driftSpeed !== 0) a.driftSpeed = -dir * Math.abs(a.driftSpeed);
+            if (b.driftSpeed !== 0) b.driftSpeed = dir * Math.abs(b.driftSpeed);
+          }
+        }
+      }
+    }
+  }
+
+  function spawnHazard() {
+    const sector = SECTORS[currentSectorIndex];
+    const difficulty = Math.min(1, elapsed / 85);
+    const arcSpan = currentMode === "dual" ? 0.17 + Math.random() * 0.07 : 0.18 + Math.random() * 0.1;
+
+    for (let attempt = 0; attempt < 14; attempt++) {
+      const lane = Math.random() < 0.5 ? 0 : 1;
+      const leadAngle = 1.35 + Math.random() * 2.5;
+      const angle = normalizeAngle(player.angle + player.direction * leadAngle);
+
+      if (!isHazardSpotFair(lane, angle, arcSpan)) continue;
+
+      const moves = currentMode === "classic" && elapsed > 14 && Math.random() < 0.35 + difficulty * 0.3;
+      const driftSpeed = moves
+        ? (0.28 + difficulty * 0.34) * (Math.random() < 0.5 ? -1 : 1)
+        : 0;
+
+      const isPhantom = currentMode === "classic" && sector.features.phantom && Math.random() < 0.32;
+      const warmup = 0.9 - difficulty * 0.18;
+
+      hazards.push({
+        lane,
+        angle,
+        arcSpan,
+        driftSpeed,
+        warmup,
+        maxWarmup: warmup,
+        life: 5.8 + Math.random() * 2.2,
+        active: false,
+        grazed: false,
+        isPhantom,
+        phaseTimer: Math.random() * 2,
+        phasedOut: false,
+      });
+      return;
+    }
+  }
+
+  function spawnSolarFlare() {
+    if (solarFlares.length >= 1) return;
+    const angle = normalizeAngle(player.angle + player.direction * (1.7 + Math.random() * 1.4));
+    for (let i = hazards.length - 1; i >= 0; i--) {
+      if (hazards[i].lane === 1 && angleDiff(hazards[i].angle, angle) < 0.85) {
+        hazards.splice(i, 1);
+      }
+    }
+    solarFlares.push({
+      angle,
+      warmup: 0.95,
+      maxWarmup: 0.95,
+      duration: 1.35,
+      active: false,
+    });
+  }
+
+  function spawnPulseWave() {
+    if (pulseWaves.length >= 1) return;
+    const gapAngle = normalizeAngle(player.angle + player.direction * (1.2 + Math.random() * 1.4));
+    pulseWaves.push({
+      radius: innerRadius * 0.34,
+      warmup: 0.78,
+      maxWarmup: 0.78,
+      active: false,
+      speed: (outerRadius - innerRadius) / 0.56,
+      gapAngle,
+      gapSpan: 1.15,
+      jumped: false,
+    });
+  }
+
+  function spawnWarpGate() {
+    if (warpGates.length >= 1) return;
+    const lane = Math.random() < 0.5 ? 0 : 1;
+    const angle = normalizeAngle(player.angle + player.direction * (1.8 + Math.random() * 1.8));
+    const blocked = hazards.some((h) => h.lane === lane && angleDiff(h.angle, angle) < 0.55);
+    if (blocked) return;
+    warpGates.push({ lane, angle, pulse: 0, life: 9.0 });
+  }
+
+  // --- Mode-Specific Spawners ---
+  function spawnChromaWall() {
+    if (chromaWalls.length >= 4) return;
+    const difficulty = Math.min(1, elapsed / 70);
+    // Alternate frequently so the player stays in snappy tap-rhythm flow
+    const colorType = Math.random() < 0.68 ? (chromaLastColor === 0 ? 1 : 0) : chromaLastColor;
+    chromaLastColor = colorType;
+    const lead = Math.max(1.75, 2.55 - difficulty * 0.5);
+    const angle = normalizeAngle(player.angle + player.direction * lead);
+    // Guarantee spacing from existing chroma walls
+    for (const w of chromaWalls) {
+      if (angleDiff(w.angle, angle) < 1.05) return;
+    }
+    const driftSpeed = -(0.36 + difficulty * 0.68) * player.direction;
+    const wallWarmup = elapsed < 10 ? 0.48 : 0.32;
+    chromaWalls.push({
+      angle,
+      colorType, // 0 = ◆ CYAN (Inner Ring), 1 = ▲ MAGENTA (Outer Ring)
+      driftSpeed,
+      warmup: wallWarmup,
+      maxWarmup: wallWarmup,
+      active: false,
+      life: 7.5,
+    });
+  }
+
+  function fireTitanRailgun(px, py) {
+    titanCharge = 0;
+    const dmg = overdriveTimer > 0 ? 40 : 25;
+    titanHp = Math.max(0, titanHp - dmg);
+    titanBeamTimer = 0.32;
+    titanBeamFrom = { x: px, y: py };
+    titanLockAngle = normalizeAngle(player.angle + Math.PI * (0.75 + Math.random() * 0.5));
+
+    hitStopTimer = 0.048;
+    shakeTime = 0.32;
+    shakeIntensity = 12;
+    cameraZoom = 1.06;
+    bgChromaFlash = 0.9;
+    corePulse = 1.4;
+
+    playBossShatterSound();
+    vibrate([25, 20, 55]);
+    spawnParticles(cx, cy, "#fde047", 28, 250);
+    spawnParticles(cx, cy, "#38bdf8", 18, 200);
+    spawnRingWave(cx, cy, outerRadius * 1.45, "#fde047", 4);
+    const pts = addScore(dmg);
+    addFever(28);
+    advanceMission("titan_hit", 1);
+    spawnFloatingText(cx, cy - 28, `RAILGUN -${dmg} HP!`, "#fde047");
+
+    // Clear nearby inner hazards briefly so the player is rewarded for firing!
+    hazards = hazards.filter((h) => angleDiff(h.angle, player.angle) > 0.9);
+    invulnTimer = Math.max(invulnTimer, 0.45);
+
+    if (titanHp <= 0) {
+      if (currentMode === "campaign") {
+        triggerCampaignVictory();
+        return;
+      }
+      // Endless Titan Slayer: Boss Defeated -> Next Tier!
+      titanKillsThisRun += 1;
+      const bonusPts = addScore(100);
+      stardust += 20;
+      runDustEarned += 20;
+      saveProgression();
+      unlockTrophy("titan_slayer");
+      if (titanKillsThisRun >= 3) unlockTrophy("titan_3");
+
+      hazards = [];
+      solarFlares = [];
+      pulseWaves = [];
+      invulnTimer = 1.5;
+      spawnRingWave(cx, cy, outerRadius * 1.95, "#fde047", 5);
+      spawnParticles(cx, cy, "#fde047", 42, 300);
+      spawnFloatingText(cx, cy - 12, `${titanName} DESTROYED! +${bonusPts}`, "#fde047");
+      modeLevel = titanTier + 1;
+      sectorPill.textContent = getModeLevelLabel();
+      showToast(`☠ ${titanName} SLAIN! · LVL ${modeLevel}`, `+20 ✦ · SUMMONING TIER ${modeLevel}`);
+      initTitanEncounter(titanTier + 1);
+    }
+    updateHud();
+  }
+
+  function getHunterMaxDrones() {
+    return hunterWave >= 6 ? 4 : hunterWave >= 3 ? 3 : 2;
+  }
+
+  function pickDroneClass(forceType = null) {
+    if (forceType && DRONE_CLASSES[forceType]) return forceType;
+    if (hunterWave === 1) return "scout";
+    const r = Math.random();
+    if (hunterWave === 2) return r < 0.55 ? "scout" : "dasher";
+    if (hunterWave === 3) return r < 0.38 ? "scout" : r < 0.72 ? "dasher" : "bomber";
+    // Wave 4+: all 4 classes active, with cap of 1 simultaneous Aegis
+    const hasAegis = drones.some((d) => d.type === "aegis");
+    if (!hasAegis && r < 0.24) return "aegis";
+    if (r < 0.50) return "bomber";
+    if (r < 0.78) return "dasher";
+    return "scout";
+  }
+
+  function spawnDrone(forceType = null) {
+    if (drones.length >= getHunterMaxDrones()) return;
+    const type = pickDroneClass(forceType);
+    const cfg = DRONE_CLASSES[type];
+    const lane = Math.random() < 0.5 ? 0 : 1;
+    // Pick an angle separated from player and other drones
+    let angle = normalizeAngle(player.angle + player.direction * (2.1 + Math.random() * 2.1));
+    for (let attempt = 0; attempt < 5; attempt++) {
+      if (!drones.some((d) => angleDiff(d.angle, angle) < 0.65)) break;
+      angle = normalizeAngle(angle + 0.85);
+    }
+    const waveScale = Math.min(1.2, (hunterWave - 1) * 0.1 + elapsed / 110);
+    drones.push({
+      type,
+      lane,
+      angle,
+      hp: cfg.hp,
+      maxHp: cfg.hp,
+      speed: (1.02 + waveScale * 0.45) * cfg.speedMult,
+      mineTimer: type === "bomber" ? 1.5 + Math.random() * 0.8 : 2.5 + Math.random() * 1.4,
+      dodgeCooldown: 1.4,
+      blinkTimer: type === "dasher" ? 2.4 + Math.random() * 1.3 : 999,
+      blinkWarn: 0,
+      hitFlash: 0,
+    });
+  }
+
+  function spawnOrb() {
+    if (orbs.length >= 4) return;
+    const lane = Math.random() < 0.5 ? 0 : 1;
+
+    if (elapsed > 5 && orbs.length <= 1 && Math.random() < 0.3) {
+      const baseAngle = normalizeAngle(
+        player.angle + player.direction * (1.35 + Math.random() * 1.4)
+      );
+      const spacing = 0.32;
+      const chainAngles = [0, 1, 2].map((k) =>
+        normalizeAngle(baseAngle + player.direction * k * spacing)
+      );
+      const blocked = chainAngles.some((ang) =>
+        hazards.some((h) => h.lane === lane && angleDiff(h.angle, ang) < 0.42)
+      );
+      if (!blocked) {
+        const cid = chainSeqId++;
+        activeChainRemaining.set(cid, 3);
+        for (const ang of chainAngles) {
+          orbs.push({
+            lane,
+            angle: ang,
+            radius: laneRadius(lane),
+            pulse: Math.random() * TWO_PI,
+            life: 8.5,
+            chainId: cid,
+          });
+        }
+        return;
+      }
+    }
+
+    if (orbs.length >= 2) return;
+    const angle = normalizeAngle(
+      player.angle + player.direction * (1.2 + Math.random() * 3.5)
+    );
+    const blocked = hazards.some(
+      (h) => h.lane === lane && angleDiff(h.angle, angle) < 0.45
+    );
+    if (blocked) return;
+
+    orbs.push({
+      lane,
+      angle,
+      radius: laneRadius(lane),
+      pulse: Math.random() * TWO_PI,
+      life: 9.0,
+      chainId: null,
+    });
+  }
+
+  function spawnPowerup() {
+    if (powerups.length >= 1) return;
+    const types = hasShield ? ["slowmo", "magnet"] : ["shield", "slowmo", "magnet"];
+    if (currentMode !== "dual" && echoTimer <= 0) {
+      types.push("echo");
+    }
+    const type = types[Math.floor(Math.random() * types.length)];
+    const lane = Math.random() < 0.5 ? 0 : 1;
+    const angle = normalizeAngle(
+      player.angle + player.direction * (1.6 + Math.random() * 2.8)
+    );
+    const blocked = hazards.some(
+      (h) => h.lane === lane && angleDiff(h.angle, angle) < 0.5
+    );
+    if (blocked) return;
+
+    powerups.push({ type, lane, angle, pulse: 0, life: 8.5 });
+  }
+
+  function collectOrb(o, ox, oy, byEcho = false) {
+    combo += 1;
+    runOrbsCollected += 1;
+    const pts = addScore((byEcho ? 3 : 2) + Math.min(combo, 5));
+    const dustDrop = awardDust(1);
+
+    if (isTitanBattle()) {
+      titanCharge = Math.min(100, titanCharge + 35);
+    }
+
+    playPickupSound(combo);
+    vibrate(byEcho ? 10 : 18);
+    corePulse = 0.85;
+    addFever(15);
+
+    spawnParticles(ox, oy, byEcho ? "#e879f9" : "#fbbf24", 14, 160);
+    spawnRingWave(ox, oy, 44, byEcho ? "#e879f9" : "#fbbf24", 2);
+    spawnFloatingText(
+      ox,
+      oy - 12,
+      byEcho ? `ECHO +${pts}` : dustDrop > 1 ? `+${pts} (2x✦)` : `+${pts}`,
+      byEcho ? "#f0abfc" : "#fde047"
+    );
+
+    if (o.chainId && activeChainRemaining.has(o.chainId)) {
+      const left = activeChainRemaining.get(o.chainId) - 1;
+      if (left <= 0) {
+        activeChainRemaining.delete(o.chainId);
+        const cPts = addScore(10);
+        stardust += 5;
+        runDustEarned += 5;
+        saveProgression();
+        addFever(22);
+        playMilestoneSound();
+        vibrate([18, 20, 35]);
+        spawnRingWave(ox, oy, 85, "#fde047", 3);
+        spawnFloatingText(ox, oy - 28, `CHAIN CLEAR! +${cPts}`, "#fde047");
+      } else {
+        activeChainRemaining.set(o.chainId, left);
+      }
+    }
+
+    if (combo > 0 && combo % 10 === 0) {
+      stardust += 10;
+      runDustEarned += 10;
+      saveProgression();
+      playMilestoneSound();
+      spawnRingWave(cx, cy, outerRadius * 1.4, "#fbbf24", 3);
+      spawnFloatingText(cx, cy - 28, `x${combo} JACKPOT! +10✦`, "#fde047");
+    }
+
+    advanceMission("orbs", 1);
+
+    if (currentMode === "classic" && !byEcho && combo % 5 === 0) {
+      player.direction *= -1;
+      flipFlash = 1;
+      invulnTimer = Math.max(invulnTimer, 0.48);
+      for (let j = hazards.length - 1; j >= 0; j--) {
+        const h = hazards[j];
+        const aheadInNewDir = normalizeAngle((h.angle - player.angle) * player.direction);
+        if (aheadInNewDir < 1.25) {
+          const hx = cx + Math.cos(h.angle) * laneRadius(h.lane);
+          const hy = cy + Math.sin(h.angle) * laneRadius(h.lane);
+          spawnParticles(hx, hy, SECTORS[currentSectorIndex].accent, 8, 120);
+          hazards.splice(j, 1);
+        }
+      }
+      spawnFloatingText(cx, cy, "REVERSE!", SECTORS[currentSectorIndex].accent);
+    }
+  }
+
+  // --- Update Loop ---
+  function update(rawDt) {
+    if (state === "PAUSED") return;
+
+    updateAudioReactivity(rawDt);
+
+    bgTime += rawDt * (1 + audioEnergy * 0.22);
+    if (bgChromaFlash > 0) bgChromaFlash = Math.max(0, bgChromaFlash - rawDt * 2.6);
+    if (titanBeamTimer > 0) titanBeamTimer = Math.max(0, titanBeamTimer - rawDt);
+    titanShieldAngle = normalizeAngle(titanShieldAngle + rawDt * 0.9);
+
+    // Animate living cosmic biome particles with real-time music reactivity
+    const audioSpeedBoost = 1 + audioBass * 0.95 + (overdriveTimer > 0 ? 0.75 : 0);
+    for (const ap of accretionParts) {
+      ap.angle = normalizeAngle(ap.angle + ap.speed * rawDt * audioSpeedBoost);
+      ap.dist -= rawDt * 0.14 * (1 + audioEnergy * 0.85 + (overdriveTimer > 0 ? 0.6 : 0));
+      if (ap.dist < 0.12) {
+        ap.dist = 0.85 + Math.random() * 0.35;
+        ap.angle = Math.random() * TWO_PI;
+      }
+    }
+    for (const ps of prismShards) {
+      ps.angle = normalizeAngle(ps.angle + 0.06 * rawDt * (1 + audioMid * 1.4));
+      ps.rot += ps.rotSpeed * rawDt * (1 + audioTreble * 2.0);
+    }
+    for (const pe of pulsarEmbers) {
+      pe.angle = normalizeAngle(pe.angle + pe.speed * rawDt * audioSpeedBoost);
+      pe.dist += rawDt * 0.18 * (1 + audioBass * 1.4);
+      if (pe.dist > 1.08) {
+        pe.dist = 0.16 + Math.random() * 0.14;
+        pe.angle = Math.random() * TWO_PI;
+      }
+    }
+    for (const cn of constellationNodes) {
+      cn.angle = normalizeAngle(cn.angle + cn.speed * rawDt * (1 + audioMid * 1.1));
+      cn.phase += rawDt * (1.8 + audioTreble * 3.0);
+    }
+    bgLightningTimer -= rawDt * (1 + audioBass * 1.4);
+    if ((bgLightningTimer <= 0 || (audioBass > 0.72 && bgLightning.length < 2)) && getBiomeIndex() === 1) {
+      const startA = Math.random() * TWO_PI;
+      const pts = [];
+      const maxR = Math.hypot(cx, cy);
+      let r = maxR * 0.95;
+      let a = startA;
+      for (let k = 0; k < 7; k++) {
+        pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+        r *= 0.78;
+        a += (Math.random() - 0.5) * 0.32;
+      }
+      bgLightning.push({ pts, life: 0.26, maxLife: 0.26 });
+      bgLightningTimer = 0.48 + Math.random() * 0.95;
+    }
+    for (let i = bgLightning.length - 1; i >= 0; i--) {
+      bgLightning[i].life -= rawDt;
+      if (bgLightning[i].life <= 0) bgLightning.splice(i, 1);
+    }
+
+    // Crisp arcade Hit-Stop freeze-frame on big impacts!
+    if (hitStopTimer > 0) {
+      hitStopTimer = Math.max(0, hitStopTimer - rawDt);
+      if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - rawDt);
+      return;
+    }
+
+    hueShift = (hueShift + rawDt * 110) % 360;
+    if (beatPulse > 0) beatPulse = Math.max(0, beatPulse - rawDt * 4.5);
+
+    const timeScale = state === "PLAYING" && slowmoTimer > 0 ? 0.52 : 1;
+    const dt = rawDt * timeScale;
+
+    if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - rawDt);
+    const targetZoom =
+      state === "PLAYING" && !reducedMotion
+        ? overdriveTimer > 0
+          ? 1.028 + audioBass * 0.012
+          : bossActive || isTitanBattle()
+          ? 1.016 + audioBass * 0.008
+          : 1 + audioBass * 0.005
+        : 1;
+    cameraZoom += (targetZoom - cameraZoom) * Math.min(1, rawDt * 4.5);
+    if (corePulse > 0) corePulse = Math.max(0, corePulse - rawDt * 3.2);
+    if (flipFlash > 0) flipFlash = Math.max(0, flipFlash - rawDt * 2.2);
+    if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - rawDt);
+    if (dashPhaseTimer > 0) dashPhaseTimer = Math.max(0, dashPhaseTimer - rawDt);
+    if (hunterSurge > 0) hunterSurge = Math.max(0, hunterSurge - rawDt);
+
+    for (const s of stars) {
+      s.angle = normalizeAngle(
+        s.angle + s.speed * player.direction * dt * (overdriveTimer > 0 ? 2.4 : 1)
+      );
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * rawDt;
+      p.y += p.vy * rawDt;
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+      p.life -= rawDt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = ringWaves.length - 1; i >= 0; i--) {
+      const w = ringWaves[i];
+      w.life -= rawDt;
+      const prog = 1 - Math.max(0, w.life / w.maxLife);
+      w.radius = 8 + (w.maxRadius - 8) * (1 - Math.pow(1 - prog, 3));
+      if (w.life <= 0) ringWaves.splice(i, 1);
+    }
+
+    for (let i = grazeArcs.length - 1; i >= 0; i--) {
+      grazeArcs[i].life -= rawDt;
+      if (grazeArcs[i].life <= 0) grazeArcs.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const f = floatingTexts[i];
+      f.y -= 36 * rawDt;
+      f.life -= rawDt;
+      if (f.life <= 0) floatingTexts.splice(i, 1);
+    }
+
+    if (state !== "PLAYING") {
+      coreRot += rawDt * 0.5;
+      if (state === "MENU") {
+        player.angle = normalizeAngle(player.angle + rawDt * 0.9);
+        player.radius = laneRadius(1);
+        player.twinRadius = laneRadius(0);
+      }
+      return;
+    }
+
+    const sector = SECTORS[currentSectorIndex];
+    let hudDirty = false;
+
+    if (overdriveTimer > 0) {
+      overdriveTimer = Math.max(0, overdriveTimer - rawDt);
+      hudDirty = true;
+      if (overdriveTimer === 0) invulnTimer = 0.7;
+    } else if (fever > 0) {
+      fever = Math.max(0, fever - rawDt * 3.8);
+    }
+
+    if (slowmoTimer > 0) {
+      slowmoTimer = Math.max(0, slowmoTimer - rawDt);
+      hudDirty = true;
+    }
+    if (magnetTimer > 0) {
+      magnetTimer = Math.max(0, magnetTimer - rawDt);
+      hudDirty = true;
+    }
+    if (echoTimer > 0) {
+      echoTimer = Math.max(0, echoTimer - rawDt);
+      hudDirty = true;
+    }
+
+    if (tutorialReadyTimer > 0) {
+      tutorialReadyTimer = Math.max(0, tutorialReadyTimer - rawDt);
+      if (tutorialReadyTimer === 0) {
+        tutorialActive = false;
+        renderTutorialBanner();
+      }
+    }
+
+    const inSafePractice = isTutorialPracticeActive();
+    if (!inSafePractice) {
+      elapsed += dt;
+      trackRotateTimer -= rawDt;
+      if (trackRotateTimer <= 0) {
+        pickRandomTrack(true, true);
+        trackRotateTimer = getNextTrackRotateInterval();
+      }
+      // Level progression for Classic (every 25s) & Dual-Core (every 22s)
+      if (currentMode === "classic" && Math.floor(elapsed / 25) + 1 > modeLevel) {
+        advanceModeLevel(`${SECTORS[currentSectorIndex].name} · +5 ✦`);
+      } else if (currentMode === "dual" && Math.floor(elapsed / 22) + 1 > modeLevel) {
+        advanceModeLevel(`${BIOME_NAMES[getBiomeIndex()]} · +5 ✦`);
+      }
+    }
+    coreRot += dt * (overdriveTimer > 0 || bossActive ? 3.2 : 1.4) * player.direction;
+
+    const activeLvl = currentMode === "campaign" ? CAMPAIGN_LEVELS[activeCampaignLevelIndex] : null;
+    const playMode = getActivePlayMode();
+    const campCfg = activeLvl ? getCampaignLevelConfig(campaignPlayMode, activeLvl) : null;
+    const difficulty = activeLvl ? Math.min(1, activeLvl.id / 15) : Math.min(1, elapsed / 90);
+    const lvlSpeedBoost = activeLvl ? 0 : Math.min(0.65, (modeLevel - 1) * 0.07);
+    const modeBaseSpeed = (campCfg
+      ? campCfg.speed + (elapsed / 45) * 0.3
+      : playMode === "titan"
+      ? 2.05 + Math.min(1.0, (titanTier - 1) * 0.2 + difficulty * 0.5)
+      : playMode === "chroma"
+      ? 2.1 + difficulty * 1.2
+      : playMode === "hunter"
+      ? (2.45 + difficulty * 0.9) * (hunterSurge > 0 ? 1.38 : 1)
+      : playMode === "dual"
+      ? 1.72 + difficulty * 1.1
+      : 1.85 + difficulty * 1.45) + lvlSpeedBoost;
+
+    player.angularSpeed = modeBaseSpeed * (overdriveTimer > 0 ? 1.15 : 1) * (dailyTrialActive ? 1.22 : 1);
+    player.angle = normalizeAngle(
+      player.angle + player.angularSpeed * player.direction * dt
+    );
+
+    const targetR = laneRadius(player.lane);
+    player.radius += (targetR - player.radius) * Math.min(1, rawDt * 25);
+
+    const px = cx + Math.cos(player.angle) * player.radius;
+    const py = cy + Math.sin(player.angle) * player.radius;
+    player.trail.push({ x: px, y: py, alpha: 1, hue: hueShift });
+    if (player.trail.length > 20) player.trail.shift();
+    for (const t of player.trail) t.alpha *= 0.89;
+
+    // Dual-Core twin orb physics
+    const twinAngle = normalizeAngle(player.angle + Math.PI);
+    const twinTargetR = laneRadius(player.lane === 0 ? 1 : 0);
+    player.twinRadius += (twinTargetR - player.twinRadius) * Math.min(1, rawDt * 25);
+    const tx = cx + Math.cos(twinAngle) * player.twinRadius;
+    const ty = cy + Math.sin(twinAngle) * player.twinRadius;
+    if (playMode === "dual") {
+      player.twinTrail.push({ x: tx, y: ty, alpha: 1, hue: hueShift });
+      if (player.twinTrail.length > 18) player.twinTrail.shift();
+      for (const t of player.twinTrail) t.alpha *= 0.89;
+    }
+
+    // ==================== MODE: CHROMA SHATTER (Polarity Flow) ====================
+    if (playMode === "chroma") {
+      if (inSafePractice) return;
+      chromaTimer -= dt;
+      if (chromaTimer <= 0) {
+        spawnChromaWall();
+        const baseChromaInt = campCfg ? campCfg.spawnRate : 1.24;
+        chromaTimer = Math.max(0.52, baseChromaInt - difficulty * 0.45);
+      }
+
+      orbTimer -= dt;
+      if (orbTimer <= 0 && orbs.length < 2) {
+        spawnOrb();
+        orbTimer = 3.2;
+      }
+
+      for (let i = orbs.length - 1; i >= 0; i--) {
+        const o = orbs[i];
+        o.pulse += rawDt * 6;
+        const ox = cx + Math.cos(o.angle) * laneRadius(o.lane);
+        const oy = cy + Math.sin(o.angle) * laneRadius(o.lane);
+        if (Math.hypot(px - ox, py - oy) < playerSize * 2.2) {
+          collectOrb(o, ox, oy, false);
+          orbs.splice(i, 1);
+          hudDirty = true;
+        }
+      }
+
+      for (let i = chromaWalls.length - 1; i >= 0; i--) {
+        const w = chromaWalls[i];
+        w.life -= dt;
+        if (w.warmup > 0) {
+          w.warmup -= dt;
+          if (w.warmup <= 0) w.active = true;
+        } else {
+          w.angle = normalizeAngle(w.angle + w.driftSpeed * dt);
+        }
+
+        if (w.active && angleDiff(player.angle, w.angle) < 0.14) {
+          const col = CHROMA_COLORS[w.colorType];
+          const matched = player.lane === w.colorType || overdriveTimer > 0;
+          if (matched) {
+            chromaShatters += 1;
+            combo += 1;
+            runSmashes += 1;
+            const pts = addScore(4 + Math.min(combo, 6));
+            if (chromaShatters % 4 === 0) awardDust(1);
+            addFever(14);
+            advanceMission("chroma_shatter", 1);
+            if (chromaShatters >= 20) unlockTrophy("chroma_20");
+            if (activeLvl && campCfg && campCfg.goalType === "chroma" && chromaShatters >= campCfg.target) {
+              triggerCampaignVictory();
+              return;
+            }
+            if (!activeLvl && Math.floor(chromaShatters / 10) + 1 > modeLevel) {
+              randomizeChromaColors(false);
+              advanceModeLevel(`◆ ${CHROMA_COLORS[0].name} / ▲ ${CHROMA_COLORS[1].name} · +5 ✦`);
+            }
+            hitStopTimer = 0.022;
+            shakeTime = 0.12;
+            shakeIntensity = 5;
+            cameraZoom = 1.03;
+            bgChromaFlash = 0.45;
+            playSmashSound();
+            vibrate(15);
+            spawnParticles(px, py, col.hex, 18, 210);
+            spawnRingWave(px, py, 56, col.hex, 2.8);
+            spawnFloatingText(px, py - 14, `SHATTER +${pts}`, col.core);
+            chromaWalls.splice(i, 1);
+            hudDirty = true;
+            continue;
+          } else {
+            if (handlePlayerHit(px, py, () => chromaWalls.splice(i, 1), "chroma")) return;
+            hudDirty = true;
+            continue;
+          }
+        }
+        if (w.life <= 0) chromaWalls.splice(i, 1);
+      }
+
+      if (hudDirty) updateHud();
+      return;
+    }
+
+    // ==================== MODE 4: ORBIT HUNTER (Escalating Waves + 4 Drone Classes) ====================
+    if (playMode === "hunter") {
+      if (inSafePractice) return;
+      hunterFuel -= rawDt;
+      hudDirty = true;
+      if (hunterFuel <= 0) {
+        hunterFuel = 0;
+        lastDeathCause = "fuel";
+        triggerGameOver();
+        return;
+      }
+
+      const maxDrones = getHunterMaxDrones();
+      while (drones.length < maxDrones) spawnDrone();
+
+      const maxMines = Math.min(7, 3 + Math.floor(hunterWave * 0.6));
+
+      for (let i = drones.length - 1; i >= 0; i--) {
+        const d = drones[i];
+        const cfg = DRONE_CLASSES[d.type] || DRONE_CLASSES.scout;
+        d.angle = normalizeAngle(d.angle + d.speed * player.direction * dt);
+        d.mineTimer -= dt;
+        d.dodgeCooldown -= dt;
+        if (d.hitFlash > 0) d.hitFlash = Math.max(0, d.hitFlash - rawDt * 3.5);
+
+        const behindDist = normalizeAngle((d.angle - player.angle) * player.direction);
+
+        // Class-specific Rogue Drone AI
+        if (d.type === "dasher") {
+          d.blinkTimer -= dt;
+          if (d.blinkWarn > 0) {
+            d.blinkWarn -= dt;
+            if (d.blinkWarn <= 0) {
+              // Execute Phase Blink: teleport ahead and swap ring!
+              const ox = cx + Math.cos(d.angle) * laneRadius(d.lane);
+              const oy = cy + Math.sin(d.angle) * laneRadius(d.lane);
+              spawnParticles(ox, oy, cfg.color, 10, 140);
+              d.angle = normalizeAngle(d.angle + player.direction * 0.72);
+              d.lane = d.lane === 0 ? 1 : 0;
+              d.blinkTimer = Math.max(2.0, 3.2 - hunterWave * 0.12) + Math.random() * 0.8;
+            }
+          } else if (d.blinkTimer <= 0 || (d.lane === player.lane && behindDist < 0.82 && behindDist > 0.34 && d.dodgeCooldown <= 0)) {
+            d.blinkWarn = 0.42;
+            d.dodgeCooldown = 2.6;
+          }
+        } else if (d.type === "bomber") {
+          // Bomber rarely evades, focuses on rapid mine deployment
+          if (d.mineTimer <= 0 && mines.length < maxMines) {
+            mines.push({ lane: d.lane, angle: d.angle, life: 5.0, pulse: 0, armTimer: 0.25 });
+            d.mineTimer = Math.max(1.35, 2.0 - hunterWave * 0.06) + Math.random() * 0.6;
+          }
+        } else if (d.type === "aegis") {
+          // Shielded Enforcer evades aggressively only after its shield is cracked
+          if (d.hp === 1 && d.dodgeCooldown <= 0 && d.lane === player.lane && behindDist < 0.78 && behindDist > 0.28) {
+            d.lane = d.lane === 0 ? 1 : 0;
+            d.dodgeCooldown = 1.9;
+          }
+          if (d.mineTimer <= 0 && mines.length < maxMines) {
+            mines.push({ lane: d.lane, angle: d.angle, life: 4.6, pulse: 0, armTimer: 0.2 });
+            d.mineTimer = 2.6 + Math.random() * 1.0;
+          }
+        } else {
+          // Interceptor Scout: classic evasion + proximity mines
+          if (d.dodgeCooldown <= 0 && d.lane === player.lane && behindDist < 0.7 && behindDist > 0.28) {
+            d.lane = d.lane === 0 ? 1 : 0;
+            d.dodgeCooldown = 2.1;
+          }
+          if (d.mineTimer <= 0 && mines.length < maxMines) {
+            mines.push({ lane: d.lane, angle: d.angle, life: 4.5, pulse: 0, armTimer: 0.15 });
+            d.mineTimer = 2.5 + Math.random() * 1.3;
+          }
+        }
+
+        const dx = cx + Math.cos(d.angle) * laneRadius(d.lane);
+        const dy = cy + Math.sin(d.angle) * laneRadius(d.lane);
+        if (Math.hypot(px - dx, py - dy) < playerSize * (d.type === "aegis" ? 2.75 : 2.5)) {
+          // Shielded Aegis takes 2 hits unless player is in Overdrive!
+          if (d.hp > 1 && overdriveTimer <= 0) {
+            d.hp -= 1;
+            d.hitFlash = 1;
+            d.lane = d.lane === 0 ? 1 : 0;
+            d.angle = normalizeAngle(d.angle + player.direction * 0.85);
+            d.dodgeCooldown = 1.6;
+            const shieldPts = addScore(5);
+            hunterFuel = Math.min(20.0, hunterFuel + 1.4);
+            addFever(14);
+            playShieldBreakSound();
+            vibrate([18, 18, 25]);
+            shakeTime = 0.12;
+            shakeIntensity = 5;
+            spawnParticles(dx, dy, cfg.accent, 18, 210);
+            spawnRingWave(dx, dy, 66, cfg.accent, 3);
+            spawnFloatingText(dx, dy - 14, `SHIELD CRACKED! +${shieldPts}`, cfg.accent);
+            continue;
+          }
+
+          combo += 1;
+          runSmashes += 1;
+          hunterWaveKills += 1;
+          const pts = addScore(6 + cfg.bonusPts + Math.min(combo, 6));
+          hunterFuel = Math.min(20.0, hunterFuel + cfg.fuel);
+          awardDust(cfg.dust);
+          addFever(d.type === "aegis" ? 34 : 22);
+          playSmashSound();
+          vibrate([20, 20, 35]);
+          shakeTime = d.type === "aegis" ? 0.2 : 0.14;
+          shakeIntensity = d.type === "aegis" ? 9 : 6;
+          if (d.type === "aegis") {
+            hitStopTimer = 0.045;
+            cameraZoom = 1.035;
+          }
+          spawnParticles(dx, dy, cfg.color, d.type === "aegis" ? 30 : 20, d.type === "aegis" ? 260 : 220);
+          spawnRingWave(dx, dy, d.type === "aegis" ? 82 : 60, cfg.color, 3);
+          spawnFloatingText(dx, dy - 14, `${cfg.name}! +${pts} (+${cfg.fuel.toFixed(1)}s)`, cfg.color);
+          advanceMission("hunter_kill", 1);
+
+          // Bomber leaves a telegraphed parting mine with a fair arming delay
+          if (d.type === "bomber" && mines.length < maxMines + 1) {
+            mines.push({ lane: d.lane, angle: d.angle, life: 3.6, pulse: 0, armTimer: 0.7 });
+          }
+
+          drones.splice(i, 1);
+
+          // Campaign Hunter Level Clear OR Endless Wave Clear Check!
+          if (activeLvl && campCfg && campCfg.goalType === "hunter") {
+            if (hunterWaveKills >= campCfg.target) {
+              triggerCampaignVictory();
+              return;
+            }
+          } else if (hunterWaveKills >= hunterWaveTarget) {
+            hunterWave += 1;
+            modeLevel = hunterWave;
+            hunterWaveKills = 0;
+            hunterWaveTarget = 4 + Math.min(8, Math.floor((hunterWave - 1) * 1.5));
+            const waveBonus = addScore(15 * hunterWave);
+            hunterFuel = Math.min(20.0, hunterFuel + 3.5);
+            awardDust(3);
+            mines = [];
+            bgChromaFlash = 0.85;
+            cameraZoom = 1.045;
+            playMilestoneSound();
+            vibrate([25, 20, 45]);
+            spawnRingWave(cx, cy, outerRadius * 1.8, "#4ade80", 4);
+            sectorPill.textContent = getModeLevelLabel();
+            const unlockMsg =
+              hunterWave === 2
+                ? "PHANTOM DASHERS INBOUND!"
+                : hunterWave === 3
+                ? "MINE LAYERS DEPLOYED!"
+                : hunterWave === 4
+                ? "SHIELDED AEGIS CRUISERS!"
+                : `${BIOME_NAMES[getBiomeIndex()]} · +${waveBonus} PTS`;
+            showToast(`⚡ WAVE ${hunterWave} · +3.5s FUEL`, unlockMsg);
+            // Guarantee a showcase spawn of the newly unlocked class!
+            if (hunterWave === 2) spawnDrone("dasher");
+            else if (hunterWave === 3) spawnDrone("bomber");
+            else if (hunterWave === 4) spawnDrone("aegis");
+          }
+          spawnDrone();
+          continue;
+        }
+      }
+
+      for (let i = mines.length - 1; i >= 0; i--) {
+        const m = mines[i];
+        m.pulse += rawDt * 6;
+        m.life -= dt;
+        if (m.armTimer > 0) {
+          m.armTimer = Math.max(0, m.armTimer - rawDt);
+          if (m.life <= 0) mines.splice(i, 1);
+          continue;
+        }
+        const mx = cx + Math.cos(m.angle) * laneRadius(m.lane);
+        const my = cy + Math.sin(m.angle) * laneRadius(m.lane);
+        if (Math.hypot(px - mx, py - my) < playerSize * 1.95) {
+          mines.splice(i, 1);
+          if (overdriveTimer > 0) {
+            const pts = addScore(5);
+            hunterFuel = Math.min(20.0, hunterFuel + 1.5);
+            playSmashSound();
+            spawnParticles(mx, my, "#fde047", 16, 190);
+            spawnFloatingText(mx, my - 12, `SMASH +${pts}`, "#fde047");
+          } else if (invulnTimer <= 0) {
+            if (hasShield) {
+              hasShield = false;
+              invulnTimer = 0.7;
+              playShieldBreakSound();
+              spawnFloatingText(mx, my - 12, "SHIELD SAVED!", POWERUP_META.shield.color);
+            } else {
+              hunterFuel = Math.max(0, hunterFuel - 3.5);
+              lastDeathCause = "mine";
+              combo = 0;
+              invulnTimer = 0.6;
+              shakeTime = 0.2;
+              shakeIntensity = 8;
+              playCrashSound();
+              vibrate([50, 30, 70]);
+              spawnParticles(mx, my, "#fb7185", 16, 180);
+              spawnFloatingText(mx, my - 12, "MINE! -3.5s", "#fb7185");
+            }
+          }
+          continue;
+        }
+        if (m.life <= 0) mines.splice(i, 1);
+      }
+
+      if (hudDirty) updateHud();
+      return;
+    }
+
+    // ==================== CAMPAIGN, TITAN SLAYER, CLASSIC & DUAL-CORE ====================
+    if (activeLvl && campCfg && campCfg.goalType === "survive") {
+      hudDirty = true;
+      if (elapsed >= campCfg.duration) {
+        triggerCampaignVictory();
+        return;
+      }
+    }
+
+    // Titan Slayer & Campaign Boss Railgun Combat
+    if (isTitanBattle()) {
+      const wasReady = titanCharge >= 100;
+      titanCharge = Math.min(100, titanCharge + rawDt * 11);
+      if (!wasReady && titanCharge >= 100) {
+        playTone(660, 0.1, "triangle", 0.08, 990, 0);
+        playTone(990, 0.16, "sine", 0.09, 1320, 0.07);
+        const lx = cx + Math.cos(titanLockAngle) * innerRadius;
+        const ly = cy + Math.sin(titanLockAngle) * innerRadius;
+        spawnRingWave(lx, ly, 58, "#22d3ee", 3);
+        spawnFloatingText(lx, ly - 18, "⚡ RAILGUN LOCKED!", "#22d3ee");
+      }
+      hudDirty = true;
+      // Sweep through Inner Ring Cyan Lock-On Zone at 100% Charge -> FIRE RAILGUN!
+      if (
+        titanCharge >= 100 &&
+        player.lane === 0 &&
+        Math.abs(player.radius - innerRadius) < 16 &&
+        angleDiff(player.angle, titanLockAngle) < titanLockSpan * 0.55
+      ) {
+        fireTitanRailgun(px, py);
+        if (state !== "PLAYING") return;
+      }
+    }
+
+    if (bossActive && currentMode === "classic") {
+      bossTimer -= rawDt;
+      hudDirty = true;
+      if (bossTimer <= 0) {
+        bossActive = false;
+        bossOrbs = [];
+        showToast("BOSS RETREATED", "SURVIVED THE SINGULARITY!");
+      }
+    }
+
+    const echoAngle = normalizeAngle(player.angle + Math.PI);
+    const echoRadius = laneRadius(player.lane === 0 ? 1 : 0);
+    const ex = cx + Math.cos(echoAngle) * echoRadius;
+    const ey = cy + Math.sin(echoAngle) * echoRadius;
+
+    if (inSafePractice) return;
+
+    survivalScoreTimer += dt;
+    if (survivalScoreTimer >= 1.2) {
+      survivalScoreTimer -= 1.2;
+      if (currentMode !== "campaign") addScore(1);
+      hudDirty = true;
+    }
+
+    const activeFeatures = activeLvl
+      ? activeLvl.features
+      : isTitanBattle()
+      ? { flares: true, warpGates: false, pulseWaves: true, phantom: titanTier >= 2 }
+      : sector.features;
+
+    if (!bossActive) {
+      hazardTimer -= dt;
+      if (hazardTimer <= 0) {
+        const maxHazards =
+          playMode === "dual"
+            ? 3
+            : pulseWaves.length > 0
+            ? 2
+            : 3 + Math.floor(difficulty * 2.4);
+        if (hazards.length < maxHazards) spawnHazard();
+        const baseInterval = campCfg ? campCfg.spawnRate * 1.45 : playMode === "dual" ? 1.7 : 1.55;
+        hazardTimer = Math.max(0.72, baseInterval - difficulty * 0.62);
+      }
+
+      if ((currentMode === "classic" || currentMode === "campaign") && activeFeatures.warpGates) {
+        warpTimer -= rawDt;
+        if (warpTimer <= 0) {
+          spawnWarpGate();
+          warpTimer = 11 + Math.random() * 5;
+        }
+      }
+    }
+
+    if ((currentMode === "classic" || currentMode === "campaign" || isTitanBattle()) && (activeFeatures.flares || bossActive)) {
+      flareTimer -= dt;
+      if (flareTimer <= 0) {
+        spawnSolarFlare();
+        flareTimer = bossActive || isTitanBattle() ? 3.2 : Math.max(4.2, 6.8 - difficulty * 2.0);
+      }
+    }
+
+    if ((currentMode === "classic" || currentMode === "campaign" || isTitanBattle()) && (activeFeatures.pulseWaves || bossActive)) {
+      pulseTimer -= dt;
+      if (pulseTimer <= 0) {
+        spawnPulseWave();
+        pulseTimer = bossActive || isTitanBattle() ? 3.4 : Math.max(4.6, 7.2 - difficulty * 2.0);
+      }
+    }
+
+    orbTimer -= dt;
+    if (orbTimer <= 0) {
+      spawnOrb();
+      orbTimer = 1.9;
+    }
+
+    powerupTimer -= rawDt;
+    if (powerupTimer <= 0) {
+      spawnPowerup();
+      powerupTimer = 10.0 + Math.random() * 4.5;
+    }
+
+    const playerLaneApprox =
+      Math.abs(player.radius - innerRadius) < Math.abs(player.radius - outerRadius) ? 0 : 1;
+    const laneDist = Math.abs(player.radius - laneRadius(playerLaneApprox));
+    const twinLaneApprox =
+      Math.abs(player.twinRadius - innerRadius) < Math.abs(player.twinRadius - outerRadius) ? 0 : 1;
+    const twinLaneDist = Math.abs(player.twinRadius - laneRadius(twinLaneApprox));
+
+    for (const h of hazards) {
+      if (h.active && h.driftSpeed !== 0) {
+        h.angle = normalizeAngle(h.angle + h.driftSpeed * dt);
+      }
+      if (h.isPhantom && h.active) {
+        h.phaseTimer += dt;
+        h.phasedOut = (h.phaseTimer % 2.8) > 1.6;
+      }
+    }
+    resolveHazardPinches();
+
+    for (let i = hazards.length - 1; i >= 0; i--) {
+      const h = hazards[i];
+      if (!h.active) {
+        h.warmup -= dt;
+        const pBlock = angleDiff(player.angle, h.angle) < h.arcSpan * 0.5 + 0.55;
+        const tBlock =
+          playMode === "dual" && angleDiff(twinAngle, h.angle) < h.arcSpan * 0.5 + 0.55;
+        if (h.warmup <= 0 && !pBlock && !tBlock) h.active = true;
+      } else {
+        h.life -= dt;
+        if (!h.phasedOut) {
+          const hitThreshold = h.arcSpan * 0.5 + (playerSize / laneRadius(h.lane)) * 0.62;
+          const hitPrimary =
+            h.lane === playerLaneApprox &&
+            laneDist < playerSize * 1.12 &&
+            angleDiff(player.angle, h.angle) < hitThreshold;
+          const hitTwin =
+            playMode === "dual" &&
+            h.lane === twinLaneApprox &&
+            twinLaneDist < playerSize * 1.12 &&
+            angleDiff(twinAngle, h.angle) < hitThreshold;
+
+          if (hitPrimary || hitTwin) {
+            const hx = hitPrimary ? px : tx;
+            const hy = hitPrimary ? py : ty;
+            if (overdriveTimer > 0) {
+              runSmashes += 1;
+              const pts = addScore(5);
+              shakeTime = 0.16;
+              shakeIntensity = 7;
+              playSmashSound();
+              vibrate([30, 20, 40]);
+              spawnParticles(hx, hy, "#fde047", 18, 220);
+              spawnParticles(hx, hy, "#fb7185", 12, 180);
+              spawnRingWave(hx, hy, 68, "#fde047", 3);
+              spawnFloatingText(hx, hy - 14, `SMASH +${pts}`, "#fde047");
+              hazards.splice(i, 1);
+              hudDirty = true;
+              continue;
+            } else {
+              const cause = isTitanBattle() ? "titan" : currentMode === "dual" ? "dual" : h.isPhantom ? "phantom" : "blade";
+              const died = handlePlayerHit(hx, hy, () => hazards.splice(i, 1), cause);
+              if (died) return;
+              continue;
+            }
+          }
+
+          // Timed Mirror Echo hits a hazard -> Echo disappears, original orb stays safe!
+          const echoLane = player.lane === 0 ? 1 : 0;
+          if (
+            echoTimer > 0 &&
+            overdriveTimer <= 0 &&
+            h.lane === echoLane &&
+            angleDiff(echoAngle, h.angle) < hitThreshold
+          ) {
+            shatterMirrorEcho(ex, ey);
+            hudDirty = true;
+          }
+        }
+      }
+      if (h.life <= 0) hazards.splice(i, 1);
+    }
+
+    // Solar Flares (Classic)
+    for (let i = solarFlares.length - 1; i >= 0; i--) {
+      const f = solarFlares[i];
+      if (!f.active) {
+        f.warmup -= dt;
+        if (f.warmup <= 0) {
+          f.active = true;
+          playTone(220, 0.14, "sawtooth", 0.06, 150);
+        }
+      } else {
+        f.duration -= dt;
+        if (
+          overdriveTimer <= 0 &&
+          player.radius < innerRadius + (outerRadius - innerRadius) * 0.35 &&
+          angleDiff(player.angle, f.angle) < 0.15
+        ) {
+          const died = handlePlayerHit(px, py, () => solarFlares.splice(i, 1), "flare");
+          if (died) return;
+          continue;
+        }
+        if (
+          echoTimer > 0 &&
+          overdriveTimer <= 0 &&
+          echoRadius < innerRadius + (outerRadius - innerRadius) * 0.35 &&
+          angleDiff(echoAngle, f.angle) < 0.15
+        ) {
+          shatterMirrorEcho(ex, ey);
+          hudDirty = true;
+        }
+        if (f.duration <= 0) solarFlares.splice(i, 1);
+      }
+    }
+
+    // Expanding Core Pulse Waves (dodge by tapping to phase-jump over OR slipping through the open gap!)
+    for (let i = pulseWaves.length - 1; i >= 0; i--) {
+      const w = pulseWaves[i];
+      if (!w.active) {
+        w.warmup -= dt;
+        if (w.warmup <= 0) {
+          w.active = true;
+          playTone(180, 0.22, "sine", 0.08, 420);
+        }
+      } else {
+        w.radius += w.speed * dt;
+        if (overdriveTimer <= 0 && Math.abs(w.radius - player.radius) < 9) {
+          const inGap = angleDiff(player.angle, w.gapAngle) < w.gapSpan * 0.52;
+          const isJumping = dashPhaseTimer > 0 || laneDist > 6;
+          if (inGap || isJumping) {
+            if (!w.jumped) {
+              w.jumped = true;
+              const pts = addScore(5);
+              addFever(16);
+              playNearMissSound();
+              vibrate(14);
+              spawnParticles(px, py, "#22d3ee", 10, 150);
+              spawnFloatingText(px, py - 16, isJumping ? `WAVE JUMP +${pts}` : `GAP CLEAR +${pts}`, "#22d3ee");
+              hudDirty = true;
+            }
+          } else {
+            const died = handlePlayerHit(px, py, () => pulseWaves.splice(i, 1), "pulse");
+            if (died) return;
+            continue;
+          }
+        }
+        if (
+          echoTimer > 0 &&
+          overdriveTimer <= 0 &&
+          Math.abs(w.radius - echoRadius) < 9 &&
+          angleDiff(echoAngle, w.gapAngle) >= w.gapSpan * 0.52
+        ) {
+          shatterMirrorEcho(ex, ey);
+          hudDirty = true;
+        }
+        if (w.radius > outerRadius + 46) pulseWaves.splice(i, 1);
+      }
+    }
+
+    // Warp Gates (Classic)
+    for (let i = warpGates.length - 1; i >= 0; i--) {
+      const g = warpGates[i];
+      g.pulse += rawDt * 6;
+      g.life -= rawDt;
+      const gx = cx + Math.cos(g.angle) * laneRadius(g.lane);
+      const gy = cy + Math.sin(g.angle) * laneRadius(g.lane);
+      if (Math.hypot(px - gx, py - gy) < playerSize * 2.3) {
+        player.angle = normalizeAngle(player.angle + Math.PI);
+        invulnTimer = Math.max(invulnTimer, 0.6);
+        const nx = cx + Math.cos(player.angle) * player.radius;
+        const ny = cy + Math.sin(player.angle) * player.radius;
+        for (let j = hazards.length - 1; j >= 0; j--) {
+          if (angleDiff(hazards[j].angle, player.angle) < 0.95) hazards.splice(j, 1);
+        }
+        const pts = addScore(8);
+        addFever(18);
+        playWarpSound();
+        vibrate([16, 20, 28]);
+        spawnRingWave(gx, gy, 55, "#22d3ee", 2.5);
+        spawnRingWave(nx, ny, 70, "#e879f9", 3);
+        spawnParticles(nx, ny, "#22d3ee", 18, 190);
+        spawnFloatingText(nx, ny - 16, `WARP! +${pts}`, "#22d3ee");
+        warpGates.splice(i, 1);
+        hudDirty = true;
+        continue;
+      }
+      if (g.life <= 0) warpGates.splice(i, 1);
+    }
+
+    // Boss Orbs (Classic)
+    for (let i = bossOrbs.length - 1; i >= 0; i--) {
+      const b = bossOrbs[i];
+      b.pulse += rawDt * 7;
+      const bx = cx + Math.cos(b.angle) * laneRadius(b.lane);
+      const by = cy + Math.sin(b.angle) * laneRadius(b.lane);
+      if (
+        Math.hypot(px - bx, py - by) < playerSize * 2.4 ||
+        (echoTimer > 0 && Math.hypot(ex - bx, ey - by) < playerSize * 2.2)
+      ) {
+        bossOrbs.splice(i, 1);
+        bossOrbsRemaining -= 1;
+        playPickupSound(8);
+        vibrate([20, 20, 35]);
+        spawnParticles(bx, by, "#f43f5e", 18, 200);
+        spawnRingWave(bx, by, 65, "#fde047", 3);
+        if (bossOrbsRemaining <= 0) {
+          defeatBoss();
+        } else {
+          spawnFloatingText(bx, by - 14, `CORE HIT! (${bossOrbsRemaining} LEFT)`, "#fda4af");
+          spawnBossOrb();
+        }
+        hudDirty = true;
+      }
+    }
+
+    // Gold Orbs (Classic & Dual-Core)
+    for (let i = orbs.length - 1; i >= 0; i--) {
+      const o = orbs[i];
+      o.pulse += rawDt * 5;
+      o.life -= dt;
+
+      let targetOrbRadius = laneRadius(o.lane);
+      if ((magnetTimer > 0 || overdriveTimer > 0) && angleDiff(player.angle, o.angle) < 1.2) {
+        const delta = signedAngleDelta(o.angle, player.angle);
+        o.angle = normalizeAngle(o.angle + delta * Math.min(1, rawDt * 8.5));
+        targetOrbRadius = player.radius;
+      }
+      o.radius += (targetOrbRadius - o.radius) * Math.min(1, rawDt * 12);
+
+      const ox = cx + Math.cos(o.angle) * o.radius;
+      const oy = cy + Math.sin(o.angle) * o.radius;
+
+      if (
+        Math.hypot(px - ox, py - oy) < playerSize * 2.15 ||
+        (currentMode === "dual" && Math.hypot(tx - ox, ty - oy) < playerSize * 2.15)
+      ) {
+        collectOrb(o, ox, oy, false);
+        orbs.splice(i, 1);
+        hudDirty = true;
+        continue;
+      }
+
+      if (echoTimer > 0 && Math.hypot(ex - ox, ey - oy) < playerSize * 2.0) {
+        collectOrb(o, ox, oy, true);
+        orbs.splice(i, 1);
+        hudDirty = true;
+        continue;
+      }
+
+      if (o.life <= 0) {
+        if (o.chainId) activeChainRemaining.delete(o.chainId);
+        combo = 0;
+        orbs.splice(i, 1);
+        hudDirty = true;
+      }
+    }
+
+    // Power-Ups
+    for (let i = powerups.length - 1; i >= 0; i--) {
+      const p = powerups[i];
+      p.pulse += rawDt * 5.5;
+      p.life -= rawDt;
+
+      const r = laneRadius(p.lane);
+      const ux = cx + Math.cos(p.angle) * r;
+      const uy = cy + Math.sin(p.angle) * r;
+      if (
+        Math.hypot(px - ux, py - uy) < playerSize * 2.3 ||
+        (currentMode === "dual" && Math.hypot(tx - ux, ty - uy) < playerSize * 2.3)
+      ) {
+        const meta = POWERUP_META[p.type];
+        playPowerupSound(p.type);
+        vibrate([20, 30, 35]);
+        addFever(15);
+        spawnParticles(ux, uy, meta.color, 18, 180);
+        spawnRingWave(ux, uy, 62, meta.color, 2.5);
+        spawnFloatingText(ux, uy - 14, meta.label + "!", meta.color);
+
+        if (p.type === "shield") hasShield = true;
+        else if (p.type === "slowmo") slowmoTimer = getPowerupDuration("slowmo");
+        else if (p.type === "magnet") magnetTimer = getPowerupDuration("magnet");
+        else if (p.type === "echo") echoTimer = getPowerupDuration("echo");
+
+        powerups.splice(i, 1);
+        hudDirty = true;
+        continue;
+      }
+      if (p.life <= 0) powerups.splice(i, 1);
+    }
+
+    if (hudDirty) updateHud();
+  }
+
+  // --- Player Skin Renderer ---
+  function getSkinColor(sector) {
+    if (overdriveTimer > 0) return `hsl(${hueShift}, 95%, 64%)`;
+    if (equippedSkin === "prism") return `hsl(${hueShift}, 90%, 66%)`;
+    const skinObj = SKINS.find((s) => s.id === equippedSkin);
+    return equippedSkin === "default" ? sector.accent : skinObj ? skinObj.color : sector.accent;
+  }
+
+  function drawPlayerShape(px, py, color, coreColor, alpha = 1, angleOverride = player.angle) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(px, py);
+    // Additive neon bloom aura behind the orb
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const bloomR = playerSize * (overdriveTimer > 0 ? 3.1 : 2.35);
+    const bloom = ctx.createRadialGradient(0, 0, playerSize * 0.2, 0, 0, bloomR);
+    bloom.addColorStop(0, color);
+    bloom.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.globalAlpha = alpha * (overdriveTimer > 0 ? 0.52 : 0.34);
+    ctx.fillStyle = bloom;
+    ctx.beginPath();
+    ctx.arc(0, 0, bloomR, 0, TWO_PI);
+    ctx.fill();
+    ctx.restore();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = overdriveTimer > 0 ? 24 : 16;
+
+    if (equippedSkin === "comet") {
+      ctx.rotate(angleOverride + (player.direction > 0 ? Math.PI / 2 : -Math.PI / 2));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(playerSize * 1.35, 0);
+      ctx.lineTo(-playerSize * 0.8, playerSize * 0.85);
+      ctx.lineTo(-playerSize * 0.35, 0);
+      ctx.lineTo(-playerSize * 0.8, -playerSize * 0.85);
+      ctx.closePath();
+      ctx.fill();
+    } else if (equippedSkin === "ring") {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, playerSize * 0.95, 0, TWO_PI);
+      ctx.stroke();
+      ctx.fillStyle = coreColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, playerSize * 0.32, 0, TWO_PI);
+      ctx.fill();
+    } else if (equippedSkin === "star") {
+      ctx.rotate(coreRot * 2);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? playerSize * 1.25 : playerSize * 0.5;
+        const a = (i * Math.PI) / 4;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else if (equippedSkin === "hex") {
+      ctx.rotate(coreRot * 1.6);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * TWO_PI) / 6;
+        const x = Math.cos(a) * playerSize * 1.1;
+        const y = Math.sin(a) * playerSize * 1.1;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = coreColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, playerSize * 0.42, 0, TWO_PI);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, 0, playerSize, 0, TWO_PI);
+      ctx.fill();
+      ctx.fillStyle = coreColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, playerSize * 0.48, 0, TWO_PI);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // --- Render Loop ---
+  function drawRing(radius, active, sector) {
+    ctx.save();
+    if (active) {
+      // Soft additive outer glow pass for luminous active ring
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, TWO_PI);
+      ctx.lineWidth = 7;
+      ctx.strokeStyle =
+        overdriveTimer > 0
+          ? `hsla(${hueShift}, 95%, 65%, 0.22)`
+          : `rgba(${sector.accentRgb}, ${0.14 + audioBass * 0.1})`;
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, TWO_PI);
+    ctx.lineWidth = active ? 2.6 : 1.4;
+    ctx.strokeStyle =
+      overdriveTimer > 0 && active
+        ? `hsla(${hueShift}, 95%, 68%, 0.72)`
+        : active
+        ? `rgba(${sector.accentRgb}, 0.56)`
+        : "rgba(148, 163, 184, 0.18)";
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawDynamicBackground(biome, sector, maxStarR) {
+    const bass = Math.max(audioBass, beatPulse * 0.65);
+    const mid = audioMid;
+    const treb = audioTreble;
+
+    // Biome 0: Deep Space Nebula Clouds (Bass-breathing cosmic clouds + treble shimmer)
+    if (biome === 0) {
+      for (let i = 0; i < 3; i++) {
+        const nx = cx + Math.cos(bgTime * (0.16 + i * 0.04) + i * 2.1) * outerRadius * (0.78 + bass * 0.18);
+        const ny = cy + Math.sin(bgTime * (0.13 + i * 0.03) + i * 2.1) * outerRadius * (0.55 + mid * 0.14);
+        const nebR = outerRadius * (1.75 + bass * 0.38);
+        const neb = ctx.createRadialGradient(nx, ny, 10, nx, ny, nebR);
+        neb.addColorStop(0, `rgba(${sector.accentRgb}, ${0.14 + bass * 0.12 + treb * 0.06})`);
+        neb.addColorStop(0.55, `rgba(129, 140, 248, ${0.05 + mid * 0.07})`);
+        neb.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = neb;
+        ctx.fillRect(0, 0, width, height);
+      }
+    }
+
+    // Biome 1: Ion Storm Lightning Arcs (Audio-triggered electric arcs + storm halo)
+    if (biome === 1) {
+      const stormGlow = ctx.createRadialGradient(cx, cy, outerRadius * 0.7, cx, cy, maxStarR);
+      stormGlow.addColorStop(0, `rgba(${sector.accentRgb}, ${0.05 + bass * 0.14})`);
+      stormGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = stormGlow;
+      ctx.fillRect(0, 0, width, height);
+      for (const bolt of bgLightning) {
+        const a = Math.max(0, bolt.life / bolt.maxLife);
+        ctx.save();
+        ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.95, a * (0.65 + treb * 0.35))})`;
+        ctx.shadowColor = sector.accent;
+        ctx.shadowBlur = 14 + bass * 14;
+        ctx.lineWidth = 2.0 + bass * 1.8;
+        ctx.beginPath();
+        bolt.pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Biome 2: Hyperspace Warp Rings (layered with stretched starfield below)
+    if (biome === 2) {
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const phase = (bgTime * (0.52 + bass * 0.25) + i / 4) % 1;
+        const r = outerRadius * 0.6 + phase * maxStarR * 0.95;
+        ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.sin(phase * Math.PI) * (0.14 + bass * 0.18)})`;
+        ctx.lineWidth = 1.2 + phase * (1.4 + mid * 2.0);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, TWO_PI);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Biome 3: Solar Eclipse Blazing Corona
+    if (biome === 3) {
+      const eclipseR = outerRadius * (1.26 + bass * 0.11);
+      const cor = ctx.createRadialGradient(cx, cy, outerRadius * 0.9, cx, cy, eclipseR * (1.45 + mid * 0.18));
+      cor.addColorStop(0, `rgba(251, 146, 60, ${0.22 + bass * 0.16})`);
+      cor.addColorStop(0.55, `rgba(232, 121, 249, ${0.11 + treb * 0.12})`);
+      cor.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = cor;
+      ctx.beginPath();
+      ctx.arc(cx, cy, eclipseR * 1.65, 0, TWO_PI);
+      ctx.fill();
+
+      ctx.save();
+      ctx.strokeStyle = `rgba(251, 146, 60, ${0.22 + bass * 0.26})`;
+      ctx.lineWidth = 2.6 + bass * 2.4;
+      ctx.setLineDash([16, 14]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, eclipseR, bgTime * 0.4, bgTime * 0.4 + TWO_PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Biome 4: 3D Perspective Cyber Wireframe Tunnel
+    if (biome === 4) {
+      ctx.save();
+      const ringCount = 6;
+      for (let i = 0; i < ringCount; i++) {
+        const phase = (bgTime * 0.42 + i / ringCount) % 1;
+        const r = Math.pow(phase, 1.7) * maxStarR * (1.15 + bass * 0.1);
+        const alpha = Math.sin(phase * Math.PI) * (0.24 + bass * 0.22 + mid * 0.12);
+        ctx.strokeStyle = `rgba(${sector.accentRgb}, ${alpha})`;
+        ctx.lineWidth = 1.3 + phase * (1.5 + bass * 1.6);
+        ctx.beginPath();
+        const sides = 8;
+        const rot = bgTime * 0.25 + phase * 0.6;
+        for (let s = 0; s <= sides; s++) {
+          const ang = rot + (s / sides) * TWO_PI;
+          const vx = cx + Math.cos(ang) * r;
+          const vy = cy + Math.sin(ang) * r;
+          if (s === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Biome 5: Event Horizon Accretion Vortex + Lensing Rings
+    if (biome === 5) {
+      ctx.save();
+      for (const ap of accretionParts) {
+        const rad = ap.dist * maxStarR * 0.85;
+        const ax = cx + Math.cos(ap.angle) * rad;
+        const ay = cy + Math.sin(ap.angle) * rad;
+        const tailLen = 14 + bass * 18;
+        const tx = cx + Math.cos(ap.angle - 0.18) * (rad + tailLen);
+        const ty = cy + Math.sin(ap.angle - 0.18) * (rad + tailLen);
+        ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.75, (1 - ap.dist) * (0.75 + mid * 0.35))})`;
+        ctx.lineWidth = ap.size * (1 + bass * 0.55);
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = `rgba(253, 224, 71, ${0.14 + bass * 0.24})`;
+      ctx.lineWidth = 2 + bass * 2.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerRadius * (1.35 + Math.sin(bgTime * 2) * 0.04 + bass * 0.06), 0, TWO_PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Biome 6: Quantum Aurora Ribbons (Flowing spectral plasma curtains reacting to Mid/Treble/Bass)
+    if (biome === 6) {
+      ctx.save();
+      const ribbons = [
+        { color: "52, 211, 153", yBase: height * 0.24, freq: 0.008, speed: 0.7, amp: 34 },
+        { color: "56, 189, 248", yBase: height * 0.50, freq: 0.006, speed: -0.55, amp: 42 },
+        { color: "192, 132, 252", yBase: height * 0.76, freq: 0.009, speed: 0.62, amp: 32 },
+      ];
+      for (let rIdx = 0; rIdx < ribbons.length; rIdx++) {
+        const rb = ribbons[rIdx];
+        const ampNow = rb.amp * (1 + mid * 0.95 + bass * 0.55);
+        ctx.beginPath();
+        const stepX = Math.max(24, Math.floor(width / 22));
+        for (let x = 0; x <= width + stepX; x += stepX) {
+          const wave = Math.sin(x * rb.freq + bgTime * rb.speed + rIdx * 1.4) * ampNow
+            + Math.cos(x * rb.freq * 1.8 - bgTime * 1.1) * (12 + treb * 24);
+          const y = rb.yBase + wave;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = `rgba(${rb.color}, ${0.16 + bass * 0.16 + treb * 0.14})`;
+        ctx.lineWidth = 18 + bass * 22;
+        ctx.lineCap = "round";
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(${rb.color}, ${0.32 + treb * 0.3})`;
+        ctx.lineWidth = 2.2 + mid * 2.2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Biome 7: Crystalline Shatter Prism (Refractive light beams + rotating crystal facets)
+    if (biome === 7) {
+      ctx.save();
+      const rayCount = 8;
+      for (let i = 0; i < rayCount; i++) {
+        const ang = (i / rayCount) * TWO_PI + bgTime * 0.16;
+        const rayLen = maxStarR * (0.75 + bass * 0.35);
+        const hue = (hueShift + i * 45) % 360;
+        const grad = ctx.createLinearGradient(cx, cy, cx + Math.cos(ang) * rayLen, cy + Math.sin(ang) * rayLen);
+        grad.addColorStop(0, `hsla(${hue}, 90%, 68%, ${0.14 + treb * 0.18})`);
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 10 + bass * 18;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * outerRadius * 0.55, cy + Math.sin(ang) * outerRadius * 0.55);
+        ctx.lineTo(cx + Math.cos(ang) * rayLen, cy + Math.sin(ang) * rayLen);
+        ctx.stroke();
+      }
+      for (const ps of prismShards) {
+        const rad = ps.dist * maxStarR * (0.94 + bass * 0.1);
+        const sx = cx + Math.cos(ps.angle) * rad;
+        const sy = cy + Math.sin(ps.angle) * rad;
+        const sz = ps.size * (0.9 + treb * 0.45);
+        const hue = (hueShift * 0.6 + ps.hueOffset) % 360;
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(ps.rot);
+        ctx.fillStyle = `hsla(${hue}, 88%, 68%, ${0.09 + mid * 0.12})`;
+        ctx.strokeStyle = `hsla(${hue}, 95%, 76%, ${0.28 + treb * 0.35})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -sz);
+        ctx.lineTo(sz * 0.62, 0);
+        ctx.lineTo(0, sz);
+        ctx.lineTo(-sz * 0.62, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Biome 8: Supernova Pulsar Forge (Twin relativistic jets + bass shockwaves + embers)
+    if (biome === 8) {
+      ctx.save();
+      const jetAngle = bgTime * 0.34;
+      const jetWidth = 24 + bass * 44;
+      for (const dir of [0, Math.PI]) {
+        const ang = jetAngle + dir;
+        const ex = cx + Math.cos(ang) * maxStarR * 1.15;
+        const ey = cy + Math.sin(ang) * maxStarR * 1.15;
+        const jGrad = ctx.createLinearGradient(cx, cy, ex, ey);
+        jGrad.addColorStop(0, `rgba(253, 224, 71, ${0.26 + bass * 0.28})`);
+        jGrad.addColorStop(0.45, `rgba(${sector.accentRgb}, ${0.14 + mid * 0.18})`);
+        jGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.strokeStyle = jGrad;
+        ctx.lineWidth = jetWidth;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+      }
+      for (let w = 0; w < 3; w++) {
+        const ph = (bgTime * 0.45 + w / 3) % 1;
+        const wr = outerRadius * 0.8 + ph * maxStarR * 0.78;
+        ctx.strokeStyle = `rgba(253, 224, 71, ${Math.sin(ph * Math.PI) * (0.14 + bass * 0.24)})`;
+        ctx.lineWidth = 1.6 + bass * 2.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, wr, 0, TWO_PI);
+        ctx.stroke();
+      }
+      for (const pe of pulsarEmbers) {
+        const rad = pe.dist * maxStarR;
+        const px2 = cx + Math.cos(pe.angle) * rad;
+        const py2 = cy + Math.sin(pe.angle) * rad;
+        ctx.fillStyle = `rgba(253, 224, 71, ${0.25 + treb * 0.45})`;
+        ctx.beginPath();
+        ctx.arc(px2, py2, pe.size * (0.9 + bass * 0.5), 0, TWO_PI);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Biome 9: Astral Constellation Matrix (Living star-web filaments + harmonic rings)
+    if (biome === 9) {
+      ctx.save();
+      const coords = constellationNodes.map((cn) => {
+        const r = cn.dist * maxStarR * (0.95 + bass * 0.08);
+        return { x: cx + Math.cos(cn.angle) * r, y: cy + Math.sin(cn.angle) * r, phase: cn.phase };
+      });
+      const linkDist = Math.min(width, height) * 0.34;
+      ctx.lineWidth = 1.1 + mid * 1.4;
+      for (let i = 0; i < coords.length; i++) {
+        for (let j = i + 1; j < coords.length; j++) {
+          const d = Math.hypot(coords[i].x - coords[j].x, coords[i].y - coords[j].y);
+          if (d < linkDist) {
+            const alpha = (1 - d / linkDist) * (0.2 + mid * 0.25 + treb * 0.16);
+            ctx.strokeStyle = `rgba(${sector.accentRgb}, ${alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(coords[i].x, coords[i].y);
+            ctx.lineTo(coords[j].x, coords[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      for (const c of coords) {
+        const glowR = 2.4 + Math.sin(c.phase) * 0.9 + bass * 2.4;
+        ctx.fillStyle = `rgba(224, 242, 254, ${0.42 + treb * 0.45})`;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, Math.max(1.2, glowR), 0, TWO_PI);
+        ctx.fill();
+      }
+      ctx.strokeStyle = `rgba(${sector.accentRgb}, ${0.12 + bass * 0.18})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([8, 12]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerRadius * (1.42 + mid * 0.07), -bgTime * 0.2, -bgTime * 0.2 + TWO_PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Real-Time Web Audio Radial Spectrum Halo (pulses cleanly behind outer orbit across all 7 OSTs!)
+    if (audioEnergy > 0.015) {
+      ctx.save();
+      const bars = 32;
+      const baseR = outerRadius * 1.16;
+      ctx.strokeStyle = overdriveTimer > 0
+        ? `hsla(${hueShift}, 95%, 65%, ${0.26 + bass * 0.24})`
+        : `rgba(${sector.accentRgb}, ${0.18 + audioEnergy * 0.28})`;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      for (let i = 0; i < bars; i++) {
+        const ang = (i / bars) * TWO_PI + bgTime * 0.12;
+        const amp = audioSpectrum[i] || 0;
+        const len = 4 + amp * (26 + bass * 18);
+        const x1 = cx + Math.cos(ang) * baseR;
+        const y1 = cy + Math.sin(ang) * baseR;
+        const x2 = cx + Math.cos(ang) * (baseR + len);
+        const y2 = cy + Math.sin(ang) * (baseR + len);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Stars (stretch into Hyperspace Warp Streaks in Biome 2, high levels, or Overdrive!)
+    const warpMode = !reducedMotion && (biome === 2 || overdriveTimer > 0 || (state === "PLAYING" && modeLevel >= 4));
+    for (const s of stars) {
+      const rNow = s.dist * maxStarR;
+      const sx = cx + Math.cos(s.angle) * rNow;
+      const sy = cy + Math.sin(s.angle) * rNow;
+      if (warpMode) {
+        const levelScale = biome === 2 || overdriveTimer > 0 ? 1 : Math.min(0.65, 0.22 + (modeLevel - 4) * 0.08);
+        const streakLen = (14 + Math.min(28, combo * 1.4) + bass * 22) * (overdriveTimer > 0 ? 1.5 : levelScale) * s.dist;
+        const ex = cx + Math.cos(s.angle) * (rNow + streakLen);
+        const ey = cy + Math.sin(s.angle) * (rNow + streakLen);
+        ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.9, s.a + 0.18 + treb * 0.25)})`;
+        ctx.lineWidth = s.r * (1.1 + bass * 0.35);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = `rgba(226, 232, 240, ${Math.min(0.95, s.a + treb * 0.22)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.r * (1 + bass * 0.3), 0, TWO_PI);
+        ctx.fill();
+      }
+    }
+
+    // Subtle cinematic radial vignette so the central 2-ring arena pops
+    const vig = ctx.createRadialGradient(cx, cy, outerRadius * 0.95, cx, cy, maxStarR * 1.05);
+    vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+    vig.addColorStop(1, "rgba(2, 6, 18, 0.42)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, width, height);
+
+    // Chromatic impact flash on Railgun / Chroma / Overdrive
+    if (bgChromaFlash > 0 && !reducedMotion) {
+      const flash = ctx.createRadialGradient(cx, cy, innerRadius * 0.3, cx, cy, maxStarR);
+      flash.addColorStop(0, `rgba(${sector.accentRgb}, ${bgChromaFlash * 0.25})`);
+      flash.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = flash;
+      ctx.fillRect(0, 0, width, height);
+    }
+  }
+
+  function render() {
+    const sector = SECTORS[currentSectorIndex];
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.save();
+    if (!reducedMotion && cameraZoom > 1.001) {
+      ctx.translate(cx, cy);
+      ctx.scale(cameraZoom, cameraZoom);
+      ctx.translate(-cx, -cy);
+    }
+    if (!reducedMotion && shakeTime > 0) {
+      const mag = shakeIntensity * (shakeTime / 0.35);
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    const maxStarR = Math.hypot(cx, cy);
+    drawDynamicBackground(getBiomeIndex(), sector, maxStarR);
+
+    if (slowmoTimer > 0 && state === "PLAYING") {
+      const tint = ctx.createRadialGradient(cx, cy, innerRadius * 0.6, cx, cy, maxStarR);
+      tint.addColorStop(0, "rgba(167, 139, 250, 0)");
+      tint.addColorStop(1, "rgba(139, 92, 246, 0.22)");
+      ctx.fillStyle = tint;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    if (overdriveTimer > 0 && state === "PLAYING") {
+      const tint = ctx.createRadialGradient(cx, cy, innerRadius * 0.5, cx, cy, maxStarR);
+      tint.addColorStop(0, "rgba(253, 224, 71, 0)");
+      tint.addColorStop(1, "rgba(251, 191, 36, 0.18)");
+      ctx.fillStyle = tint;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    // Expanding Core Pulse Waves (with visible open safe gap!)
+    for (const w of pulseWaves) {
+      const arcStart = w.gapAngle + w.gapSpan * 0.5;
+      const arcEnd = w.gapAngle - w.gapSpan * 0.5 + TWO_PI;
+      ctx.save();
+      ctx.lineCap = "round";
+      if (!w.active) {
+        const prog = 1 - w.warmup / w.maxWarmup;
+        ctx.beginPath();
+        ctx.arc(cx, cy, innerRadius * 0.44 + prog * 14, arcStart, arcEnd);
+        ctx.lineWidth = 2.5 + prog * 3;
+        ctx.strokeStyle = `rgba(244, 63, 94, ${0.25 + prog * 0.55})`;
+        ctx.setLineDash([7, 6]);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy, w.radius, arcStart, arcEnd);
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "#f43f5e";
+        ctx.shadowColor = "#fb7185";
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, w.radius, arcStart, arcEnd);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffe4e6";
+        ctx.shadowBlur = 0;
+        ctx.stroke();
+
+        // Glowing cyan gap markers at the doorway edges
+        ctx.fillStyle = "#22d3ee";
+        for (const edge of [arcStart, arcEnd]) {
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(edge) * w.radius, cy + Math.sin(edge) * w.radius, 4, 0, TWO_PI);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Inner-Ring Solar Flares
+    for (const f of solarFlares) {
+      const fx = cx + Math.cos(f.angle) * (innerRadius + 10);
+      const fy = cy + Math.sin(f.angle) * (innerRadius + 10);
+      ctx.save();
+      ctx.lineCap = "round";
+      if (!f.active) {
+        const prog = 1 - f.warmup / f.maxWarmup;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(fx, fy);
+        ctx.lineWidth = 2 + prog * 4;
+        ctx.strokeStyle = `rgba(251, 146, 60, ${0.25 + prog * 0.5})`;
+        ctx.setLineDash([6, 6]);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(fx, fy);
+        ctx.lineWidth = 12;
+        ctx.strokeStyle = "#fb923c";
+        ctx.shadowColor = "#f97316";
+        ctx.shadowBlur = 20;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(fx, fy);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#fff7ed";
+        ctx.shadowBlur = 0;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    for (const w of ringWaves) {
+      const alpha = Math.max(0, w.life / w.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.7;
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, w.radius, 0, TWO_PI);
+      ctx.lineWidth = w.lineWidth;
+      ctx.strokeStyle = w.color;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Center Core (6 Living Audio-Reactive Core Skins — never empty!)
+    const coreR = innerRadius * 0.34 + corePulse * 6 + beatPulse * 4.2 + audioBass * 3.5;
+    const coreSkin = equippedCoreSkin || "reactor";
+    const coreSkinObj = CORE_SKINS.find((c) => c.id === coreSkin) || CORE_SKINS[0];
+    const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreR * 2.35);
+    const coreGlowColor = bossActive
+      ? "rgba(244, 63, 94, 0.68)"
+      : overdriveTimer > 0
+      ? `hsla(${hueShift}, 95%, 60%, 0.58)`
+      : `${coreSkinObj.color}88`;
+    coreGrad.addColorStop(0, coreGlowColor);
+    coreGrad.addColorStop(0.55, `rgba(${sector.accentRgb}, 0.14)`);
+    coreGrad.addColorStop(1, `rgba(${sector.accentRgb}, 0)`);
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, coreR * 2.35, 0, TWO_PI);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    const rimColor = bossActive
+      ? "#f43f5e"
+      : overdriveTimer > 0
+      ? `hsl(${hueShift}, 95%, 68%)`
+      : coreSkinObj.color;
+
+    if (coreSkin === "solar") {
+      // SOLAR STAR: blazing photosphere + 10 animated corona flares
+      ctx.save();
+      ctx.rotate(coreRot * 0.55);
+      const spikes = 10;
+      ctx.fillStyle = bossActive ? "rgba(244, 63, 94, 0.35)" : "rgba(251, 146, 60, 0.38)";
+      ctx.beginPath();
+      for (let i = 0; i < spikes * 2; i++) {
+        const a = (i / (spikes * 2)) * TWO_PI;
+        const rad = i % 2 === 0 ? coreR * (1.28 + audioBass * 0.18 + Math.sin(bgTime * 7 + i) * 0.06) : coreR * 0.88;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const sunGrad = ctx.createRadialGradient(0, 0, coreR * 0.1, 0, 0, coreR);
+      sunGrad.addColorStop(0, "#fefce8");
+      sunGrad.addColorStop(0.45, "#fde047");
+      sunGrad.addColorStop(0.82, "#f97316");
+      sunGrad.addColorStop(1, bossActive ? "#e11d48" : "#b45309");
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR, 0, TWO_PI);
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "#fef08a";
+      ctx.stroke();
+    } else if (coreSkin === "blackhole") {
+      // EVENT HORIZON: pitch-black singularity + warped accretion disk + photon ring
+      ctx.save();
+      ctx.rotate(coreRot * 0.35 - 0.35);
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.78)";
+      ctx.shadowColor = "#a855f7";
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 2.6 + audioBass * 1.8;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, coreR * 1.42, coreR * 0.44, 0, 0, TWO_PI);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(192, 132, 252, 0.7)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, coreR * 1.24, coreR * 0.32, 0.25, 0, TWO_PI);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR * 0.92, 0, TWO_PI);
+      ctx.fillStyle = "#030108";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = bossActive ? "#f43f5e" : "#c084fc";
+      ctx.shadowColor = "#a855f7";
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR * (0.68 + audioTreble * 0.08), 0, TWO_PI);
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    } else if (coreSkin === "cyber") {
+      // CYBER EYE: hex chassis + rotating shutter blades + player-tracking neon pupil
+      ctx.fillStyle = bossActive ? "#380716" : "#042014";
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = coreRot * 0.25 + (i / 6) * TWO_PI;
+        const vx = Math.cos(a) * coreR * 1.04;
+        const vy = Math.sin(a) * coreR * 1.04;
+        if (i === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Rotating segmented iris
+      ctx.save();
+      ctx.rotate(-coreRot * 0.8);
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TWO_PI;
+        ctx.beginPath();
+        ctx.arc(0, 0, coreR * 0.66, a, a + 0.62);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Tracking AI pupil looking toward player orb
+      const lookDist = coreR * 0.2;
+      const pxLook = Math.cos(player.angle) * lookDist;
+      const pyLook = Math.sin(player.angle) * lookDist;
+      ctx.fillStyle = bossActive ? "#fb7185" : "#4ade80";
+      ctx.shadowColor = rimColor;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(pxLook, pyLook, coreR * (0.28 + audioBass * 0.08), 0, TWO_PI);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(pxLook + coreR * 0.08, pyLook - coreR * 0.08, coreR * 0.1, 0, TWO_PI);
+      ctx.fill();
+    } else if (coreSkin === "prism") {
+      // PRISM CRYSTAL: iridescent spinning faceted crystal octahedron
+      const pHue = (hueShift + bgTime * 35) % 360;
+      ctx.save();
+      ctx.rotate(coreRot * 0.65);
+      const grad = ctx.createLinearGradient(-coreR, -coreR, coreR, coreR);
+      grad.addColorStop(0, `hsla(${pHue}, 92%, 68%, 0.85)`);
+      grad.addColorStop(0.5, `hsla(${(pHue + 90) % 360}, 92%, 65%, 0.7)`);
+      grad.addColorStop(1, `hsla(${(pHue + 180) % 360}, 92%, 68%, 0.85)`);
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TWO_PI;
+        const rad = coreR * (i % 2 === 0 ? 1.08 : 0.86);
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Internal crystal facet lines
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TWO_PI;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * coreR * 0.9, Math.sin(a) * coreR * 0.9);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR * (0.24 + audioTreble * 0.1), 0, TWO_PI);
+      ctx.fill();
+      ctx.restore();
+    } else if (coreSkin === "omega") {
+      // OMEGA NOVA: twin counter-rotating sacred-geometry stars + supernova diamond core
+      const bgG = ctx.createRadialGradient(0, 0, 2, 0, 0, coreR);
+      bgG.addColorStop(0, "#fef08a");
+      bgG.addColorStop(0.45, "#f43f5e");
+      bgG.addColorStop(1, "#2b0716");
+      ctx.fillStyle = bgG;
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR, 0, TWO_PI);
+      ctx.fill();
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = "#fde047";
+      ctx.stroke();
+
+      for (const dir of [1, -1]) {
+        ctx.save();
+        ctx.rotate(coreRot * 0.85 * dir);
+        ctx.strokeStyle = dir > 0 ? "#fde047" : "#fda4af";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * TWO_PI;
+          const rad = i % 2 === 0 ? coreR * (1.14 + audioBass * 0.12) : coreR * 0.45;
+          if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "#fde047";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR * 0.26, 0, TWO_PI);
+      ctx.fill();
+    } else {
+      // ARC REACTOR (Default): rich luminous plasma iris + 3 rotating turbine fins + energy nucleus
+      const rGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, coreR);
+      rGrad.addColorStop(0, "#ffffff");
+      rGrad.addColorStop(0.32, bossActive ? "#fb7185" : overdriveTimer > 0 ? `hsl(${hueShift}, 95%, 68%)` : sector.accent);
+      rGrad.addColorStop(0.72, bossActive ? "#4c0519" : sector.coreBg);
+      rGrad.addColorStop(1, "#050b16");
+      ctx.fillStyle = rGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR, 0, TWO_PI);
+      ctx.fill();
+      ctx.lineWidth = bossActive ? 3 : 2.2;
+      ctx.strokeStyle = rimColor;
+      ctx.stroke();
+
+      // 3 Rotating plasma turbine blades
+      ctx.save();
+      ctx.rotate(coreRot * 0.9);
+      ctx.strokeStyle = bossActive ? "#fda4af" : `rgba(${sector.accentRgb}, 0.85)`;
+      ctx.lineWidth = 2.2;
+      for (let k = 0; k < 3; k++) {
+        const a0 = (k * TWO_PI) / 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, coreR * 0.68, a0, a0 + 1.05);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a0) * coreR * 0.34, Math.sin(a0) * coreR * 0.34);
+        ctx.lineTo(Math.cos(a0) * coreR * 0.92, Math.sin(a0) * coreR * 0.92);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Pulsing white-cyan reactor nucleus
+      ctx.fillStyle = "#e0f2fe";
+      ctx.shadowColor = rimColor;
+      ctx.shadowBlur = 12 + audioBass * 10;
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR * (0.28 + audioBass * 0.08), 0, TWO_PI);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const feverRatio =
+      overdriveTimer > 0 ? overdriveTimer / getOverdriveDuration() : fever / 100;
+    if (feverRatio > 0.01) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR + 6, -Math.PI / 2, -Math.PI / 2 + TWO_PI * feverRatio);
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = overdriveTimer > 0 ? `hsl(${hueShift}, 95%, 64%)` : "#fbbf24";
+      ctx.shadowColor = "#fbbf24";
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+
+      // Diegetic outer-perimeter Overdrive charge arc so players never look away from the rings
+      if (state === "PLAYING" && feverRatio > 0.05) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerRadius + 13, -Math.PI / 2, -Math.PI / 2 + TWO_PI * feverRatio);
+        ctx.lineWidth = overdriveTimer > 0 ? 3.2 : 2.0;
+        ctx.strokeStyle = overdriveTimer > 0 ? `hsla(${hueShift}, 96%, 66%, 0.82)` : "rgba(251, 191, 36, 0.55)";
+        ctx.shadowBlur = overdriveTimer > 0 ? 14 : 6;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Rings (Dynamic Randomized Color + Non-Color Shape/Pattern cues in Chroma Shatter: Inner = solid ◆, Outer = dashed ▲)
+    const renderMode = getActivePlayMode();
+    if (renderMode === "chroma") {
+      const c0 = CHROMA_COLORS[0];
+      const c1 = CHROMA_COLORS[1];
+      ctx.save();
+      // Inner Ring: SOLID + ◆
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerRadius, 0, TWO_PI);
+      ctx.lineWidth = player.lane === 0 ? 3.6 : 1.8;
+      ctx.strokeStyle = player.lane === 0 ? c0.hex : `rgba(${c0.rgb}, 0.38)`;
+      if (player.lane === 0) { ctx.shadowColor = c0.hex; ctx.shadowBlur = 14; }
+      ctx.stroke();
+
+      // Outer Ring: DASHED + ▲
+      ctx.setLineDash([12, 7]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerRadius, 0, TWO_PI);
+      ctx.lineWidth = player.lane === 1 ? 3.6 : 1.8;
+      ctx.strokeStyle = player.lane === 1 ? c1.hex : `rgba(${c1.rgb}, 0.38)`;
+      ctx.shadowColor = c1.hex;
+      ctx.shadowBlur = player.lane === 1 ? 14 : 0;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Subtle non-color shape cues on rings (◆ inner top/bottom, ▲ outer top/bottom)
+      ctx.shadowBlur = 0;
+      ctx.font = "900 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = player.lane === 0 ? c0.core : `rgba(${c0.rgb}, 0.55)`;
+      ctx.fillText("◆", cx, cy - innerRadius);
+      ctx.fillText("◆", cx, cy + innerRadius);
+      ctx.fillStyle = player.lane === 1 ? c1.core : `rgba(${c1.rgb}, 0.55)`;
+      ctx.fillText("▲", cx, cy - outerRadius);
+      ctx.fillText("▲", cx, cy + outerRadius);
+      ctx.restore();
+    } else {
+      drawRing(innerRadius, (player.lane === 0 || renderMode === "dual") && state === "PLAYING", sector);
+      drawRing(outerRadius, (player.lane === 1 || renderMode === "dual") && state === "PLAYING", sector);
+    }
+
+    // --- Render TITAN SLAYER Boss Armor, Distinct Cyan/Emerald Railgun Beacon & Laser ---
+    if (isTitanBattle() && state === "PLAYING") {
+      ctx.save();
+      const armorR = coreR + 13;
+      for (let k = 0; k < 4; k++) {
+        const a0 = titanShieldAngle + (k * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, armorR, a0, a0 + 0.85);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = titanHp / titanMaxHp < 0.35 ? "#ff244c" : "#f43f5e";
+        ctx.shadowColor = "#f43f5e";
+        ctx.shadowBlur = 14;
+        ctx.stroke();
+      }
+
+      // Unmistakable ELECTRIC CYAN / EMERALD Railgun Target Zone
+      const ready = titanCharge >= 100;
+      const halfSpan = titanLockSpan * 0.5;
+      const lx = cx + Math.cos(titanLockAngle) * innerRadius;
+      const ly = cy + Math.sin(titanLockAngle) * innerRadius;
+      const pulse = 0.5 + 0.5 * Math.sin(bgTime * 11);
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerRadius, titanLockAngle - halfSpan, titanLockAngle + halfSpan);
+      ctx.lineWidth = ready ? 11 : 4;
+      ctx.lineCap = "butt";
+      if (!ready) ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = ready ? "rgba(34, 211, 238, 0.88)" : "rgba(34, 211, 238, 0.32)";
+      ctx.shadowColor = ready ? "#22d3ee" : "#06b6d4";
+      ctx.shadowBlur = ready ? 22 : 6;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Radial targeting end-brackets [   ] framing the Lock-On Zone
+      for (const edgeA of [titanLockAngle - halfSpan, titanLockAngle + halfSpan]) {
+        const bx1 = cx + Math.cos(edgeA) * (innerRadius - 10);
+        const by1 = cy + Math.sin(edgeA) * (innerRadius - 10);
+        const bx2 = cx + Math.cos(edgeA) * (innerRadius + 10);
+        const by2 = cy + Math.sin(edgeA) * (innerRadius + 10);
+        ctx.beginPath();
+        ctx.moveTo(bx1, by1);
+        ctx.lineTo(bx2, by2);
+        ctx.lineWidth = ready ? 3.5 : 2;
+        ctx.strokeStyle = ready ? "#4ade80" : "rgba(34, 211, 238, 0.5)";
+        ctx.stroke();
+      }
+
+      if (ready) {
+        // Pulsing Cyan-Emerald Crosshair Reticle
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(bgTime * 2.5);
+        const retR = 13 + pulse * 4;
+        ctx.strokeStyle = "#4ade80";
+        ctx.shadowColor = "#22d3ee";
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, retR, 0, TWO_PI);
+        ctx.stroke();
+        for (let k = 0; k < 4; k++) {
+          const ca = (k * Math.PI) / 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ca) * (retR - 5), Math.sin(ca) * (retR - 5));
+          ctx.lineTo(Math.cos(ca) * (retR + 5), Math.sin(ca) * (retR + 5));
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Animated inward chevrons pointing straight into the Boss Core
+        const dirX = (cx - lx) / innerRadius;
+        const dirY = (cy - ly) / innerRadius;
+        const perpX = -dirY;
+        const perpY = dirX;
+        for (let c = 0; c < 3; c++) {
+          const t = ((bgTime * 1.9 + c / 3) % 1);
+          const dist = 16 + t * (innerRadius - coreR - 22);
+          const pxC = lx + dirX * dist;
+          const pyC = ly + dirY * dist;
+          ctx.beginPath();
+          ctx.moveTo(pxC - dirX * 7 + perpX * 7, pyC - dirY * 7 + perpY * 7);
+          ctx.lineTo(pxC, pyC);
+          ctx.lineTo(pxC - dirX * 7 - perpX * 7, pyC - dirY * 7 - perpY * 7);
+          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = `rgba(74, 222, 128, ${1 - t * 0.7})`;
+          ctx.stroke();
+        }
+
+        // Crisp "⚡ FIRE" callout
+        const labelX = cx + Math.cos(titanLockAngle) * (innerRadius + 22);
+        const labelY = cy + Math.sin(titanLockAngle) * (innerRadius + 22);
+        ctx.font = "900 10px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ecfeff";
+        ctx.shadowColor = "#22d3ee";
+        ctx.shadowBlur = 10;
+        ctx.fillText("⚡ FIRE", labelX, labelY);
+      }
+
+      // Blinding Electric-Cyan & White Railgun Hyper-Laser on Fire!
+      if (titanBeamTimer > 0) {
+        const bAlpha = titanBeamTimer / 0.32;
+        ctx.beginPath();
+        ctx.moveTo(titanBeamFrom.x, titanBeamFrom.y);
+        ctx.lineTo(cx, cy);
+        ctx.lineWidth = 20 * bAlpha;
+        ctx.strokeStyle = `rgba(34, 211, 238, ${bAlpha})`;
+        ctx.shadowColor = "#22d3ee";
+        ctx.shadowBlur = 32;
+        ctx.stroke();
+        ctx.lineWidth = 7 * bAlpha;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${bAlpha})`;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // --- Render CHROMA SHATTER Energy Walls (Color + Non-Color Pattern & Shape Badges) ---
+    for (const w of chromaWalls) {
+      const col = CHROMA_COLORS[w.colorType];
+      const rStart = innerRadius - 14;
+      const rEnd = outerRadius + 14;
+      const rMid = (innerRadius + outerRadius) * 0.5;
+      const cosA = Math.cos(w.angle);
+      const sinA = Math.sin(w.angle);
+      const x1 = cx + cosA * rStart;
+      const y1 = cy + sinA * rStart;
+      const x2 = cx + cosA * rEnd;
+      const y2 = cy + sinA * rEnd;
+      const mx = cx + cosA * rMid;
+      const my = cy + sinA * rMid;
+      const alpha = w.active ? 1 : 0.35 + (1 - w.warmup / w.maxWarmup) * 0.45;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = col.hex;
+      ctx.shadowColor = col.glow;
+      ctx.shadowBlur = w.active ? 22 : 8;
+      ctx.lineWidth = w.active ? 11 : 5;
+      if (w.colorType === 1) {
+        // Outer / ▲ MAGENTA wall: distinct dashed pattern
+        ctx.setLineDash([12, 8]);
+      } else {
+        // Inner / ◆ CYAN wall: crisp solid rail
+        ctx.setLineDash([]);
+      }
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (w.active) {
+        ctx.strokeStyle = col.core;
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 3.2;
+        if (w.colorType === 1) ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // High-contrast non-color shape badge (◆ for Inner/Cyan, ▲ for Outer/Magenta)
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#070b14";
+      ctx.strokeStyle = col.core;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(mx, my, 11, 0, TWO_PI);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = col.core;
+      ctx.font = "900 12px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(col.symbol, mx, my + 0.5);
+      ctx.restore();
+    }
+
+    // --- Render ORBIT HUNTER 4 Distinct Rogue Drone Classes & Spiked Mines ---
+    for (const d of drones) {
+      const cfg = DRONE_CLASSES[d.type] || DRONE_CLASSES.scout;
+      const dx = cx + Math.cos(d.angle) * laneRadius(d.lane);
+      const dy = cy + Math.sin(d.angle) * laneRadius(d.lane);
+      const s = playerSize * (d.type === "aegis" ? 1.3 : d.type === "bomber" ? 1.22 : 1.15);
+      const flameFlicker = 0.75 + 0.35 * Math.sin(bgTime * 34 + d.angle * 5);
+      const evading = d.dodgeCooldown > 1.6;
+
+      ctx.save();
+      ctx.translate(dx, dy);
+
+      // Class-colored rotating holographic target-lock brackets
+      ctx.save();
+      ctx.rotate(bgTime * (d.type === "dasher" ? 3.2 : 1.8));
+      ctx.strokeStyle = d.blinkWarn > 0 ? "#f0abfc" : cfg.color;
+      ctx.globalAlpha = d.blinkWarn > 0 ? 0.95 : 0.58;
+      ctx.lineWidth = d.blinkWarn > 0 ? 2.4 : 1.6;
+      for (let b = 0; b < 4; b++) {
+        const ba = (b * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, s * (d.blinkWarn > 0 ? 1.8 : 1.55), ba - 0.28, ba + 0.28);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Aegis Enforcer active energy shield ring (hp === 2)
+      if (d.type === "aegis" && d.hp > 1) {
+        ctx.save();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 1.42, 0, TWO_PI);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.rotate(d.angle + (player.direction > 0 ? Math.PI / 2 : -Math.PI / 2));
+      if (d.blinkWarn > 0) {
+        ctx.globalAlpha = 0.45 + 0.5 * Math.abs(Math.sin(bgTime * 42));
+      }
+
+      // Plasma thrusters
+      ctx.fillStyle = cfg.accent;
+      ctx.shadowColor = cfg.accent;
+      ctx.shadowBlur = 12;
+      const thrOffsets = d.type === "dasher" ? [0] : [-s * 0.42, s * 0.42];
+      for (const wy of thrOffsets) {
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.72, wy - s * 0.16);
+        ctx.lineTo(-s * (1.42 + 0.35 * flameFlicker), wy);
+        ctx.lineTo(-s * 0.72, wy + s * 0.16);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Hull silhouette per Drone Class
+      ctx.shadowColor = d.hitFlash > 0 ? "#ffffff" : cfg.glow;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = d.hitFlash > 0 ? "#334155" : "#0f172a";
+      ctx.strokeStyle = d.type === "aegis" && d.hp === 1 ? "#fb7185" : cfg.color;
+      ctx.lineWidth = 2.1;
+
+      if (d.type === "dasher") {
+        // Phantom Dasher: razor-thin twin-needle interceptor
+        ctx.beginPath();
+        ctx.moveTo(s * 1.48, 0);
+        ctx.lineTo(s * 0.1, s * 0.42);
+        ctx.lineTo(-s * 0.9, s * 0.95);
+        ctx.lineTo(-s * 0.55, 0);
+        ctx.lineTo(-s * 0.9, -s * 0.95);
+        ctx.lineTo(s * 0.1, -s * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (d.type === "bomber") {
+        // Mine Layer: wide armored hexagonal ordnance gunship
+        ctx.beginPath();
+        ctx.moveTo(s * 1.0, -s * 0.45);
+        ctx.lineTo(s * 1.0, s * 0.45);
+        ctx.lineTo(s * 0.15, s * 1.15);
+        ctx.lineTo(-s * 0.85, s * 0.85);
+        ctx.lineTo(-s * 0.85, -s * 0.85);
+        ctx.lineTo(s * 0.15, -s * 1.15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Glowing amber ordnance pods
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(0, s * 0.65, 2.6, 0, TWO_PI);
+        ctx.arc(0, -s * 0.65, 2.6, 0, TWO_PI);
+        ctx.fill();
+      } else if (d.type === "aegis") {
+        // Aegis Enforcer: heavy twin-hull command cruiser
+        ctx.beginPath();
+        ctx.moveTo(s * 1.2, -s * 0.28);
+        ctx.lineTo(s * 1.2, s * 0.28);
+        ctx.lineTo(s * 0.45, s * 0.95);
+        ctx.lineTo(-s * 0.95, s * 0.95);
+        ctx.lineTo(-s * 0.65, s * 0.35);
+        ctx.lineTo(-s * 0.65, -s * 0.35);
+        ctx.lineTo(-s * 0.95, -s * 0.95);
+        ctx.lineTo(s * 0.45, -s * 0.95);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Interceptor Scout: classic swept delta wings
+        ctx.beginPath();
+        ctx.moveTo(s * 1.25, 0);
+        ctx.lineTo(s * 0.2, s * 0.55);
+        ctx.lineTo(-s * 0.55, s * 1.25);
+        ctx.lineTo(-s * 0.95, s * 0.9);
+        ctx.lineTo(-s * 0.65, s * 0.35);
+        ctx.lineTo(-s * 0.85, 0);
+        ctx.lineTo(-s * 0.65, -s * 0.35);
+        ctx.lineTo(-s * 0.95, -s * 0.9);
+        ctx.lineTo(-s * 0.55, -s * 1.25);
+        ctx.lineTo(s * 0.2, -s * 0.55);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#a7f3d0";
+        ctx.beginPath();
+        ctx.arc(-s * 0.55, s * 1.2, 2.2, 0, TWO_PI);
+        ctx.arc(-s * 0.55, -s * 1.2, 2.2, 0, TWO_PI);
+        ctx.fill();
+      }
+
+      // Armored cockpit canopy & pulsing AI sensor eye
+      const eyeColor = d.type === "aegis" && d.hp === 1 ? "#fb7185" : evading ? "#fb7185" : cfg.color;
+      ctx.fillStyle = eyeColor;
+      ctx.shadowColor = eyeColor;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.ellipse(s * 0.28, 0, s * 0.38, s * 0.2, 0, 0, TWO_PI);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(s * 0.42, 0, s * 0.11, 0, TWO_PI);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Spiked Proximity Mines (with arming telegraph)
+    for (const m of mines) {
+      const mx = cx + Math.cos(m.angle) * laneRadius(m.lane);
+      const my = cy + Math.sin(m.angle) * laneRadius(m.lane);
+      const arming = m.armTimer > 0;
+      const mr = playerSize * (0.72 + Math.sin(m.pulse) * 0.1);
+      ctx.save();
+      ctx.translate(mx, my);
+      if (arming) ctx.globalAlpha = 0.42;
+      ctx.rotate(bgTime * 1.5 + m.angle);
+      ctx.strokeStyle = arming ? "#fde047" : "#fb7185";
+      ctx.lineWidth = 2.4;
+      for (let k = 0; k < 6; k++) {
+        const ka = (k * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ka) * mr * 0.7, Math.sin(ka) * mr * 0.7);
+        ctx.lineTo(Math.cos(ka) * mr * 1.55, Math.sin(ka) * mr * 1.55);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#1e1b2e";
+      ctx.strokeStyle = arming ? "#fbbf24" : "#f43f5e";
+      ctx.shadowColor = arming ? "#fbbf24" : "#f43f5e";
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, mr, 0, TWO_PI);
+      ctx.fill();
+      ctx.stroke();
+      const blink = Math.sin(m.pulse * 2.2) > 0;
+      ctx.fillStyle = blink ? "#ffe4e6" : arming ? "#fde047" : "#f43f5e";
+      ctx.beginPath();
+      ctx.arc(0, 0, mr * 0.42, 0, TWO_PI);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw Warp Gates
+    for (const g of warpGates) {
+      const gx = cx + Math.cos(g.angle) * laneRadius(g.lane);
+      const gy = cy + Math.sin(g.angle) * laneRadius(g.lane);
+      const gr = playerSize * (1.2 + Math.sin(g.pulse) * 0.16);
+      ctx.save();
+      ctx.strokeStyle = "#22d3ee";
+      ctx.shadowColor = "#22d3ee";
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr, 0, TWO_PI);
+      ctx.stroke();
+      ctx.strokeStyle = "#e879f9";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr * 0.55, g.pulse, g.pulse + Math.PI * 1.3);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Boss Orbs
+    for (const b of bossOrbs) {
+      const bx = cx + Math.cos(b.angle) * laneRadius(b.lane);
+      const by = cy + Math.sin(b.angle) * laneRadius(b.lane);
+      const br = playerSize * (1.25 + Math.sin(b.pulse) * 0.2);
+      ctx.save();
+      ctx.shadowColor = "#f43f5e";
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, TWO_PI);
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(bx, by, br * 0.45, 0, TWO_PI);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw Gold Orbs
+    for (const o of orbs) {
+      const ox = cx + Math.cos(o.angle) * o.radius;
+      const oy = cy + Math.sin(o.angle) * o.radius;
+      const glowR = playerSize * (0.95 + Math.sin(o.pulse) * 0.18);
+      ctx.save();
+      ctx.shadowColor = o.chainId ? "#fde047" : "#fbbf24";
+      ctx.shadowBlur = o.chainId ? 20 : 15;
+      ctx.fillStyle = o.chainId ? "#fde047" : "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(ox, oy, glowR * 0.72, 0, TWO_PI);
+      ctx.fill();
+      ctx.fillStyle = "#fef9c3";
+      ctx.beginPath();
+      ctx.arc(ox, oy, glowR * 0.34, 0, TWO_PI);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw Power-Ups
+    for (const p of powerups) {
+      const meta = POWERUP_META[p.type];
+      const r = laneRadius(p.lane);
+      const ux = cx + Math.cos(p.angle) * r;
+      const uy = cy + Math.sin(p.angle) * r;
+      const pr = playerSize * (1.15 + Math.sin(p.pulse) * 0.14);
+      ctx.save();
+      ctx.shadowColor = meta.color;
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "rgba(8, 15, 30, 0.9)";
+      ctx.strokeStyle = meta.color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(ux, uy, pr, 0, TWO_PI);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = meta.color;
+      ctx.font = `900 ${Math.round(pr * 1.05)}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(meta.symbol, ux, uy + 0.5);
+      ctx.restore();
+    }
+
+    // Draw Orbit & Phantom Blades
+    for (const h of hazards) {
+      const r = laneRadius(h.lane);
+      const startA = h.angle - h.arcSpan / 2;
+      const endA = h.angle + h.arcSpan / 2;
+      ctx.save();
+      ctx.lineCap = "round";
+      if (!h.active) {
+        const prog = 1 - h.warmup / h.maxWarmup;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startA, endA);
+        ctx.lineWidth = 4 + prog * 6;
+        ctx.strokeStyle = `rgba(251, 113, 133, ${0.18 + prog * 0.38})`;
+        ctx.setLineDash([6, 6]);
+        ctx.stroke();
+      } else if (h.phasedOut) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startA, endA);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(232, 121, 249, 0.32)";
+        ctx.setLineDash([4, 6]);
+        ctx.stroke();
+      } else {
+        const titanRed = isTitanBattle() && overdriveTimer <= 0 && !h.isPhantom;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startA, endA);
+        ctx.lineWidth = Math.max(10, playerSize * 1.05);
+        ctx.strokeStyle = titanRed
+          ? "#ff244c"
+          : overdriveTimer > 0
+          ? "#f59e0b"
+          : h.isPhantom
+          ? "#e879f9"
+          : sector.hazard;
+        ctx.shadowColor = titanRed
+          ? "#e11d48"
+          : overdriveTimer > 0
+          ? "#fbbf24"
+          : h.isPhantom
+          ? "#c026d3"
+          : sector.hazardGlow;
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+
+        if (titanRed) {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#ffe4e6";
+          const teeth = Math.max(3, Math.round(h.arcSpan / 0.16));
+          for (let t = 0; t < teeth; t++) {
+            const ta = startA + ((t + 0.5) / teeth) * h.arcSpan;
+            const tx1 = cx + Math.cos(ta) * (r + 9);
+            const ty1 = cy + Math.sin(ta) * (r + 9);
+            const tx2 = cx + Math.cos(ta - 0.04) * (r + 2);
+            const ty2 = cy + Math.sin(ta - 0.04) * (r + 2);
+            const tx3 = cx + Math.cos(ta + 0.04) * (r + 2);
+            const ty3 = cy + Math.sin(ta + 0.04) * (r + 2);
+            ctx.beginPath();
+            ctx.moveTo(tx1, ty1);
+            ctx.lineTo(tx2, ty2);
+            ctx.lineTo(tx3, ty3);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startA, endA);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = titanRed ? "#ffe4e6" : sector.hazardCore;
+        ctx.shadowBlur = 0;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Draw Timed Mirror Echo Clone with diegetic countdown halo (blinks in final 2 seconds)
+    if (state === "PLAYING" && echoTimer > 0) {
+      const echoAngle = normalizeAngle(player.angle + Math.PI);
+      const echoRadius = laneRadius(player.lane === 0 ? 1 : 0);
+      const ex = cx + Math.cos(echoAngle) * echoRadius;
+      const ey = cy + Math.sin(echoAngle) * echoRadius;
+      const echoPct = Math.max(0, Math.min(1, echoTimer / getPowerupDuration("echo")));
+      const echoAlpha = echoTimer < 2.0 ? (Math.floor(echoTimer * 10) % 2 === 0 ? 0.28 : 0.78) : 0.68;
+      drawPlayerShape(ex, ey, "#e879f9", "#fae8ff", echoAlpha, echoAngle);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ex, ey, playerSize * 1.65, -Math.PI / 2, -Math.PI / 2 + TWO_PI * echoPct);
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = echoTimer < 2.0 ? "#fde047" : "#f0abfc";
+      ctx.shadowColor = echoTimer < 2.0 ? "#fde047" : "#e879f9";
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Player (and Twin Orb + Tether in Dual-Core!)
+    if (state !== "GAME_OVER") {
+      const skinColor = getSkinColor(sector);
+      const px = cx + Math.cos(player.angle) * player.radius;
+      const py = cy + Math.sin(player.angle) * player.radius;
+      const activeOrbCol = renderMode === "chroma" ? CHROMA_COLORS[player.lane].hex : skinColor;
+
+      // Dual-Core glowing tether + tapered twin plasma ribbon
+      if (renderMode === "dual") {
+        const twinAngle = normalizeAngle(player.angle + Math.PI);
+        const tx = cx + Math.cos(twinAngle) * player.twinRadius;
+        const ty = cy + Math.sin(twinAngle) * player.twinRadius;
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(${sector.accentRgb}, 0.36)`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.restore();
+
+        if (player.twinTrail.length > 1) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.lineCap = "round";
+          for (let i = 1; i < player.twinTrail.length; i++) {
+            const prev = player.twinTrail[i - 1];
+            const curr = player.twinTrail[i];
+            const ratio = i / player.twinTrail.length;
+            ctx.globalAlpha = curr.alpha * ratio * 0.52;
+            ctx.strokeStyle = "#e879f9";
+            ctx.lineWidth = Math.max(1.2, playerSize * 1.45 * ratio);
+            ctx.beginPath();
+            ctx.moveTo(prev.x, prev.y);
+            ctx.lineTo(curr.x, curr.y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        drawPlayerShape(tx, ty, "#e879f9", "#fae8ff", 1, twinAngle);
+      }
+
+      // Smooth tapered plasma ribbon trail
+      if (player.trail.length > 1) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+        for (let i = 1; i < player.trail.length; i++) {
+          const prev = player.trail[i - 1];
+          const curr = player.trail[i];
+          const ratio = i / player.trail.length;
+          ctx.globalAlpha = curr.alpha * ratio * 0.56;
+          ctx.strokeStyle =
+            equippedSkin === "prism" || overdriveTimer > 0
+              ? `hsl(${curr.hue}, 94%, 66%)`
+              : activeOrbCol;
+          ctx.lineWidth = Math.max(1.2, playerSize * 1.55 * ratio);
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(curr.x, curr.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Core Siege wide plasma shield bumper visual
+      if (currentMode === "siege" && state === "PLAYING") {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(
+          cx,
+          cy,
+          player.radius,
+          player.angle - 0.26,
+          player.angle + 0.26
+        );
+        ctx.strokeStyle = overdriveTimer > 0 ? "#fde047" : "#fb923c";
+        ctx.shadowColor = "#fb923c";
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (magnetTimer > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, playerSize * 2.1, 0, TWO_PI);
+        ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (hasShield) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, playerSize * 1.62, 0, TWO_PI);
+        ctx.strokeStyle = POWERUP_META.shield.color;
+        ctx.shadowColor = POWERUP_META.shield.color;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const blinkHide = invulnTimer > 0 && Math.floor(invulnTimer * 18) % 2 === 0;
+      if (!blinkHide) {
+        const drawCol = activeOrbCol;
+        const drawCore = renderMode === "chroma" ? CHROMA_COLORS[player.lane].core : sector.playerCore;
+        drawPlayerShape(px, py, drawCol, drawCore, 1);
+        if (renderMode === "chroma") {
+          ctx.save();
+          ctx.font = "900 11px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#070b14";
+          ctx.fillText(CHROMA_COLORS[player.lane].symbol, px, py + 0.5);
+          ctx.restore();
+        }
+      }
+    }
+
+    // Electric Near-Miss Graze Tether Arcs
+    if (grazeArcs.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      for (const g of grazeArcs) {
+        const a = Math.max(0, g.life / g.maxLife);
+        const mx = (g.x1 + g.x2) * 0.5 + (Math.random() - 0.5) * 14;
+        const my = (g.y1 + g.y2) * 0.5 + (Math.random() - 0.5) * 14;
+        ctx.globalAlpha = a * 0.9;
+        ctx.strokeStyle = g.color;
+        ctx.lineWidth = 2.8 * a;
+        ctx.beginPath();
+        ctx.moveTo(g.x1, g.y1);
+        ctx.lineTo(mx, my);
+        ctx.lineTo(g.x2, g.y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const p of particles) {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, TWO_PI);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+
+    for (const f of floatingTexts) {
+      const alpha = Math.max(0, f.life / f.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = "900 13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = f.color;
+      ctx.shadowColor = "rgba(0,0,0,0.75)";
+      ctx.shadowBlur = 6;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+
+    // Zero-friction visual hint on canvas until first swap (mentions both touch & keyboard)
+    if (state === "PLAYING" && !firstTapDone && !tutorialActive) {
+      const pulse = reducedMotion ? 0.9 : 0.55 + 0.45 * Math.sin(bgTime * 6);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.font = "900 13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#e0f2fe";
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 14;
+      ctx.fillText("TAP / CLICK OR SPACE / ↑ ↓ TO SWAP RINGS", cx, cy + outerRadius + 46);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // --- Main RAF Loop ---
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // --- Input Handlers ---
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (state === "PLAYING") {
+      switchLane();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "KeyP" || e.code === "Escape") {
+      if (!hangarOverlay.classList.contains("hidden")) {
+        e.preventDefault();
+        closeHangar();
+        return;
+      }
+      if (!trophiesOverlay.classList.contains("hidden")) {
+        e.preventDefault();
+        closeTrophies();
+        return;
+      }
+      if (!campaignOverlay.classList.contains("hidden")) {
+        e.preventDefault();
+        closeCampaignMap();
+        return;
+      }
+      if (!leaderboardOverlay.classList.contains("hidden")) {
+        e.preventDefault();
+        closeRanksOverlay();
+        return;
+      }
+      if (!chestOverlay.classList.contains("hidden") && chestOpened) {
+        e.preventDefault();
+        closeChestOverlay();
+        return;
+      }
+      if (state === "PLAYING" || state === "PAUSED") {
+        e.preventDefault();
+        togglePause();
+      }
+      return;
+    }
+    if (e.code === "Space" || e.code === "ArrowUp" || e.code === "ArrowDown") {
+      if (
+        !hangarOverlay.classList.contains("hidden") ||
+        !trophiesOverlay.classList.contains("hidden") ||
+        !campaignOverlay.classList.contains("hidden") ||
+        !leaderboardOverlay.classList.contains("hidden") ||
+        !chestOverlay.classList.contains("hidden")
+      ) {
+        return;
+      }
+      e.preventDefault();
+      if (state === "PLAYING") {
+        switchLane();
+      } else if (state === "PAUSED") {
+        resumeGame();
+      } else if (state === "MENU") {
+        if (currentMode === "campaign") openCampaignMap();
+        else startGame();
+      } else if (state === "GAME_OVER" && !gameOverOverlay.classList.contains("hidden")) {
+        startGame();
+      }
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && state === "PLAYING") {
+      pauseGame();
+    }
+  });
+
+  startBtn.addEventListener("click", () => {
+    if (currentMode === "campaign") {
+      initAudio();
+      openCampaignMap();
+    } else {
+      startGame();
+    }
+  });
+  restartBtn.addEventListener("click", startGame);
+  reviveBtn.addEventListener("click", reviveRun);
+  changeModeBtn.addEventListener("click", returnToMenu);
+  pauseRestartBtn.addEventListener("click", startGame);
+  pauseMenuBtn.addEventListener("click", returnToMenu);
+  resumeBtn.addEventListener("click", resumeGame);
+  openHangarBtn.addEventListener("click", () => openHangar(startOverlay));
+  gameOverHangarBtn.addEventListener("click", () => openHangar(gameOverOverlay));
+  closeHangarBtn.addEventListener("click", closeHangar);
+  openTrophiesBtn.addEventListener("click", () => openTrophies(startOverlay));
+  closeTrophiesBtn.addEventListener("click", closeTrophies);
+  openRanksBtn.addEventListener("click", openRanksOverlay);
+  closeRanksBtn.addEventListener("click", closeRanksOverlay);
+  tabRanksBtn.addEventListener("click", () => setRanksTab("ranks"));
+  tabPassBtn.addEventListener("click", () => setRanksTab("pass"));
+  dailyTrialBtn.addEventListener("click", () => {
+    initAudio();
+    dailyTrialActive = !dailyTrialActive;
+    updateDailyCountdown();
+    playTone(dailyTrialActive ? 540 : 320, 0.1, "triangle", 0.07, dailyTrialActive ? 760 : 240);
+    vibrate(15);
+    showToast(dailyTrialActive ? "⚡ DAILY TRIAL ACTIVE" : "DAILY TRIAL OFF", dailyTrialActive ? "1.22x SPEED · 2x STARDUST!" : "Standard speed restored");
+  });
+  menuChestBtn.addEventListener("click", () => openChestOverlay(startOverlay));
+  openChestBtn.addEventListener("click", () => openChestOverlay(gameOverOverlay));
+  chestBoxBtn.addEventListener("click", tapMysteryChest);
+  closeChestBtn.addEventListener("click", closeChestOverlay);
+  closeCampaignBtn.addEventListener("click", closeCampaignMap);
+  nextLevelBtn.addEventListener("click", () => startCampaignLevel(activeCampaignLevelIndex + 1));
+  replayLevelBtn.addEventListener("click", () => startCampaignLevel(activeCampaignLevelIndex));
+  victoryMapBtn.addEventListener("click", openCampaignMap);
+  tabUpgradesBtn.addEventListener("click", () => setHangarTab("upgrades"));
+  tabSkinsBtn.addEventListener("click", () => setHangarTab("skins"));
+  tabCoreSkinsBtn.addEventListener("click", () => setHangarTab("cores"));
+
+  pauseBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    togglePause();
+  });
+
+  musicBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    musicEnabled = !musicEnabled;
+    localStorage.setItem(MUSIC_KEY, musicEnabled ? "1" : "0");
+    syncToggleButtons();
+    if (musicEnabled) initAudio();
+  });
+
+  hapticBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    hapticEnabled = !hapticEnabled;
+    localStorage.setItem(HAPTIC_KEY, hapticEnabled ? "1" : "0");
+    syncToggleButtons();
+    if (hapticEnabled) vibrate(20);
+  });
+
+  motionBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    reducedMotion = !reducedMotion;
+    localStorage.setItem(MOTION_KEY, reducedMotion ? "1" : "0");
+    syncToggleButtons();
+    showToast(
+      reducedMotion ? "REDUCED MOTION ON" : "FULL MOTION ON",
+      reducedMotion ? "Camera shake & flashes toned down" : "Dynamic camera effects restored"
+    );
+  });
+
+  skipTutorialBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    finishTutorial(true);
+  });
+
+  toggleExtrasBtn.addEventListener("click", () => {
+    menuExtrasExpanded = !menuExtrasExpanded;
+    syncMenuClutter();
+  });
+
+  soundBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    soundEnabled = !soundEnabled;
+    localStorage.setItem(SOUND_KEY, soundEnabled ? "1" : "0");
+    syncToggleButtons();
+    if (soundEnabled) {
+      initAudio();
+      playTone(440, 0.08, "sine", 0.06);
+    }
+  });
+
+  window.addEventListener("resize", resize);
+
+  // --- PWA Service Worker & Install Prompt ---
+  const installAppBtn = document.getElementById("installAppBtn");
+  let deferredInstallPrompt = null;
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installAppBtn) installAppBtn.classList.remove("hidden");
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (installAppBtn) installAppBtn.classList.add("hidden");
+    showToast("APP INSTALLED!", "Orbit Dodge is ready on your home screen");
+  });
+
+  if (installAppBtn) {
+    installAppBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch (_) {}
+      deferredInstallPrompt = null;
+      installAppBtn.classList.add("hidden");
+    });
+  }
+
+  syncToggleButtons();
+  syncMenuClutter();
+  selectMode("campaign");
+  resize();
+  player.radius = laneRadius(1);
+  player.twinRadius = laneRadius(0);
+  requestAnimationFrame(loop);
+})();

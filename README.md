@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36782447/README.md)
 # Orbit Dodge — Singularity Edition
 
 A fast-paced, zero-dependency **2-ring cosmic arcade dodge game** built with vanilla HTML5 Canvas, CSS3, and procedural Web Audio—packaged as an installable, offline-capable **Progressive Web App (PWA)** for mobile and desktop.
