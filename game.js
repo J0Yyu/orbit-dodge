@@ -3742,7 +3742,7 @@
 
     overdriveBadge.classList.toggle("hidden", overdriveTimer <= 0 || state !== "PLAYING");
     if (echoTimer > 0 && state === "PLAYING") {
-      echoBadge.textContent = `◈ MIRROR ECHO ${echoTimer.toFixed(1)}s`;
+      echoBadge.textContent = `◈ ECHO ${echoTimer.toFixed(1)}s`;
       echoBadge.classList.remove("hidden");
     } else {
       echoBadge.classList.add("hidden");
@@ -5795,265 +5795,131 @@
     ctx.restore();
   }
 
+  function drawMoodCloud(x, y, radius, rgb, alpha) {
+    const g = ctx.createRadialGradient(x, y, radius * 0.05, x, y, radius);
+    g.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+    g.addColorStop(0.55, `rgba(${rgb}, ${alpha * 0.38})`);
+    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, width, height);
+  }
+
   function drawDynamicBackground(biome, sector, maxStarR) {
-    const bass = Math.max(audioBass, beatPulse * 0.65);
-    const mid = audioMid;
-    const treb = audioTreble;
+    const bass = Math.max(audioBass, beatPulse * 0.5) * 0.65;
+    const mid = audioMid * 0.65;
+    const treb = audioTreble * 0.6;
+    const slowT = bgTime * 0.22;
 
-    // Biome 0: Deep Space Nebula Clouds (Bass-breathing cosmic clouds + treble shimmer)
+    // 10 Subtle, Moody & Viby Atmospheric Cosmic Backgrounds (low-contrast, zero playfield distraction)
     if (biome === 0) {
+      // 0: Midnight Indigo Mist
+      drawMoodCloud(cx + Math.cos(slowT * 0.7) * width * 0.28, cy + Math.sin(slowT * 0.5) * height * 0.24, maxStarR * 0.95, "56, 189, 248", 0.08 + bass * 0.05);
+      drawMoodCloud(cx - Math.cos(slowT * 0.55) * width * 0.3, cy - Math.sin(slowT * 0.6) * height * 0.25, maxStarR * 0.9, "99, 102, 241", 0.09 + mid * 0.04);
+    } else if (biome === 1) {
+      // 1: Aurora Veil (soft muted emerald & teal drifting at outer top/bottom edges)
+      drawMoodCloud(cx + Math.sin(slowT * 0.6) * width * 0.32, height * 0.12, maxStarR * 0.85, "45, 212, 191", 0.09 + bass * 0.05);
+      drawMoodCloud(cx - Math.sin(slowT * 0.5) * width * 0.3, height * 0.88, maxStarR * 0.85, "16, 185, 129", 0.07 + mid * 0.05);
+      ctx.save();
+      ctx.strokeStyle = `rgba(94, 234, 212, ${0.06 + treb * 0.05})`;
+      ctx.lineWidth = 24;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += Math.max(32, width / 14)) {
+        const y = height * 0.18 + Math.sin(x * 0.0045 + slowT * 1.4) * 26;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    } else if (biome === 2) {
+      // 2: Dusk Rose Horizon (moody plum, twilight violet & muted rose)
+      drawMoodCloud(cx - width * 0.22, cy - height * 0.22, maxStarR * 0.95, "192, 132, 252", 0.09 + mid * 0.04);
+      drawMoodCloud(cx + width * 0.24, cy + height * 0.26, maxStarR * 0.9, "244, 114, 182", 0.08 + bass * 0.04);
+    } else if (biome === 3) {
+      // 3: Lunar Eclipse Halo (serene silver-blue moonlight corona far behind arena)
+      drawMoodCloud(cx, cy, outerRadius * 2.1, "148, 163, 184", 0.07 + bass * 0.04);
+      ctx.save();
+      ctx.strokeStyle = `rgba(203, 213, 225, ${0.08 + bass * 0.06})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerRadius * (1.58 + bass * 0.04), 0, TWO_PI);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(125, 211, 252, ${0.05 + mid * 0.04})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerRadius * 1.92, 0, TWO_PI);
+      ctx.stroke();
+      ctx.restore();
+    } else if (biome === 4) {
+      // 4: Obsidian Amber Bokeh (smoky charcoal with soft warm amber embers)
+      drawMoodCloud(cx, height * 0.92, maxStarR * 0.95, "217, 119, 6", 0.09 + bass * 0.04);
+      drawMoodCloud(cx, height * 0.12, maxStarR * 0.8, "71, 85, 105", 0.07);
+      ctx.save();
+      for (let i = 0; i < Math.min(14, pulsarEmbers.length); i++) {
+        const pe = pulsarEmbers[i];
+        const rad = outerRadius * 1.25 + pe.dist * (maxStarR - outerRadius * 1.1);
+        const bx = cx + Math.cos(pe.angle * 0.7 + slowT * 0.2) * rad;
+        const by = cy + Math.sin(pe.angle * 0.7 + slowT * 0.2) * rad;
+        ctx.fillStyle = `rgba(251, 191, 36, ${0.07 + treb * 0.06})`;
+        ctx.beginPath();
+        ctx.arc(bx, by, 5 + pe.size * 2.2, 0, TWO_PI);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (biome === 5) {
+      // 5: Deep Ocean Abyss (tranquil midnight teal slow concentric ripples)
+      drawMoodCloud(cx, cy, maxStarR * 0.95, "14, 116, 144", 0.09 + bass * 0.04);
+      ctx.save();
       for (let i = 0; i < 3; i++) {
-        const nx = cx + Math.cos(bgTime * (0.16 + i * 0.04) + i * 2.1) * outerRadius * (0.78 + bass * 0.18);
-        const ny = cy + Math.sin(bgTime * (0.13 + i * 0.03) + i * 2.1) * outerRadius * (0.55 + mid * 0.14);
-        const nebR = outerRadius * (1.75 + bass * 0.38);
-        const neb = ctx.createRadialGradient(nx, ny, 10, nx, ny, nebR);
-        neb.addColorStop(0, `rgba(${sector.accentRgb}, ${0.14 + bass * 0.12 + treb * 0.06})`);
-        neb.addColorStop(0.55, `rgba(129, 140, 248, ${0.05 + mid * 0.07})`);
-        neb.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = neb;
-        ctx.fillRect(0, 0, width, height);
-      }
-    }
-
-    // Biome 1: Ion Storm Lightning Arcs (Audio-triggered electric arcs + storm halo)
-    if (biome === 1) {
-      const stormGlow = ctx.createRadialGradient(cx, cy, outerRadius * 0.7, cx, cy, maxStarR);
-      stormGlow.addColorStop(0, `rgba(${sector.accentRgb}, ${0.05 + bass * 0.14})`);
-      stormGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = stormGlow;
-      ctx.fillRect(0, 0, width, height);
-      for (const bolt of bgLightning) {
-        const a = Math.max(0, bolt.life / bolt.maxLife);
-        ctx.save();
-        ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.95, a * (0.65 + treb * 0.35))})`;
-        ctx.shadowColor = sector.accent;
-        ctx.shadowBlur = 14 + bass * 14;
-        ctx.lineWidth = 2.0 + bass * 1.8;
+        const ph = (slowT * 0.45 + i / 3) % 1;
+        const rr = outerRadius * 1.15 + ph * maxStarR * 0.72;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${Math.sin(ph * Math.PI) * (0.06 + mid * 0.04)})`;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        bolt.pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-
-    // Biome 2: Hyperspace Warp Rings (layered with stretched starfield below)
-    if (biome === 2) {
-      ctx.save();
-      for (let i = 0; i < 4; i++) {
-        const phase = (bgTime * (0.52 + bass * 0.25) + i / 4) % 1;
-        const r = outerRadius * 0.6 + phase * maxStarR * 0.95;
-        ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.sin(phase * Math.PI) * (0.14 + bass * 0.18)})`;
-        ctx.lineWidth = 1.2 + phase * (1.4 + mid * 2.0);
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, TWO_PI);
+        ctx.arc(cx, cy, rr, 0, TWO_PI);
         ctx.stroke();
       }
       ctx.restore();
-    }
-
-    // Biome 3: Solar Eclipse Blazing Corona
-    if (biome === 3) {
-      const eclipseR = outerRadius * (1.26 + bass * 0.11);
-      const cor = ctx.createRadialGradient(cx, cy, outerRadius * 0.9, cx, cy, eclipseR * (1.45 + mid * 0.18));
-      cor.addColorStop(0, `rgba(251, 146, 60, ${0.22 + bass * 0.16})`);
-      cor.addColorStop(0.55, `rgba(232, 121, 249, ${0.11 + treb * 0.12})`);
-      cor.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = cor;
-      ctx.beginPath();
-      ctx.arc(cx, cy, eclipseR * 1.65, 0, TWO_PI);
-      ctx.fill();
-
+    } else if (biome === 6) {
+      // 6: Velvet Lavender Drift (dreamy muted lavender & dusk magenta silk mist)
+      drawMoodCloud(cx + Math.cos(slowT * 0.5) * width * 0.25, cy - height * 0.24, maxStarR * 0.92, "167, 139, 250", 0.09 + mid * 0.04);
+      drawMoodCloud(cx - Math.cos(slowT * 0.45) * width * 0.25, cy + height * 0.28, maxStarR * 0.88, "139, 92, 246", 0.07 + bass * 0.04);
+    } else if (biome === 7) {
+      // 7: Starlight Rain (lo-fi calm diagonal silver starlight streaks)
+      drawMoodCloud(cx, cy * 0.6, maxStarR * 0.9, "100, 116, 139", 0.08);
       ctx.save();
-      ctx.strokeStyle = `rgba(251, 146, 60, ${0.22 + bass * 0.26})`;
-      ctx.lineWidth = 2.6 + bass * 2.4;
-      ctx.setLineDash([16, 14]);
-      ctx.beginPath();
-      ctx.arc(cx, cy, eclipseR, bgTime * 0.4, bgTime * 0.4 + TWO_PI);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Biome 4: 3D Perspective Cyber Wireframe Tunnel
-    if (biome === 4) {
-      ctx.save();
-      const ringCount = 6;
-      for (let i = 0; i < ringCount; i++) {
-        const phase = (bgTime * 0.42 + i / ringCount) % 1;
-        const r = Math.pow(phase, 1.7) * maxStarR * (1.15 + bass * 0.1);
-        const alpha = Math.sin(phase * Math.PI) * (0.24 + bass * 0.22 + mid * 0.12);
-        ctx.strokeStyle = `rgba(${sector.accentRgb}, ${alpha})`;
-        ctx.lineWidth = 1.3 + phase * (1.5 + bass * 1.6);
+      ctx.strokeStyle = `rgba(203, 213, 225, ${0.07 + treb * 0.05})`;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 16; i++) {
+        const seed = i * 97.3;
+        const prog = ((slowT * 0.9 + (i * 0.17)) % 1);
+        const rx = ((seed * 13) % width);
+        const ry = prog * (height + 80) - 40;
         ctx.beginPath();
-        const sides = 8;
-        const rot = bgTime * 0.25 + phase * 0.6;
-        for (let s = 0; s <= sides; s++) {
-          const ang = rot + (s / sides) * TWO_PI;
-          const vx = cx + Math.cos(ang) * r;
-          const vy = cy + Math.sin(ang) * r;
-          if (s === 0) ctx.moveTo(vx, vy);
-          else ctx.lineTo(vx, vy);
-        }
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 14, ry + 34);
         ctx.stroke();
       }
       ctx.restore();
-    }
-
-    // Biome 5: Event Horizon Accretion Vortex + Lensing Rings
-    if (biome === 5) {
-      ctx.save();
-      for (const ap of accretionParts) {
-        const rad = ap.dist * maxStarR * 0.85;
-        const ax = cx + Math.cos(ap.angle) * rad;
-        const ay = cy + Math.sin(ap.angle) * rad;
-        const tailLen = 14 + bass * 18;
-        const tx = cx + Math.cos(ap.angle - 0.18) * (rad + tailLen);
-        const ty = cy + Math.sin(ap.angle - 0.18) * (rad + tailLen);
-        ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.75, (1 - ap.dist) * (0.75 + mid * 0.35))})`;
-        ctx.lineWidth = ap.size * (1 + bass * 0.55);
-        ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(tx, ty);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = `rgba(253, 224, 71, ${0.14 + bass * 0.24})`;
-      ctx.lineWidth = 2 + bass * 2.2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerRadius * (1.35 + Math.sin(bgTime * 2) * 0.04 + bass * 0.06), 0, TWO_PI);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Biome 6: Quantum Aurora Ribbons (Flowing spectral plasma curtains reacting to Mid/Treble/Bass)
-    if (biome === 6) {
-      ctx.save();
-      const ribbons = [
-        { color: "52, 211, 153", yBase: height * 0.24, freq: 0.008, speed: 0.7, amp: 34 },
-        { color: "56, 189, 248", yBase: height * 0.50, freq: 0.006, speed: -0.55, amp: 42 },
-        { color: "192, 132, 252", yBase: height * 0.76, freq: 0.009, speed: 0.62, amp: 32 },
-      ];
-      for (let rIdx = 0; rIdx < ribbons.length; rIdx++) {
-        const rb = ribbons[rIdx];
-        const ampNow = rb.amp * (1 + mid * 0.95 + bass * 0.55);
-        ctx.beginPath();
-        const stepX = Math.max(24, Math.floor(width / 22));
-        for (let x = 0; x <= width + stepX; x += stepX) {
-          const wave = Math.sin(x * rb.freq + bgTime * rb.speed + rIdx * 1.4) * ampNow
-            + Math.cos(x * rb.freq * 1.8 - bgTime * 1.1) * (12 + treb * 24);
-          const y = rb.yBase + wave;
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = `rgba(${rb.color}, ${0.16 + bass * 0.16 + treb * 0.14})`;
-        ctx.lineWidth = 18 + bass * 22;
-        ctx.lineCap = "round";
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(${rb.color}, ${0.32 + treb * 0.3})`;
-        ctx.lineWidth = 2.2 + mid * 2.2;
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    // Biome 7: Crystalline Shatter Prism (Refractive light beams + rotating crystal facets)
-    if (biome === 7) {
-      ctx.save();
-      const rayCount = 8;
-      for (let i = 0; i < rayCount; i++) {
-        const ang = (i / rayCount) * TWO_PI + bgTime * 0.16;
-        const rayLen = maxStarR * (0.75 + bass * 0.35);
-        const hue = (hueShift + i * 45) % 360;
-        const grad = ctx.createLinearGradient(cx, cy, cx + Math.cos(ang) * rayLen, cy + Math.sin(ang) * rayLen);
-        grad.addColorStop(0, `hsla(${hue}, 90%, 68%, ${0.14 + treb * 0.18})`);
-        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 10 + bass * 18;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(ang) * outerRadius * 0.55, cy + Math.sin(ang) * outerRadius * 0.55);
-        ctx.lineTo(cx + Math.cos(ang) * rayLen, cy + Math.sin(ang) * rayLen);
-        ctx.stroke();
-      }
-      for (const ps of prismShards) {
-        const rad = ps.dist * maxStarR * (0.94 + bass * 0.1);
-        const sx = cx + Math.cos(ps.angle) * rad;
-        const sy = cy + Math.sin(ps.angle) * rad;
-        const sz = ps.size * (0.9 + treb * 0.45);
-        const hue = (hueShift * 0.6 + ps.hueOffset) % 360;
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(ps.rot);
-        ctx.fillStyle = `hsla(${hue}, 88%, 68%, ${0.09 + mid * 0.12})`;
-        ctx.strokeStyle = `hsla(${hue}, 95%, 76%, ${0.28 + treb * 0.35})`;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(0, -sz);
-        ctx.lineTo(sz * 0.62, 0);
-        ctx.lineTo(0, sz);
-        ctx.lineTo(-sz * 0.62, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-
-    // Biome 8: Supernova Pulsar Forge (Twin relativistic jets + bass shockwaves + embers)
-    if (biome === 8) {
-      ctx.save();
-      const jetAngle = bgTime * 0.34;
-      const jetWidth = 24 + bass * 44;
-      for (const dir of [0, Math.PI]) {
-        const ang = jetAngle + dir;
-        const ex = cx + Math.cos(ang) * maxStarR * 1.15;
-        const ey = cy + Math.sin(ang) * maxStarR * 1.15;
-        const jGrad = ctx.createLinearGradient(cx, cy, ex, ey);
-        jGrad.addColorStop(0, `rgba(253, 224, 71, ${0.26 + bass * 0.28})`);
-        jGrad.addColorStop(0.45, `rgba(${sector.accentRgb}, ${0.14 + mid * 0.18})`);
-        jGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.strokeStyle = jGrad;
-        ctx.lineWidth = jetWidth;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(ex, ey);
-        ctx.stroke();
-      }
-      for (let w = 0; w < 3; w++) {
-        const ph = (bgTime * 0.45 + w / 3) % 1;
-        const wr = outerRadius * 0.8 + ph * maxStarR * 0.78;
-        ctx.strokeStyle = `rgba(253, 224, 71, ${Math.sin(ph * Math.PI) * (0.14 + bass * 0.24)})`;
-        ctx.lineWidth = 1.6 + bass * 2.4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, wr, 0, TWO_PI);
-        ctx.stroke();
-      }
-      for (const pe of pulsarEmbers) {
-        const rad = pe.dist * maxStarR;
-        const px2 = cx + Math.cos(pe.angle) * rad;
-        const py2 = cy + Math.sin(pe.angle) * rad;
-        ctx.fillStyle = `rgba(253, 224, 71, ${0.25 + treb * 0.45})`;
-        ctx.beginPath();
-        ctx.arc(px2, py2, pe.size * (0.9 + bass * 0.5), 0, TWO_PI);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // Biome 9: Astral Constellation Matrix (Living star-web filaments + harmonic rings)
-    if (biome === 9) {
+    } else if (biome === 8) {
+      // 8: Solstice Dusk (warm moody burgundy & burnt-sienna twilight)
+      drawMoodCloud(cx + width * 0.2, height * 0.82, maxStarR * 0.95, "225, 29, 72", 0.07 + bass * 0.04);
+      drawMoodCloud(cx - width * 0.22, height * 0.2, maxStarR * 0.9, "251, 146, 60", 0.06 + mid * 0.04);
+    } else {
+      // 9: Astral Frost (quiet arctic sapphire mist + whisper-faint constellation lines)
+      drawMoodCloud(cx, cy, maxStarR * 0.95, "56, 189, 248", 0.06 + mid * 0.04);
       ctx.save();
       const coords = constellationNodes.map((cn) => {
-        const r = cn.dist * maxStarR * (0.95 + bass * 0.08);
-        return { x: cx + Math.cos(cn.angle) * r, y: cy + Math.sin(cn.angle) * r, phase: cn.phase };
+        const r = Math.max(outerRadius * 1.28, cn.dist * maxStarR);
+        return { x: cx + Math.cos(cn.angle) * r, y: cy + Math.sin(cn.angle) * r };
       });
-      const linkDist = Math.min(width, height) * 0.34;
-      ctx.lineWidth = 1.1 + mid * 1.4;
+      const linkDist = Math.min(width, height) * 0.3;
+      ctx.lineWidth = 0.9;
       for (let i = 0; i < coords.length; i++) {
         for (let j = i + 1; j < coords.length; j++) {
           const d = Math.hypot(coords[i].x - coords[j].x, coords[i].y - coords[j].y);
           if (d < linkDist) {
-            const alpha = (1 - d / linkDist) * (0.2 + mid * 0.25 + treb * 0.16);
-            ctx.strokeStyle = `rgba(${sector.accentRgb}, ${alpha})`;
+            ctx.strokeStyle = `rgba(186, 230, 253, ${(1 - d / linkDist) * 0.08})`;
             ctx.beginPath();
             ctx.moveTo(coords[i].x, coords[i].y);
             ctx.lineTo(coords[j].x, coords[j].y);
@@ -6061,84 +5927,52 @@
           }
         }
       }
-      for (const c of coords) {
-        const glowR = 2.4 + Math.sin(c.phase) * 0.9 + bass * 2.4;
-        ctx.fillStyle = `rgba(224, 242, 254, ${0.42 + treb * 0.45})`;
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, Math.max(1.2, glowR), 0, TWO_PI);
-        ctx.fill();
-      }
-      ctx.strokeStyle = `rgba(${sector.accentRgb}, ${0.12 + bass * 0.18})`;
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([8, 12]);
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerRadius * (1.42 + mid * 0.07), -bgTime * 0.2, -bgTime * 0.2 + TWO_PI);
-      ctx.stroke();
       ctx.restore();
     }
 
-    // Real-Time Web Audio Radial Spectrum Halo (pulses cleanly behind outer orbit across all 7 OSTs!)
-    if (audioEnergy > 0.015) {
+    // Whisper-soft Audio-Reactive Radial Spectrum Halo (kept subtle behind outer ring)
+    if (audioEnergy > 0.02) {
       ctx.save();
       const bars = 32;
-      const baseR = outerRadius * 1.16;
-      ctx.strokeStyle = overdriveTimer > 0
-        ? `hsla(${hueShift}, 95%, 65%, ${0.26 + bass * 0.24})`
-        : `rgba(${sector.accentRgb}, ${0.18 + audioEnergy * 0.28})`;
-      ctx.lineWidth = 2.2;
+      const baseR = outerRadius * 1.2;
+      ctx.strokeStyle = `rgba(${sector.accentRgb}, ${0.07 + audioEnergy * 0.1})`;
+      ctx.lineWidth = 1.6;
       ctx.lineCap = "round";
       for (let i = 0; i < bars; i++) {
-        const ang = (i / bars) * TWO_PI + bgTime * 0.12;
+        const ang = (i / bars) * TWO_PI + bgTime * 0.08;
         const amp = audioSpectrum[i] || 0;
-        const len = 4 + amp * (26 + bass * 18);
-        const x1 = cx + Math.cos(ang) * baseR;
-        const y1 = cy + Math.sin(ang) * baseR;
-        const x2 = cx + Math.cos(ang) * (baseR + len);
-        const y2 = cy + Math.sin(ang) * (baseR + len);
+        const len = 3 + amp * (14 + bass * 10);
         ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
+        ctx.moveTo(cx + Math.cos(ang) * baseR, cy + Math.sin(ang) * baseR);
+        ctx.lineTo(cx + Math.cos(ang) * (baseR + len), cy + Math.sin(ang) * (baseR + len));
         ctx.stroke();
       }
       ctx.restore();
     }
 
-    // Stars (stretch into Hyperspace Warp Streaks in Biome 2, high levels, or Overdrive!)
-    const warpMode = !reducedMotion && (biome === 2 || overdriveTimer > 0 || (state === "PLAYING" && modeLevel >= 4));
+    // Calm, delicate distant starfield (kept low-opacity so hazards pop cleanly)
     for (const s of stars) {
       const rNow = s.dist * maxStarR;
       const sx = cx + Math.cos(s.angle) * rNow;
       const sy = cy + Math.sin(s.angle) * rNow;
-      if (warpMode) {
-        const levelScale = biome === 2 || overdriveTimer > 0 ? 1 : Math.min(0.65, 0.22 + (modeLevel - 4) * 0.08);
-        const streakLen = (14 + Math.min(28, combo * 1.4) + bass * 22) * (overdriveTimer > 0 ? 1.5 : levelScale) * s.dist;
-        const ex = cx + Math.cos(s.angle) * (rNow + streakLen);
-        const ey = cy + Math.sin(s.angle) * (rNow + streakLen);
-        ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.9, s.a + 0.18 + treb * 0.25)})`;
-        ctx.lineWidth = s.r * (1.1 + bass * 0.35);
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(ex, ey);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = `rgba(226, 232, 240, ${Math.min(0.95, s.a + treb * 0.22)})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, s.r * (1 + bass * 0.3), 0, TWO_PI);
-        ctx.fill();
-      }
+      ctx.fillStyle = `rgba(226, 232, 240, ${Math.min(0.48, s.a * 0.62 + treb * 0.08)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r * 0.85, 0, TWO_PI);
+      ctx.fill();
     }
 
-    // Subtle cinematic radial vignette so the central 2-ring arena pops
-    const vig = ctx.createRadialGradient(cx, cy, outerRadius * 0.95, cx, cy, maxStarR * 1.05);
-    vig.addColorStop(0, "rgba(0, 0, 0, 0)");
-    vig.addColorStop(1, "rgba(2, 6, 18, 0.42)");
+    // Soft dark arena well + outer cinematic vignette so the 2-ring playfield always stays crisp
+    const vig = ctx.createRadialGradient(cx, cy, outerRadius * 0.9, cx, cy, maxStarR * 1.05);
+    vig.addColorStop(0, "rgba(4, 8, 18, 0.18)");
+    vig.addColorStop(0.65, "rgba(2, 6, 18, 0.08)");
+    vig.addColorStop(1, "rgba(2, 6, 18, 0.52)");
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, width, height);
 
-    // Chromatic impact flash on Railgun / Chroma / Overdrive
+    // Subtle chromatic impact flash on Railgun / Chroma / Overdrive
     if (bgChromaFlash > 0 && !reducedMotion) {
       const flash = ctx.createRadialGradient(cx, cy, innerRadius * 0.3, cx, cy, maxStarR);
-      flash.addColorStop(0, `rgba(${sector.accentRgb}, ${bgChromaFlash * 0.25})`);
+      flash.addColorStop(0, `rgba(${sector.accentRgb}, ${bgChromaFlash * 0.12})`);
       flash.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = flash;
       ctx.fillRect(0, 0, width, height);
@@ -6163,18 +5997,16 @@
     const maxStarR = Math.hypot(cx, cy);
     drawDynamicBackground(getBiomeIndex(), sector, maxStarR);
 
-    if (slowmoTimer > 0 && state === "PLAYING") {
-      const tint = ctx.createRadialGradient(cx, cy, innerRadius * 0.6, cx, cy, maxStarR);
-      tint.addColorStop(0, "rgba(167, 139, 250, 0)");
-      tint.addColorStop(1, "rgba(139, 92, 246, 0.22)");
-      ctx.fillStyle = tint;
-      ctx.fillRect(0, 0, width, height);
-    }
-
-    if (overdriveTimer > 0 && state === "PLAYING") {
-      const tint = ctx.createRadialGradient(cx, cy, innerRadius * 0.5, cx, cy, maxStarR);
-      tint.addColorStop(0, "rgba(253, 224, 71, 0)");
-      tint.addColorStop(1, "rgba(251, 191, 36, 0.18)");
+    // Never stack multiple full-screen power-up tints: show at most ONE subtle edge tint
+    if (state === "PLAYING" && (overdriveTimer > 0 || slowmoTimer > 0)) {
+      const tint = ctx.createRadialGradient(cx, cy, outerRadius * 0.95, cx, cy, maxStarR);
+      if (overdriveTimer > 0) {
+        tint.addColorStop(0, "rgba(253, 224, 71, 0)");
+        tint.addColorStop(1, "rgba(251, 191, 36, 0.09)");
+      } else {
+        tint.addColorStop(0, "rgba(167, 139, 250, 0)");
+        tint.addColorStop(1, "rgba(139, 92, 246, 0.10)");
+      }
       ctx.fillStyle = tint;
       ctx.fillRect(0, 0, width, height);
     }
@@ -7226,10 +7058,10 @@
       if (magnetTimer > 0) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(px, py, playerSize * 2.1, 0, TWO_PI);
-        ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([4, 4]);
+        ctx.arc(px, py, playerSize * (hasShield ? 1.95 : 1.75), 0, TWO_PI);
+        ctx.strokeStyle = "rgba(74, 222, 128, 0.28)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 5]);
         ctx.stroke();
         ctx.restore();
       }
@@ -7237,11 +7069,9 @@
       if (hasShield) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(px, py, playerSize * 1.62, 0, TWO_PI);
-        ctx.strokeStyle = POWERUP_META.shield.color;
-        ctx.shadowColor = POWERUP_META.shield.color;
-        ctx.shadowBlur = 14;
-        ctx.lineWidth = 2.4;
+        ctx.arc(px, py, playerSize * 1.5, 0, TWO_PI);
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.72)";
+        ctx.lineWidth = 1.8;
         ctx.stroke();
         ctx.restore();
       }
