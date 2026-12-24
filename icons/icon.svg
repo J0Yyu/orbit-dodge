@@ -1,35 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="46%" r="65%">
-      <stop offset="0%" stop-color="#16284d" />
-      <stop offset="65%" stop-color="#0a1224" />
-      <stop offset="100%" stop-color="#050811" />
+    <radialGradient id="bg" cx="50%" cy="50%" r="68%">
+      <stop offset="0%" stop-color="#101833" />
+      <stop offset="60%" stop-color="#070b18" />
+      <stop offset="100%" stop-color="#04060e" />
     </radialGradient>
-    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#e0f2fe" />
-      <stop offset="35%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
-    </radialGradient>
-    <linearGradient id="ringOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="outerRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc" />
+      <stop offset="50%" stop-color="#a855f7" />
+      <stop offset="100%" stop-color="#e879f9" />
+    </linearGradient>
+    <linearGradient id="innerRing" x1="0%" y1="100%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="55%" stop-color="#818cf8" />
-      <stop offset="100%" stop-color="#f472b6" />
+      <stop offset="50%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#67e8f9" />
     </linearGradient>
-    <linearGradient id="ringInner" x1="100%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#22d3ee" />
-      <stop offset="100%" stop-color="#fde047" />
+    <radialGradient id="solarFlare" cx="50%" cy="50%" r="50%">
+      <stop offset="56%" stop-color="#020308" />
+      <stop offset="72%" stop-color="#f97316" />
+      <stop offset="84%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="cometTail" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+      <stop offset="55%" stop-color="#fb923c" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
     </linearGradient>
+    <radialGradient id="orbCore" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="38%" stop-color="#67e8f9" />
+      <stop offset="78%" stop-color="#38bdf8" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.25" />
+    </radialGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)" />
-  <circle cx="256" cy="256" r="176" fill="none" stroke="url(#ringOuter)" stroke-width="14" stroke-opacity="0.92" />
-  <circle cx="256" cy="256" r="112" fill="none" stroke="url(#ringInner)" stroke-width="11" stroke-dasharray="26 14" stroke-linecap="round" stroke-opacity="0.88" />
-  <circle cx="256" cy="256" r="88" fill="url(#coreGlow)" opacity="0.6" />
-  <circle cx="256" cy="256" r="40" fill="#0c1c38" stroke="#38bdf8" stroke-width="8" />
-  <circle cx="256" cy="256" r="16" fill="#e0f2fe" />
-  <!-- Orbiting Player Orb on Outer Ring -->
-  <circle cx="380" cy="132" r="26" fill="#38bdf8" opacity="0.32" />
-  <circle cx="380" cy="132" r="16" fill="#38bdf8" stroke="#e0f2fe" stroke-width="5" />
-  <!-- Golden Stardust Orb on Inner Ring -->
-  <circle cx="156" cy="306" r="20" fill="#fbbf24" opacity="0.32" />
-  <circle cx="156" cy="306" r="12" fill="#fde047" stroke="#fffbeb" stroke-width="4" />
+  <rect width="512" height="512" fill="url(#bg)" />
+  <!-- Outer Violet Plasma Ring -->
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#a855f7" stroke-width="26" stroke-opacity="0.22" />
+  <circle cx="256" cy="256" r="184" fill="none" stroke="url(#outerRing)" stroke-width="10" stroke-opacity="0.95" />
+  <circle cx="256" cy="256" r="172" fill="none" stroke="#e9d5ff" stroke-width="3" stroke-opacity="0.65" />
+  <!-- Inner Cyan Plasma Ring -->
+  <circle cx="256" cy="256" r="124" fill="none" stroke="#22d3ee" stroke-width="22" stroke-opacity="0.22" />
+  <circle cx="256" cy="256" r="124" fill="none" stroke="url(#innerRing)" stroke-width="9" stroke-opacity="0.95" />
+  <circle cx="256" cy="256" r="113" fill="none" stroke="#cffafe" stroke-width="2.5" stroke-opacity="0.65" />
+  <!-- Singularity Core + Solar Gold Accretion Halo -->
+  <circle cx="256" cy="256" r="82" fill="url(#solarFlare)" />
+  <circle cx="256" cy="256" r="56" fill="#020308" stroke="#fbbf24" stroke-width="5" />
+  <circle cx="256" cy="256" r="61" fill="none" stroke="#fb923c" stroke-width="3" stroke-dasharray="18 10" stroke-opacity="0.85" />
+  <!-- Golden Comet Trail -->
+  <path d="M 382 126 A 184 184 0 0 1 398 372" fill="none" stroke="url(#cometTail)" stroke-width="14" stroke-linecap="round" />
+  <!-- Glowing Player Orb -->
+  <circle cx="382" cy="126" r="34" fill="#38bdf8" fill-opacity="0.28" />
+  <circle cx="382" cy="126" r="24" fill="url(#orbCore)" stroke="#e0f2fe" stroke-width="3" />
 </svg>

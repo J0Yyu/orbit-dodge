@@ -894,6 +894,7 @@
   function selectCampaignMode(modeId) {
     if (!CAMPAIGN_MODES.includes(modeId)) return;
     campaignPlayMode = modeId;
+    if (campaignOverlay) campaignOverlay.dataset.activeCmode = modeId;
     campaignModeSelectorEl.querySelectorAll(".campaign-mode-pill").forEach((pill) => {
       const active = pill.dataset.cmode === modeId;
       pill.classList.toggle("active", active);
@@ -1398,6 +1399,7 @@
   function selectMode(modeId) {
     if (!MODES[modeId]) return;
     currentMode = modeId;
+    if (startOverlay) startOverlay.dataset.activeMode = modeId;
     const m = MODES[modeId];
     modeSelectorEl.querySelectorAll(".mode-chip").forEach((chip) => {
       const isSelected = chip.dataset.mode === modeId;
@@ -3175,7 +3177,7 @@
   const victoryAnim = {
     active: false,
     t: 0,
-    duration: 2.35,
+    duration: 2.6,
     fired: false,
     exploded: false,
     anchorX: 0,
@@ -3194,7 +3196,7 @@
   const introAnim = {
     active: true,
     t: 0,
-    duration: reducedMotion ? 1.35 : 2.95,
+    duration: reducedMotion ? 1.4 : 3.15,
     ripped: false,
     exploded: false,
     splitGap: 0,
@@ -4192,7 +4194,7 @@
     const playMode = getActivePlayMode();
     victoryAnim.active = true;
     victoryAnim.t = 0;
-    victoryAnim.duration = reducedMotion ? 1.45 : 2.35;
+    victoryAnim.duration = reducedMotion ? 1.55 : 2.6;
     victoryAnim.fired = false;
     victoryAnim.exploded = false;
     victoryAnim.angle = player.angle;
@@ -5078,82 +5080,80 @@
     if (state === "VICTORY_ANIM" && victoryAnim.active) {
       victoryAnim.t += rawDt;
       const t = victoryAnim.t;
-      const jumpEnd = 0.65;
-      const beamEnd = 1.45;
-      const maxScreenR = Math.hypot(width, height) * 1.15;
+      const jumpEnd = 0.75;
+      const beamEnd = 1.65;
+      const maxScreenR = Math.hypot(width, height) * 1.2;
 
       if (t < jumpEnd) {
-        // Phase 1: 3D Leap out of orbit toward viewer + scale up
         const p = t / jumpEnd;
         const ease = 1 - Math.pow(1 - p, 3);
-        victoryAnim.lift = ease * 46;
-        const outShift = ease * 22;
+        victoryAnim.lift = ease * 56;
+        const outShift = ease * 26;
         const dirX = Math.cos(victoryAnim.angle);
         const dirY = Math.sin(victoryAnim.angle);
         victoryAnim.px = victoryAnim.anchorX + dirX * outShift;
         victoryAnim.py = victoryAnim.anchorY + dirY * outShift - victoryAnim.lift;
-        victoryAnim.scale = 1 + ease * 1.65;
+        victoryAnim.scale = 1 + ease * 1.75;
         victoryAnim.crackProg = 0;
-        cameraZoom = 1 + ease * 0.08;
-        coreRot += rawDt * (1.0 + p * 2.5);
-        if (Math.random() < 0.6) {
+        cameraZoom = 1 + ease * 0.11;
+        coreRot += rawDt * (1.2 + p * 3.0);
+        if (Math.random() < 0.72) {
           const a = Math.random() * TWO_PI;
-          const dist = playerSize * (3.2 - p * 1.5);
+          const dist = playerSize * (4.0 - p * 2.0);
           particles.push({
             x: victoryAnim.px + Math.cos(a) * dist,
             y: victoryAnim.py + Math.sin(a) * dist,
-            vx: -Math.cos(a) * 125,
-            vy: -Math.sin(a) * 125,
-            size: 2.3,
-            color: victoryAnim.color,
-            life: 0.28,
-            maxLife: 0.28,
+            vx: -Math.cos(a) * 155,
+            vy: -Math.sin(a) * 155,
+            size: 2.5,
+            color: Math.random() < 0.45 ? "#fde047" : victoryAnim.color,
+            life: 0.3,
+            maxLife: 0.3,
           });
         }
       } else if (t < beamEnd) {
-        // Phase 2: Giant 3D laser beam cracking the center core until critical
         const bp = (t - jumpEnd) / (beamEnd - jumpEnd);
         victoryAnim.crackProg = Math.min(1, bp);
-        victoryAnim.scale = 2.65 + Math.sin(t * 48) * 0.1;
-        coreRot += rawDt * (5.5 + bp * 5.0);
-        corePulse = 1.1 + bp * 0.8;
-        cameraZoom = 1.08 + bp * 0.03;
+        victoryAnim.scale = 2.75 + Math.sin(t * 52) * 0.1;
+        coreRot += rawDt * (6.0 + bp * 7.5);
+        corePulse = 1.2 + bp * 1.1;
+        cameraZoom = 1.11 + bp * 0.04;
         if (!victoryAnim.fired) {
           victoryAnim.fired = true;
-          shakeTime = 0.85;
-          shakeIntensity = 8;
-          playTone(150, 0.78, "sawtooth", 0.11, 80, 0);
-          playTone(640, 0.72, "triangle", 0.08, 210, 0);
-          vibrate([40, 20, 45]);
+          shakeTime = 0.95;
+          shakeIntensity = 9;
+          playTone(135, 0.88, "sawtooth", 0.12, 72, 0);
+          playTone(680, 0.82, "triangle", 0.09, 200, 0);
+          vibrate([45, 20, 50]);
+          spawnRingWave(victoryAnim.px, victoryAnim.py, playerSize * 5.2, "#fde047", 3.5);
         }
-        if (Math.random() < 0.85) {
-          spawnParticles(cx, cy, "#fde047", 3, 220 + bp * 90);
-          spawnParticles(cx, cy, victoryAnim.color, 2, 190);
+        if (Math.random() < 0.9) {
+          spawnParticles(cx, cy, "#fde047", 4, 240 + bp * 120);
+          spawnParticles(cx, cy, victoryAnim.color, 3, 210);
         }
       } else {
-        // Phase 3: Full-screen core supernova explosion
         if (!victoryAnim.exploded) {
           victoryAnim.exploded = true;
           coreExploded = true;
           bgChromaFlash = 1.0;
-          screenBlastAlpha = 1.0;
-          screenBlastRadius = innerRadius * 0.5;
+          screenBlastAlpha = 1.15;
+          screenBlastRadius = innerRadius * 0.45;
           screenBlastColor = victoryAnim.color;
-          shakeTime = 0.6;
-          shakeIntensity = 14;
-          hitStopTimer = 0.045;
+          shakeTime = 0.7;
+          shakeIntensity = 16;
+          hitStopTimer = 0.055;
           playBossShatterSound();
-          vibrate([55, 30, 65, 30, 110]);
-          spawnRingWave(cx, cy, maxScreenR * 0.9, "#ffffff", 7);
-          spawnRingWave(cx, cy, outerRadius * 2.2, "#fde047", 5);
-          spawnRingWave(cx, cy, outerRadius * 1.6, victoryAnim.color, 3.6);
-          spawnParticles(cx, cy, "#ffffff", 38, 380);
-          spawnParticles(cx, cy, "#fde047", 44, 340);
-          spawnParticles(cx, cy, victoryAnim.color, 34, 280);
+          vibrate([60, 30, 75, 30, 120]);
+          spawnRingWave(cx, cy, maxScreenR, "#ffffff", 8);
+          spawnRingWave(cx, cy, outerRadius * 2.5, "#fde047", 5.5);
+          spawnRingWave(cx, cy, outerRadius * 1.85, victoryAnim.color, 4.0);
+          spawnParticles(cx, cy, "#ffffff", 48, 420);
+          spawnParticles(cx, cy, "#fde047", 54, 370);
+          spawnParticles(cx, cy, victoryAnim.color, 42, 310);
         }
-        const settle = Math.min(1, (t - beamEnd) / 0.65);
-        victoryAnim.scale = 2.65 - settle * 1.65;
-        victoryAnim.lift = 46 * (1 - settle);
+        const settle = Math.min(1, (t - beamEnd) / 0.75);
+        victoryAnim.scale = 2.75 - settle * 1.75;
+        victoryAnim.lift = 56 * (1 - settle);
         victoryAnim.px = victoryAnim.anchorX + (victoryAnim.px - victoryAnim.anchorX) * (1 - Math.min(1, rawDt * 6));
         victoryAnim.py = victoryAnim.anchorY - victoryAnim.lift;
         cameraZoom += (1 - cameraZoom) * Math.min(1, rawDt * 5);
@@ -6153,10 +6153,11 @@
     return equippedSkin === "default" ? sector.accent : skinObj ? skinObj.color : sector.accent;
   }
 
-  function drawPlayerShape(px, py, color, coreColor, alpha = 1, angleOverride = player.angle) {
+  function drawPlayerShape(px, py, color, coreColor, alpha = 1, angleOverride = player.angle, scale = 1) {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(px, py);
+    if (scale !== 1) ctx.scale(scale, scale);
     // Additive neon bloom aura behind the orb
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -7822,28 +7823,51 @@
         ctx.restore();
       }
 
-      if (introAnim.orbAlpha > 0.02) {
+      // Blinding anime fracture light beams erupting from the cracking Big Core before explosion
+      if (!introAnim.exploded && introAnim.crackProg > 0.25) {
+        const rayAlpha = (introAnim.crackProg - 0.25) / 0.75;
         ctx.save();
-        ctx.translate(introAnim.orbX, introAnim.orbY);
-        ctx.scale(introAnim.orbScale, introAnim.orbScale);
-        ctx.translate(-introAnim.orbX, -introAnim.orbY);
-        drawPlayerShape(introAnim.orbX, introAnim.orbY, "#38bdf8", "#e0f2fe", introAnim.orbAlpha, player.angle);
+        ctx.translate(cx, cy);
+        ctx.globalCompositeOperation = "lighter";
+        for (let r = 0; r < 8; r++) {
+          const a = (r / 8) * TWO_PI + slashAng + Math.sin(bgTime * 4 + r) * 0.04;
+          const beamLen = Math.max(width, height) * (0.28 + rayAlpha * 0.55);
+          const spread = 0.035 + rayAlpha * 0.045;
+          const grad = ctx.createRadialGradient(0, 0, 6, 0, 0, beamLen);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${rayAlpha * 0.85})`);
+          grad.addColorStop(0.35, `rgba(253, 224, 71, ${rayAlpha * 0.45})`);
+          grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a - spread) * beamLen, Math.sin(a - spread) * beamLen);
+          ctx.lineTo(Math.cos(a + spread) * beamLen, Math.sin(a + spread) * beamLen);
+          ctx.closePath();
+          ctx.fill();
+        }
         ctx.restore();
+      }
+
+      if (introAnim.orbAlpha > 0.02) {
+        const introSkinCol = getSkinColor(sector);
+        const aimAng = Math.atan2(cy - introAnim.orbY, cx - introAnim.orbX) - Math.PI / 2;
+        drawPlayerShape(introAnim.orbX, introAnim.orbY, introSkinCol, sector.playerCore, introAnim.orbAlpha, aimAng, introAnim.orbScale);
       }
     }
 
-    // --- Level Complete Finisher: 3D Orbit Leap + Giant Tapered Laser Cracking Core -> Explosion ---
+    // --- Level Complete Finisher: 3D Orbit Leap + Helix Plasma Cannon Cracking Core -> Supernova ---
     if (state === "VICTORY_ANIM" && victoryAnim.active) {
       const t = victoryAnim.t;
-      const jumpEnd = 0.65;
-      const beamEnd = 1.45;
+      const jumpEnd = 0.75;
+      const beamEnd = 1.65;
+      const aimAngle = Math.atan2(cy - victoryAnim.py, cx - victoryAnim.px);
 
-      // 3D Perspective Shadow & Anchor Ring left behind on the orbit track
+      // 3D Perspective Shadow & Launch Ripple left on the orbit track
       if (victoryAnim.lift > 2) {
         ctx.save();
-        const depthRatio = Math.min(1, victoryAnim.lift / 46);
+        const depthRatio = Math.min(1, victoryAnim.lift / 56);
         ctx.strokeStyle = victoryAnim.color;
-        ctx.globalAlpha = 0.45 * depthRatio;
+        ctx.globalAlpha = 0.48 * depthRatio;
         ctx.lineWidth = 1.6;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -7851,32 +7875,48 @@
         ctx.lineTo(victoryAnim.px, victoryAnim.py);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
         ctx.beginPath();
-        ctx.ellipse(victoryAnim.anchorX, victoryAnim.anchorY, playerSize * (1.3 - depthRatio * 0.4), playerSize * 0.52, 0, 0, TWO_PI);
+        ctx.ellipse(victoryAnim.anchorX, victoryAnim.anchorY, playerSize * (1.35 - depthRatio * 0.4), playerSize * 0.54, 0, 0, TWO_PI);
         ctx.fill();
         ctx.strokeStyle = victoryAnim.color;
-        ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = 0.6;
         ctx.beginPath();
-        ctx.ellipse(victoryAnim.anchorX, victoryAnim.anchorY, playerSize * (1.6 + depthRatio * 0.5), playerSize * 0.68, 0, 0, TWO_PI);
+        ctx.ellipse(victoryAnim.anchorX, victoryAnim.anchorY, playerSize * (1.7 + depthRatio * 0.8), playerSize * (0.7 + depthRatio * 0.25), 0, 0, TWO_PI);
         ctx.stroke();
         ctx.restore();
       }
 
-      // Spreading glowing cracks on the center core while the giant laser drills it
+      // Cracking Center Core + Blinding Fracture Light Rays
       if (t >= jumpEnd && !victoryAnim.exploded && victoryAnim.crackProg > 0.02) {
+        const cp = victoryAnim.crackProg;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.globalCompositeOperation = "lighter";
+        for (let r = 0; r < 7; r++) {
+          const a = (r / 7) * TWO_PI + 0.22;
+          const beamLen = outerRadius * (0.55 + cp * 1.45);
+          const spread = 0.03 + cp * 0.05;
+          const g = ctx.createRadialGradient(0, 0, 4, 0, 0, beamLen);
+          g.addColorStop(0, `rgba(255, 255, 255, ${cp * 0.92})`);
+          g.addColorStop(0.4, `rgba(253, 224, 71, ${cp * 0.45})`);
+          g.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a - spread) * beamLen, Math.sin(a - spread) * beamLen);
+          ctx.lineTo(Math.cos(a + spread) * beamLen, Math.sin(a + spread) * beamLen);
+          ctx.closePath();
+          ctx.fill();
+        }
         ctx.lineCap = "round";
-        const crackCount = 6;
-        for (let c = 0; c < crackCount; c++) {
-          const a = (c / crackCount) * TWO_PI + 0.3;
-          const len = coreR * (0.3 + victoryAnim.crackProg * 1.15);
+        for (let c = 0; c < 6; c++) {
+          const a = (c / 6) * TWO_PI + 0.3;
+          const len = coreR * (0.32 + cp * 1.2);
           ctx.strokeStyle = "#fde047";
           ctx.shadowColor = "#fde047";
-          ctx.shadowBlur = 16;
-          ctx.lineWidth = 2.4 + victoryAnim.crackProg * 3.2;
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = 2.6 + cp * 3.4;
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.lineTo(Math.cos(a) * len * 0.45, Math.sin(a) * len * 0.45);
@@ -7884,63 +7924,86 @@
           ctx.lineTo(Math.cos(a - 0.1) * len, Math.sin(a - 0.1) * len);
           ctx.stroke();
           ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 1.2 + victoryAnim.crackProg * 1.2;
+          ctx.lineWidth = 1.3 + cp * 1.4;
           ctx.stroke();
         }
         ctx.restore();
       }
 
-      // Giant Tapered 3D Laser Beam (0.65s -> 1.45s)
+      // Focused High-Energy Plasma Cannon Beam + Spiraling Double Helix (starts cleanly in front of orb!)
       if (t >= jumpEnd && t < beamEnd) {
         const bp = (t - jumpEnd) / (beamEnd - jumpEnd);
-        const pulse = 1 + Math.sin(t * 58) * 0.18;
-        const dx = cx - victoryAnim.px;
-        const dy = cy - victoryAnim.py;
+        const pulse = 1 + Math.sin(t * 62) * 0.16;
+        const muzzleOffset = playerSize * victoryAnim.scale * 1.15;
+        const sx = victoryAnim.px + Math.cos(aimAngle) * muzzleOffset;
+        const sy = victoryAnim.py + Math.sin(aimAngle) * muzzleOffset;
+        const dx = cx - sx;
+        const dy = cy - sy;
         const bLen = Math.max(1, Math.hypot(dx, dy));
         const nx = -dy / bLen;
         const ny = dx / bLen;
-        const wStart = (18 + bp * 10) * pulse;
-        const wEnd = (7 + bp * 6) * pulse;
 
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        // Outer tapered 3D plasma cone
-        ctx.fillStyle = victoryAnim.color;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = victoryAnim.color;
         ctx.shadowColor = victoryAnim.color;
         ctx.shadowBlur = 32;
+        ctx.lineWidth = (20 + bp * 12) * pulse;
         ctx.globalAlpha = 0.65;
         ctx.beginPath();
-        ctx.moveTo(victoryAnim.px + nx * wStart, victoryAnim.py + ny * wStart);
-        ctx.lineTo(cx + nx * wEnd, cy + ny * wEnd);
-        ctx.lineTo(cx - nx * wEnd, cy - ny * wEnd);
-        ctx.lineTo(victoryAnim.px - nx * wStart, victoryAnim.py - ny * wStart);
-        ctx.closePath();
-        ctx.fill();
-        // Mid gold-cyan tapered core
-        ctx.fillStyle = "#fde047";
-        ctx.globalAlpha = 0.9;
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = (11 + bp * 7) * pulse;
+        ctx.globalAlpha = 0.92;
         ctx.beginPath();
-        ctx.moveTo(victoryAnim.px + nx * wStart * 0.58, victoryAnim.py + ny * wStart * 0.58);
-        ctx.lineTo(cx + nx * wEnd * 0.65, cy + ny * wEnd * 0.65);
-        ctx.lineTo(cx - nx * wEnd * 0.65, cy - ny * wEnd * 0.65);
-        ctx.lineTo(victoryAnim.px - nx * wStart * 0.58, victoryAnim.py - ny * wStart * 0.58);
-        ctx.closePath();
-        ctx.fill();
-        // White-hot center laser
-        ctx.fillStyle = "#ffffff";
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = (5 + bp * 3.5) * pulse;
         ctx.globalAlpha = 1;
         ctx.beginPath();
-        ctx.moveTo(victoryAnim.px + nx * wStart * 0.25, victoryAnim.py + ny * wStart * 0.25);
-        ctx.lineTo(cx + nx * wEnd * 0.35, cy + ny * wEnd * 0.35);
-        ctx.lineTo(cx - nx * wEnd * 0.35, cy - ny * wEnd * 0.35);
-        ctx.lineTo(victoryAnim.px - nx * wStart * 0.25, victoryAnim.py - ny * wStart * 0.25);
-        ctx.closePath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+
+        // Spiraling Double-Helix Energy Ribbons around the laser beam
+        for (const phaseSign of [-1, 1]) {
+          ctx.strokeStyle = phaseSign > 0 ? "#ffffff" : victoryAnim.color;
+          ctx.lineWidth = 2.4;
+          ctx.globalAlpha = 0.82;
+          ctx.beginPath();
+          const segs = 22;
+          for (let s = 0; s <= segs; s++) {
+            const u = s / segs;
+            const wave = Math.sin(u * 14 - t * 28) * (12 + bp * 6) * phaseSign * Math.sin(u * Math.PI);
+            const bx = sx + dx * u + nx * wave;
+            const by = sy + dy * u + ny * wave;
+            if (s === 0) ctx.moveTo(bx, by);
+            else ctx.lineTo(bx, by);
+          }
+          ctx.stroke();
+        }
+
+        // Focused muzzle flare right in front of the orb
+        const mR = (16 + bp * 10) * pulse;
+        const mFlare = ctx.createRadialGradient(sx, sy, 2, sx, sy, mR);
+        mFlare.addColorStop(0, "#ffffff");
+        mFlare.addColorStop(0.5, victoryAnim.color);
+        mFlare.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = mFlare;
+        ctx.beginPath();
+        ctx.arc(sx, sy, mR, 0, TWO_PI);
         ctx.fill();
-        // Core impact blaze
-        const impactR = (32 + bp * 44) * pulse;
+
+        // Blazing core impact corona
+        const impactR = (34 + bp * 48) * pulse;
         const flare = ctx.createRadialGradient(cx, cy, 4, cx, cy, impactR);
         flare.addColorStop(0, "#ffffff");
-        flare.addColorStop(0.45, "rgba(253, 224, 71, 0.9)");
+        flare.addColorStop(0.45, "rgba(253, 224, 71, 0.92)");
         flare.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = flare;
         ctx.beginPath();
@@ -7949,22 +8012,28 @@
         ctx.restore();
       }
 
-      // Elevated 3D Scaled Player Orb + Perspective Energy Halo
+      // Elevated 3D Gyroscopic Charge Rings + Crisp Equipped Player Orb Skin on top!
       ctx.save();
       ctx.translate(victoryAnim.px, victoryAnim.py);
-      if (t < jumpEnd) {
-        const cp = t / jumpEnd;
+      if (t < beamEnd) {
+        const cp = Math.min(1, t / jumpEnd);
         ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 2.6;
-        ctx.globalAlpha = 0.8;
+        ctx.lineWidth = 2.4;
+        ctx.globalAlpha = 0.78;
         ctx.beginPath();
-        ctx.ellipse(0, 0, playerSize * (3.6 - cp * 1.3), playerSize * (1.5 - cp * 0.4), -0.25, 0, TWO_PI);
+        ctx.ellipse(0, 0, playerSize * victoryAnim.scale * (1.75 - cp * 0.25), playerSize * victoryAnim.scale * 0.62, -0.3 + t * 2.2, 0, TWO_PI);
+        ctx.stroke();
+        ctx.strokeStyle = victoryAnim.color;
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, playerSize * victoryAnim.scale * 1.5, playerSize * victoryAnim.scale * 0.55, 0.85 - t * 2.8, 0, TWO_PI);
         ctx.stroke();
       }
-      ctx.scale(victoryAnim.scale, victoryAnim.scale);
-      ctx.translate(-victoryAnim.px, -victoryAnim.py);
-      drawPlayerShape(victoryAnim.px, victoryAnim.py, victoryAnim.color, victoryAnim.coreColor, 1, victoryAnim.angle);
       ctx.restore();
+
+      // Render exact equipped Orb Skin with built-in scale (zero triangle distortion!)
+      const orbFacingAngle = aimAngle - (player.direction > 0 ? Math.PI / 2 : -Math.PI / 2);
+      drawPlayerShape(victoryAnim.px, victoryAnim.py, victoryAnim.color, victoryAnim.coreColor, 1, orbFacingAngle, victoryAnim.scale);
     }
 
     // Electric Near-Miss Graze Tether Arcs
@@ -8043,6 +8112,24 @@
     }
 
     ctx.restore();
+
+    // Widescreen Cinematic Letterbox Bars during App Start Intro & Level Complete Finisher
+    let cinemaBarPct = 0;
+    if (state === "MENU" && introAnim.active) {
+      const ip = introAnim.t / introAnim.duration;
+      cinemaBarPct = ip < 0.1 ? ip / 0.1 : ip > 0.78 ? Math.max(0, (1 - ip) / 0.22) : 1;
+    } else if (state === "VICTORY_ANIM" && victoryAnim.active) {
+      const vp = victoryAnim.t / victoryAnim.duration;
+      cinemaBarPct = vp < 0.12 ? vp / 0.12 : vp > 0.8 ? Math.max(0, (1 - vp) / 0.2) : 1;
+    }
+    if (cinemaBarPct > 0.01 && !reducedMotion) {
+      const barH = Math.round(height * 0.085 * cinemaBarPct);
+      ctx.save();
+      ctx.fillStyle = "#03060f";
+      ctx.fillRect(0, 0, width, barH);
+      ctx.fillRect(0, height - barH, width, barH);
+      ctx.restore();
+    }
   }
 
   // --- Main RAF Loop ---

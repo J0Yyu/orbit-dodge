@@ -1,4 +1,4 @@
-const CACHE_NAME = "orbit-dodge-pwa-v6";
+const CACHE_NAME = "orbit-dodge-pwa-v8";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -8,8 +8,12 @@ const PRECACHE_ASSETS = [
   "./icons/icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./icons/icon-maskable-192.png",
   "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/apple-touch-icon.png",
+  "./icons/favicon-32.png",
+  "./icons/favicon-16.png",
+  "./icons/favicon.ico"
 ];
 
 self.addEventListener("install", (event) => {

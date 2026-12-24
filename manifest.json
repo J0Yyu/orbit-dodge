@@ -1,7 +1,7 @@
 {
   "name": "Orbit Dodge — Singularity Edition",
   "short_name": "Orbit Dodge",
-  "description": "2-ring cosmic arcade dodge game with 6 modes, 15-level per-mode campaign, 10 audio-reactive biomes, and 18 OST soundtracks.",
+  "description": "2-ring cosmic arcade dodge game with 6 modes, 50-level per-mode campaign, 10 audio-reactive biomes, and 18 OST soundtracks.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -21,6 +21,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icons/icon-maskable-512.png",
