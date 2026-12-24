@@ -3342,18 +3342,25 @@
     tutorialBanner.classList.remove("tutorial-ready");
   }
 
-  // ORBIT HUNTER State (Escalating Waves + 4 Rogue Drone Classes)
+  // ORBIT HUNTER State (Escalating Waves + 7 Drone Classes + Bounty + Hunt Chain + Ace Mini-Boss)
   const DRONE_CLASSES = {
-    scout:  { id: "scout",  name: "INTERCEPTOR", color: "#4ade80", glow: "#22c55e", accent: "#22d3ee", fuel: 2.5, bonusPts: 0, dust: 1, hp: 1, speedMult: 1.0 },
-    dasher: { id: "dasher", name: "PHANTOM",     color: "#c084fc", glow: "#a855f7", accent: "#f0abfc", fuel: 3.0, bonusPts: 3, dust: 1, hp: 1, speedMult: 1.24 },
-    bomber: { id: "bomber", name: "MINE LAYER",  color: "#fb923c", glow: "#f97316", accent: "#fde047", fuel: 3.2, bonusPts: 4, dust: 1, hp: 1, speedMult: 0.84 },
-    aegis:  { id: "aegis",  name: "AEGIS",       color: "#fde047", glow: "#eab308", accent: "#38bdf8", fuel: 4.2, bonusPts: 10, dust: 2, hp: 2, speedMult: 0.94 },
+    scout:    { id: "scout",    name: "STRIDER",    color: "#4ade80", glow: "#22c55e", accent: "#22d3ee", fuel: 2.3, bonusPts: 0,  dust: 1, hp: 1, speedMult: 1.0 },
+    dasher:   { id: "dasher",   name: "PHANTOM",    color: "#c084fc", glow: "#a855f7", accent: "#f0abfc", fuel: 2.8, bonusPts: 3,  dust: 1, hp: 1, speedMult: 1.24 },
+    bomber:   { id: "bomber",   name: "MORTAR",     color: "#fb923c", glow: "#f97316", accent: "#fde047", fuel: 3.0, bonusPts: 4,  dust: 1, hp: 1, speedMult: 0.84 },
+    aegis:    { id: "aegis",    name: "AEGIS",      color: "#fde047", glow: "#eab308", accent: "#38bdf8", fuel: 3.8, bonusPts: 10, dust: 2, hp: 2, speedMult: 0.94 },
+    siphon:   { id: "siphon",   name: "SIPHON",     color: "#fb7185", glow: "#e11d48", accent: "#fda4af", fuel: 3.6, bonusPts: 7,  dust: 2, hp: 1, speedMult: 0.92 },
+    splitter: { id: "splitter", name: "SPLITTER",   color: "#2dd4bf", glow: "#14b8a6", accent: "#a5f3fc", fuel: 2.2, bonusPts: 5,  dust: 1, hp: 1, speedMult: 0.96 },
+    spark:    { id: "spark",    name: "MINI-SPARK", color: "#67e8f9", glow: "#06b6d4", accent: "#ecfeff", fuel: 1.4, bonusPts: 2,  dust: 1, hp: 1, speedMult: 1.32 },
+    ace:      { id: "ace",      name: "ACE BOSS",   color: "#facc15", glow: "#f59e0b", accent: "#f43f5e", fuel: 6.5, bonusPts: 35, dust: 5, hp: 3, speedMult: 1.08 },
   };
-  let hunterFuel = 18.0;
+  let hunterFuel = 14.0;
   let hunterSurge = 0;
   let hunterWave = 1;
   let hunterWaveKills = 0;
   let hunterWaveTarget = 4;
+  let hunterChain = 0;
+  let hunterChainTimer = 0;
+  let hunterBountyClaimedWave = 0;
   let drones = [];
   let mines = [];
 
@@ -3842,11 +3849,14 @@
     chromaShatters = 0;
     chromaLastColor = 0;
 
-    hunterFuel = 18.0;
+    hunterFuel = 14.0;
     hunterSurge = 0;
     hunterWave = 1;
     hunterWaveKills = 0;
     hunterWaveTarget = 4;
+    hunterChain = 0;
+    hunterChainTimer = 0;
+    hunterBountyClaimedWave = 0;
     drones = [];
     mines = [];
 
@@ -4570,42 +4580,51 @@
 
   function pickDroneClass(forceType = null) {
     if (forceType && DRONE_CLASSES[forceType]) return forceType;
-    if (hunterWave === 1) return "scout";
+    if (hunterWave === 1) return Math.random() < 0.72 ? "scout" : "splitter";
     const r = Math.random();
-    if (hunterWave === 2) return r < 0.55 ? "scout" : "dasher";
-    if (hunterWave === 3) return r < 0.38 ? "scout" : r < 0.72 ? "dasher" : "bomber";
-    // Wave 4+: all 4 classes active, with cap of 1 simultaneous Aegis
+    if (hunterWave === 2) return r < 0.42 ? "scout" : r < 0.74 ? "dasher" : "splitter";
+    if (hunterWave === 3) return r < 0.28 ? "scout" : r < 0.54 ? "dasher" : r < 0.78 ? "bomber" : "siphon";
+    // Wave 4+: all standard + new classes active, with caps on Aegis & Siphon
     const hasAegis = drones.some((d) => d.type === "aegis");
-    if (!hasAegis && r < 0.24) return "aegis";
-    if (r < 0.50) return "bomber";
-    if (r < 0.78) return "dasher";
+    const hasSiphon = drones.some((d) => d.type === "siphon");
+    if (!hasAegis && r < 0.18) return "aegis";
+    if (!hasSiphon && r < 0.36) return "siphon";
+    if (r < 0.54) return "splitter";
+    if (r < 0.72) return "bomber";
+    if (r < 0.88) return "dasher";
     return "scout";
   }
 
-  function spawnDrone(forceType = null) {
-    if (drones.length >= getHunterMaxDrones()) return;
+  function spawnDrone(forceType = null, customLane = null, customAngle = null) {
+    if (!forceType && drones.length >= getHunterMaxDrones()) return;
     const type = pickDroneClass(forceType);
     const cfg = DRONE_CLASSES[type];
-    const lane = Math.random() < 0.5 ? 0 : 1;
+    const lane = customLane !== null ? customLane : (Math.random() < 0.5 ? 0 : 1);
     // Pick an angle separated from player and other drones
-    let angle = normalizeAngle(player.angle + player.direction * (2.1 + Math.random() * 2.1));
-    for (let attempt = 0; attempt < 5; attempt++) {
-      if (!drones.some((d) => angleDiff(d.angle, angle) < 0.65)) break;
-      angle = normalizeAngle(angle + 0.85);
+    let angle = customAngle !== null ? customAngle : normalizeAngle(player.angle + player.direction * (2.1 + Math.random() * 2.1));
+    if (customAngle === null) {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        if (!drones.some((d) => angleDiff(d.angle, angle) < 0.65)) break;
+        angle = normalizeAngle(angle + 0.85);
+      }
     }
     const waveScale = Math.min(1.2, (hunterWave - 1) * 0.1 + elapsed / 110);
+    // Mark 1 Golden Bounty Target per wave (never a mini-spark or Ace boss)
+    const needsBounty = hunterBountyClaimedWave < hunterWave && type !== "spark" && type !== "ace" && !drones.some((d) => d.isBounty);
     drones.push({
       type,
       lane,
       angle,
       hp: cfg.hp,
       maxHp: cfg.hp,
+      isBounty: needsBounty,
       speed: (1.02 + waveScale * 0.45) * cfg.speedMult,
-      mineTimer: type === "bomber" ? 1.5 + Math.random() * 0.8 : 2.5 + Math.random() * 1.4,
-      dodgeCooldown: 1.4,
+      mineTimer: type === "bomber" ? 1.5 + Math.random() * 0.8 : type === "ace" ? 1.8 : 2.5 + Math.random() * 1.4,
+      dodgeCooldown: 1.3,
       blinkTimer: type === "dasher" ? 2.4 + Math.random() * 1.3 : 999,
       blinkWarn: 0,
       hitFlash: 0,
+      phase: Math.random() * TWO_PI,
     });
   }
 
@@ -5058,10 +5077,16 @@
       return;
     }
 
-    // ==================== MODE 4: ORBIT HUNTER (Escalating Waves + 4 Drone Classes) ====================
+    // ==================== MODE 4: ORBIT HUNTER (7 Drone Classes + Bounty + Hunt Chain + Ace Mini-Boss + Crit Ambush) ====================
     if (playMode === "hunter") {
       if (inSafePractice) return;
-      hunterFuel -= rawDt;
+      if (hunterChainTimer > 0) {
+        hunterChainTimer = Math.max(0, hunterChainTimer - rawDt);
+        if (hunterChainTimer === 0) hunterChain = 0;
+      }
+      const siphonCount = drones.filter((d) => d.type === "siphon").length;
+      const fuelDrain = 1.45 + Math.min(0.85, (hunterWave - 1) * 0.1 + (modeLevel - 1) * 0.06) + siphonCount * 0.55;
+      hunterFuel -= rawDt * fuelDrain;
       hudDirty = true;
       if (hunterFuel <= 0) {
         hunterFuel = 0;
@@ -5081,6 +5106,7 @@
         d.angle = normalizeAngle(d.angle + d.speed * player.direction * dt);
         d.mineTimer -= dt;
         d.dodgeCooldown -= dt;
+        d.phase = (d.phase || 0) + rawDt * 3.2;
         if (d.hitFlash > 0) d.hitFlash = Math.max(0, d.hitFlash - rawDt * 3.5);
 
         const behindDist = normalizeAngle((d.angle - player.angle) * player.direction);
@@ -5091,7 +5117,6 @@
           if (d.blinkWarn > 0) {
             d.blinkWarn -= dt;
             if (d.blinkWarn <= 0) {
-              // Execute Phase Blink: teleport ahead and swap ring!
               const ox = cx + Math.cos(d.angle) * laneRadius(d.lane);
               const oy = cy + Math.sin(d.angle) * laneRadius(d.lane);
               spawnParticles(ox, oy, cfg.color, 10, 140);
@@ -5104,13 +5129,21 @@
             d.dodgeCooldown = 2.6;
           }
         } else if (d.type === "bomber") {
-          // Bomber rarely evades, focuses on rapid mine deployment
           if (d.mineTimer <= 0 && mines.length < maxMines) {
             mines.push({ lane: d.lane, angle: d.angle, life: 5.0, pulse: 0, armTimer: 0.25 });
             d.mineTimer = Math.max(1.35, 2.0 - hunterWave * 0.06) + Math.random() * 0.6;
           }
+        } else if (d.type === "ace") {
+          // Ace Mini-Boss actively evades and deploys tactical mines
+          if (d.dodgeCooldown <= 0 && d.lane === player.lane && behindDist < 0.85 && behindDist > 0.3) {
+            d.lane = d.lane === 0 ? 1 : 0;
+            d.dodgeCooldown = 1.55;
+          }
+          if (d.mineTimer <= 0 && mines.length < maxMines) {
+            mines.push({ lane: d.lane, angle: d.angle, life: 4.4, pulse: 0, armTimer: 0.3 });
+            d.mineTimer = 1.9 + Math.random() * 0.7;
+          }
         } else if (d.type === "aegis") {
-          // Shielded Enforcer evades aggressively only after its shield is cracked
           if (d.hp === 1 && d.dodgeCooldown <= 0 && d.lane === player.lane && behindDist < 0.78 && behindDist > 0.28) {
             d.lane = d.lane === 0 ? 1 : 0;
             d.dodgeCooldown = 1.9;
@@ -5119,8 +5152,15 @@
             mines.push({ lane: d.lane, angle: d.angle, life: 4.6, pulse: 0, armTimer: 0.2 });
             d.mineTimer = 2.6 + Math.random() * 1.0;
           }
+        } else if (d.type === "siphon") {
+          // Siphon tries to stay on the opposite ring while draining your fuel
+          if (d.dodgeCooldown <= 0 && d.lane === player.lane && behindDist < 0.74 && behindDist > 0.26) {
+            d.lane = d.lane === 0 ? 1 : 0;
+            d.dodgeCooldown = 2.0;
+          }
+        } else if (d.type === "spark") {
+          // Mini-sparks are fast easy prey that don't drop mines
         } else {
-          // Interceptor Scout: classic evasion + proximity mines
           if (d.dodgeCooldown <= 0 && d.lane === player.lane && behindDist < 0.7 && behindDist > 0.28) {
             d.lane = d.lane === 0 ? 1 : 0;
             d.dodgeCooldown = 2.1;
@@ -5133,46 +5173,88 @@
 
         const dx = cx + Math.cos(d.angle) * laneRadius(d.lane);
         const dy = cy + Math.sin(d.angle) * laneRadius(d.lane);
-        if (Math.hypot(px - dx, py - dy) < playerSize * (d.type === "aegis" ? 2.75 : 2.5)) {
-          // Shielded Aegis takes 2 hits unless player is in Overdrive!
+        const hitMult = d.type === "ace" ? 2.95 : d.type === "aegis" ? 2.75 : d.type === "spark" ? 2.3 : 2.5;
+        if (Math.hypot(px - dx, py - dy) < playerSize * hitMult) {
+          const isCritAmbush = hunterSurge > 0;
+          // Multi-HP Aegis / Ace Boss armor hit
           if (d.hp > 1 && overdriveTimer <= 0) {
             d.hp -= 1;
             d.hitFlash = 1;
             d.lane = d.lane === 0 ? 1 : 0;
             d.angle = normalizeAngle(d.angle + player.direction * 0.85);
-            d.dodgeCooldown = 1.6;
-            const shieldPts = addScore(5);
-            hunterFuel = Math.min(20.0, hunterFuel + 1.4);
-            addFever(14);
+            d.dodgeCooldown = 1.5;
+            const shieldPts = addScore(isCritAmbush ? 8 : 5);
+            hunterFuel = Math.min(18.0, hunterFuel + (isCritAmbush ? 2.2 : 1.5));
+            addFever(15);
+            hitStopTimer = Math.max(hitStopTimer, 0.03);
             playShieldBreakSound();
             vibrate([18, 18, 25]);
-            shakeTime = 0.12;
-            shakeIntensity = 5;
-            spawnParticles(dx, dy, cfg.accent, 18, 210);
-            spawnRingWave(dx, dy, 66, cfg.accent, 3);
-            spawnFloatingText(dx, dy - 14, `SHIELD CRACKED! +${shieldPts}`, cfg.accent);
+            shakeTime = 0.14;
+            shakeIntensity = 6;
+            spawnParticles(dx, dy, cfg.accent, 20, 220);
+            spawnRingWave(dx, dy, 68, cfg.accent, 3);
+            spawnFloatingText(dx, dy - 14, isCritAmbush ? `CRIT HIT! (${d.hp} HP)` : `ARMOR CRACKED! (${d.hp} HP)`, cfg.accent);
             continue;
           }
 
+          // Drone Destroyed!
           combo += 1;
           runSmashes += 1;
           hunterWaveKills += 1;
-          const pts = addScore(6 + cfg.bonusPts + Math.min(combo, 6));
-          hunterFuel = Math.min(20.0, hunterFuel + cfg.fuel);
-          awardDust(cfg.dust);
-          addFever(d.type === "aegis" ? 34 : 22);
+          hunterChain = hunterChainTimer > 0 ? Math.min(5, hunterChain + 1) : 1;
+          hunterChainTimer = 2.6;
+
+          const critBonusFuel = isCritAmbush ? 1.2 : 0;
+          const bountyBonusFuel = d.isBounty ? 4.0 : 0;
+          const totalFuelGain = cfg.fuel + critBonusFuel + bountyBonusFuel;
+          const basePts = 6 + cfg.bonusPts + Math.min(combo, 6) + (hunterChain >= 2 ? hunterChain * 3 : 0);
+          const pts = addScore(isCritAmbush ? Math.round(basePts * 1.5) : basePts);
+          hunterFuel = Math.min(18.0, hunterFuel + totalFuelGain);
+          awardDust(cfg.dust + (d.isBounty ? 3 : 0));
+          addFever(d.type === "ace" ? 42 : d.type === "aegis" ? 32 : 20);
           playSmashSound();
           vibrate([20, 20, 35]);
-          shakeTime = d.type === "aegis" ? 0.2 : 0.14;
-          shakeIntensity = d.type === "aegis" ? 9 : 6;
-          if (d.type === "aegis") {
-            hitStopTimer = 0.045;
-            cameraZoom = 1.035;
+          shakeTime = d.type === "ace" || d.isBounty ? 0.22 : 0.14;
+          shakeIntensity = d.type === "ace" || d.isBounty ? 10 : 6;
+          if (d.type === "ace" || d.type === "aegis" || d.isBounty || isCritAmbush) {
+            hitStopTimer = Math.max(hitStopTimer, d.type === "ace" ? 0.055 : 0.034);
+            cameraZoom = Math.max(cameraZoom, 1.036);
           }
-          spawnParticles(dx, dy, cfg.color, d.type === "aegis" ? 30 : 20, d.type === "aegis" ? 260 : 220);
-          spawnRingWave(dx, dy, d.type === "aegis" ? 82 : 60, cfg.color, 3);
-          spawnFloatingText(dx, dy - 14, `${cfg.name}! +${pts} (+${cfg.fuel.toFixed(1)}s)`, cfg.color);
+          spawnParticles(dx, dy, d.isBounty ? "#fde047" : cfg.color, d.type === "ace" ? 36 : 22, 250);
+          spawnRingWave(dx, dy, d.isBounty || d.type === "ace" ? 92 : isCritAmbush ? 74 : 58, d.isBounty ? "#fde047" : cfg.color, 3);
+
+          const tag =
+            d.isBounty
+              ? `★ BOUNTY! +${pts} (+${totalFuelGain.toFixed(1)}s)`
+              : isCritAmbush
+              ? `⚡ CRIT AMBUSH! +${pts}`
+              : hunterChain >= 3
+              ? `⚡ ${hunterChain}x CHAIN! +${pts}`
+              : `${cfg.name}! +${pts} (+${totalFuelGain.toFixed(1)}s)`;
+          spawnFloatingText(dx, dy - 14, tag, d.isBounty ? "#fde047" : isCritAmbush ? "#38bdf8" : cfg.color);
           advanceMission("hunter_kill", 1);
+
+          // Bounty EMP: vaporizes nearby mines & marks wave bounty claimed
+          if (d.isBounty) {
+            hunterBountyClaimedWave = hunterWave;
+            mines = [];
+            spawnRingWave(dx, dy, outerRadius * 1.4, "#fde047", 3.2);
+            playMilestoneSound();
+          }
+
+          // Ace Mini-Boss clear wipes all mines
+          if (d.type === "ace") {
+            mines = [];
+            playBossShatterSound();
+            showToast("★ ACE INTERCEPTOR DOWN!", `+${pts} PTS · +5 ✦ · MINES CLEARED`);
+          }
+
+          // Splitter spawns 2 fast Mini-Sparks on the opposite ring!
+          if (d.type === "splitter") {
+            const oppLane = d.lane === 0 ? 1 : 0;
+            spawnDrone("spark", oppLane, normalizeAngle(d.angle + 0.35));
+            spawnDrone("spark", oppLane, normalizeAngle(d.angle - 0.35));
+          }
 
           // Bomber leaves a telegraphed parting mine with a fair arming delay
           if (d.type === "bomber" && mines.length < maxMines + 1) {
@@ -5180,6 +5262,32 @@
           }
 
           drones.splice(i, 1);
+
+          // Hunt Chain 3x+ Arc Lightning: zaps a nearby drone or mine on the opposite ring!
+          if (hunterChain >= 3) {
+            let zapped = false;
+            for (let j = drones.length - 1; j >= 0; j--) {
+              const other = drones[j];
+              if (other.type === "ace" || other.hp > 1) continue;
+              const ox = cx + Math.cos(other.angle) * laneRadius(other.lane);
+              const oy = cy + Math.sin(other.angle) * laneRadius(other.lane);
+              grazeArcs.push({ x1: dx, y1: dy, x2: ox, y2: oy, life: 0.34, maxLife: 0.34, color: "#38bdf8" });
+              spawnParticles(ox, oy, "#38bdf8", 14, 180);
+              spawnFloatingText(ox, oy - 12, "⚡ CHAIN ZAP!", "#38bdf8");
+              hunterWaveKills += 1;
+              hunterFuel = Math.min(18.0, hunterFuel + 1.2);
+              drones.splice(j, 1);
+              zapped = true;
+              break;
+            }
+            if (!zapped && mines.length > 0) {
+              const m = mines.pop();
+              const mx = cx + Math.cos(m.angle) * laneRadius(m.lane);
+              const my = cy + Math.sin(m.angle) * laneRadius(m.lane);
+              grazeArcs.push({ x1: dx, y1: dy, x2: mx, y2: my, life: 0.3, maxLife: 0.3, color: "#fde047" });
+              spawnParticles(mx, my, "#fde047", 10, 140);
+            }
+          }
 
           // Campaign Hunter Level Clear OR Endless Wave Clear Check!
           if (activeLvl && campCfg && campCfg.goalType === "hunter") {
@@ -5193,7 +5301,7 @@
             hunterWaveKills = 0;
             hunterWaveTarget = 4 + Math.min(8, Math.floor((hunterWave - 1) * 1.5));
             const waveBonus = addScore(15 * hunterWave);
-            hunterFuel = Math.min(20.0, hunterFuel + 3.5);
+            hunterFuel = Math.min(18.0, hunterFuel + 3.5);
             awardDust(3);
             mines = [];
             bgChromaFlash = 0.85;
@@ -5202,19 +5310,18 @@
             vibrate([25, 20, 45]);
             spawnRingWave(cx, cy, outerRadius * 1.8, "#4ade80", 4);
             sectorPill.textContent = getModeLevelLabel();
-            const unlockMsg =
-              hunterWave === 2
-                ? "PHANTOM DASHERS INBOUND!"
-                : hunterWave === 3
-                ? "MINE LAYERS DEPLOYED!"
-                : hunterWave === 4
-                ? "SHIELDED AEGIS CRUISERS!"
-                : `${BIOME_NAMES[getBiomeIndex()]} · +${waveBonus} PTS`;
+            const isAceWave = hunterWave % 3 === 0;
+            const unlockMsg = isAceWave
+              ? "★ ACE INTERCEPTOR MINI-BOSS INBOUND!"
+              : hunterWave === 2
+              ? "PHANTOM WRAITHS & SPLITTERS!"
+              : hunterWave === 4
+              ? "SIPHON LEECHES & AEGIS CITADELS!"
+              : `${BIOME_NAMES[getBiomeIndex()]} · +${waveBonus} PTS`;
             showToast(`⚡ WAVE ${hunterWave} · +3.5s FUEL`, unlockMsg);
-            // Guarantee a showcase spawn of the newly unlocked class!
-            if (hunterWave === 2) spawnDrone("dasher");
-            else if (hunterWave === 3) spawnDrone("bomber");
-            else if (hunterWave === 4) spawnDrone("aegis");
+            if (isAceWave) spawnDrone("ace");
+            else if (hunterWave === 2) spawnDrone("dasher");
+            else if (hunterWave === 4) spawnDrone("siphon");
           }
           spawnDrone();
           continue;
@@ -6362,15 +6469,6 @@
       ctx.shadowBlur = 10;
       ctx.stroke();
 
-      // Diegetic outer-perimeter Overdrive charge arc so players never look away from the rings
-      if (state === "PLAYING" && feverRatio > 0.05) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, outerRadius + 13, -Math.PI / 2, -Math.PI / 2 + TWO_PI * feverRatio);
-        ctx.lineWidth = overdriveTimer > 0 ? 3.2 : 2.0;
-        ctx.strokeStyle = overdriveTimer > 0 ? `hsla(${hueShift}, 96%, 66%, 0.82)` : "rgba(251, 191, 36, 0.55)";
-        ctx.shadowBlur = overdriveTimer > 0 ? 14 : 6;
-        ctx.stroke();
-      }
       ctx.restore();
     }
 
@@ -6600,154 +6698,248 @@
       ctx.restore();
     }
 
-    // --- Render ORBIT HUNTER 4 Distinct Rogue Drone Classes & Spiked Mines ---
+    // --- Render ORBIT HUNTER Redesigned Cyber-Geometric Drone Constructs ---
+    const hunterPx = cx + Math.cos(player.angle) * player.radius;
+    const hunterPy = cy + Math.sin(player.angle) * player.radius;
     for (const d of drones) {
       const cfg = DRONE_CLASSES[d.type] || DRONE_CLASSES.scout;
       const dx = cx + Math.cos(d.angle) * laneRadius(d.lane);
       const dy = cy + Math.sin(d.angle) * laneRadius(d.lane);
-      const s = playerSize * (d.type === "aegis" ? 1.3 : d.type === "bomber" ? 1.22 : 1.15);
-      const flameFlicker = 0.75 + 0.35 * Math.sin(bgTime * 34 + d.angle * 5);
-      const evading = d.dodgeCooldown > 1.6;
+      const s = playerSize * (d.type === "ace" ? 1.48 : d.type === "aegis" ? 1.32 : d.type === "spark" ? 0.82 : 1.16);
+      const spin = bgTime * (d.type === "dasher" ? 4.2 : d.type === "ace" ? 2.4 : 2.0) + (d.phase || 0);
+
+      // Siphon Drone live fuel-drain tether beam to player
+      if (d.type === "siphon" && state === "PLAYING") {
+        ctx.save();
+        ctx.strokeStyle = "rgba(251, 113, 133, 0.35)";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 6]);
+        ctx.lineDashOffset = -bgTime * 48;
+        ctx.beginPath();
+        ctx.moveTo(dx, dy);
+        ctx.lineTo(hunterPx, hunterPy);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       ctx.save();
       ctx.translate(dx, dy);
 
-      // Class-colored rotating holographic target-lock brackets
+      // Soft additive core aura
       ctx.save();
-      ctx.rotate(bgTime * (d.type === "dasher" ? 3.2 : 1.8));
-      ctx.strokeStyle = d.blinkWarn > 0 ? "#f0abfc" : cfg.color;
-      ctx.globalAlpha = d.blinkWarn > 0 ? 0.95 : 0.58;
-      ctx.lineWidth = d.blinkWarn > 0 ? 2.4 : 1.6;
-      for (let b = 0; b < 4; b++) {
-        const ba = (b * Math.PI) / 2;
-        ctx.beginPath();
-        ctx.arc(0, 0, s * (d.blinkWarn > 0 ? 1.8 : 1.55), ba - 0.28, ba + 0.28);
-        ctx.stroke();
-      }
+      ctx.globalCompositeOperation = "lighter";
+      const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, s * 2.1);
+      aura.addColorStop(0, d.isBounty ? "rgba(253, 224, 71, 0.45)" : `${cfg.color}55`);
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 2.1, 0, TWO_PI);
+      ctx.fill();
       ctx.restore();
 
-      // Aegis Enforcer active energy shield ring (hp === 2)
-      if (d.type === "aegis" && d.hp > 1) {
+      // Golden Bounty HVT Crosshair Ring
+      if (d.isBounty) {
         ctx.save();
-        ctx.strokeStyle = "#38bdf8";
-        ctx.shadowColor = "#38bdf8";
-        ctx.shadowBlur = 14;
-        ctx.lineWidth = 2.6;
+        ctx.rotate(-bgTime * 1.6);
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([6, 5]);
         ctx.beginPath();
-        ctx.arc(0, 0, s * 1.42, 0, TWO_PI);
+        ctx.arc(0, 0, s * 1.72, 0, TWO_PI);
         ctx.stroke();
-        ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
-        ctx.fill();
+        ctx.setLineDash([]);
+        ctx.font = "900 10px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fde047";
+        ctx.fillText("★", 0, -s * 1.92);
         ctx.restore();
       }
 
-      ctx.rotate(d.angle + (player.direction > 0 ? Math.PI / 2 : -Math.PI / 2));
       if (d.blinkWarn > 0) {
-        ctx.globalAlpha = 0.45 + 0.5 * Math.abs(Math.sin(bgTime * 42));
+        ctx.globalAlpha = 0.4 + 0.55 * Math.abs(Math.sin(bgTime * 40));
       }
 
-      // Plasma thrusters
-      ctx.fillStyle = cfg.accent;
-      ctx.shadowColor = cfg.accent;
-      ctx.shadowBlur = 12;
-      const thrOffsets = d.type === "dasher" ? [0] : [-s * 0.42, s * 0.42];
-      for (const wy of thrOffsets) {
-        ctx.beginPath();
-        ctx.moveTo(-s * 0.72, wy - s * 0.16);
-        ctx.lineTo(-s * (1.42 + 0.35 * flameFlicker), wy);
-        ctx.lineTo(-s * 0.72, wy + s * 0.16);
-        ctx.closePath();
-        ctx.fill();
-      }
+      const strokeCol = d.hitFlash > 0 ? "#ffffff" : d.hp === 1 && d.maxHp > 1 ? "#fb7185" : cfg.color;
 
-      // Hull silhouette per Drone Class
-      ctx.shadowColor = d.hitFlash > 0 ? "#ffffff" : cfg.glow;
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = d.hitFlash > 0 ? "#334155" : "#0f172a";
-      ctx.strokeStyle = d.type === "aegis" && d.hp === 1 ? "#fb7185" : cfg.color;
-      ctx.lineWidth = 2.1;
-
-      if (d.type === "dasher") {
-        // Phantom Dasher: razor-thin twin-needle interceptor
+      if (d.type === "ace") {
+        // ACE INTERCEPTOR MINI-BOSS: Royal obsidian 6-point star construct + orbiting HP pips
+        ctx.save();
+        ctx.rotate(spin * 0.65);
+        ctx.fillStyle = "#0b1120";
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.moveTo(s * 1.48, 0);
-        ctx.lineTo(s * 0.1, s * 0.42);
-        ctx.lineTo(-s * 0.9, s * 0.95);
-        ctx.lineTo(-s * 0.55, 0);
-        ctx.lineTo(-s * 0.9, -s * 0.95);
-        ctx.lineTo(s * 0.1, -s * 0.42);
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * TWO_PI;
+          const rad = k % 2 === 0 ? s * 1.32 : s * 0.68;
+          if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        ctx.restore();
+
+        // 3 Orbiting HP Pips
+        for (let p = 0; p < d.maxHp; p++) {
+          const pa = -Math.PI / 2 + (p / d.maxHp) * TWO_PI + bgTime * 1.4;
+          ctx.fillStyle = p < d.hp ? "#f43f5e" : "rgba(255,255,255,0.16)";
+          ctx.beginPath();
+          ctx.arc(Math.cos(pa) * s * 1.62, Math.sin(pa) * s * 1.62, 3.2, 0, TWO_PI);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 0.36, 0, TWO_PI);
+        ctx.fill();
+      } else if (d.type === "dasher") {
+        // PHANTOM: Dual counter-rotating gyroscopic phase rings + plasma diamond core
+        ctx.save();
+        ctx.rotate(spin);
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s * 1.25, s * 0.5, 0, 0, TWO_PI);
+        ctx.stroke();
+        ctx.rotate(-spin * 2.1);
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s * 1.15, s * 0.42, Math.PI / 2, 0, TWO_PI);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#f5d0fe";
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.45); ctx.lineTo(s * 0.45, 0); ctx.lineTo(0, s * 0.45); ctx.lineTo(-s * 0.45, 0);
+        ctx.closePath();
+        ctx.fill();
       } else if (d.type === "bomber") {
-        // Mine Layer: wide armored hexagonal ordnance gunship
+        // MORTAR: Rotating 3-petal industrial orb with glowing amber ordnance pods
+        ctx.save();
+        ctx.rotate(spin * 0.7);
+        ctx.fillStyle = "#14111c";
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
-        ctx.moveTo(s * 1.0, -s * 0.45);
-        ctx.lineTo(s * 1.0, s * 0.45);
-        ctx.lineTo(s * 0.15, s * 1.15);
-        ctx.lineTo(-s * 0.85, s * 0.85);
-        ctx.lineTo(-s * 0.85, -s * 0.85);
-        ctx.lineTo(s * 0.15, -s * 1.15);
-        ctx.closePath();
+        ctx.arc(0, 0, s * 0.66, 0, TWO_PI);
         ctx.fill();
         ctx.stroke();
-        // Glowing amber ordnance pods
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath();
-        ctx.arc(0, s * 0.65, 2.6, 0, TWO_PI);
-        ctx.arc(0, -s * 0.65, 2.6, 0, TWO_PI);
-        ctx.fill();
+        for (let k = 0; k < 3; k++) {
+          const a = (k / 3) * TWO_PI;
+          const px2 = Math.cos(a) * s * 0.92;
+          const py2 = Math.sin(a) * s * 0.92;
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(px2, py2, s * 0.28, 0, TWO_PI);
+          ctx.fill();
+        }
+        ctx.restore();
       } else if (d.type === "aegis") {
-        // Aegis Enforcer: heavy twin-hull command cruiser
+        // AEGIS: Hexagonal bastion with 3 orbiting armor plates when shielded
+        ctx.save();
+        ctx.rotate(spin * 0.45);
+        ctx.fillStyle = "#0c1628";
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(s * 1.2, -s * 0.28);
-        ctx.lineTo(s * 1.2, s * 0.28);
-        ctx.lineTo(s * 0.45, s * 0.95);
-        ctx.lineTo(-s * 0.95, s * 0.95);
-        ctx.lineTo(-s * 0.65, s * 0.35);
-        ctx.lineTo(-s * 0.65, -s * 0.35);
-        ctx.lineTo(-s * 0.95, -s * 0.95);
-        ctx.lineTo(s * 0.45, -s * 0.95);
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * TWO_PI;
+          if (k === 0) ctx.moveTo(Math.cos(a) * s * 0.95, Math.sin(a) * s * 0.95);
+          else ctx.lineTo(Math.cos(a) * s * 0.95, Math.sin(a) * s * 0.95);
+        }
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        if (d.hp > 1) {
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = "round";
+          for (let k = 0; k < 3; k++) {
+            const a = (k / 3) * TWO_PI;
+            ctx.beginPath();
+            ctx.arc(0, 0, s * 1.38, a - 0.45, a + 0.45);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+        ctx.fillStyle = d.hp > 1 ? "#38bdf8" : "#fb7185";
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 0.34, 0, TWO_PI);
+        ctx.fill();
+      } else if (d.type === "siphon") {
+        // SIPHON: Pulsing crimson vortex hourglass construct
+        ctx.save();
+        ctx.rotate(spin * 0.9);
+        ctx.fillStyle = "#200913";
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.85, -s * 0.85);
+        ctx.lineTo(s * 0.85, -s * 0.85);
+        ctx.lineTo(-s * 0.85, s * 0.85);
+        ctx.lineTo(s * 0.85, s * 0.85);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#fda4af";
+        ctx.beginPath();
+        ctx.arc(0, 0, s * (0.28 + 0.08 * Math.sin(bgTime * 12)), 0, TWO_PI);
+        ctx.fill();
+      } else if (d.type === "splitter") {
+        // SPLITTER: Twin bonded plasma cells orbiting each other
+        ctx.save();
+        ctx.rotate(spin * 1.2);
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.58, 0);
+        ctx.lineTo(s * 0.58, 0);
+        ctx.stroke();
+        for (const ox of [-s * 0.58, s * 0.58]) {
+          ctx.fillStyle = strokeCol;
+          ctx.beginPath();
+          ctx.arc(ox, 0, s * 0.42, 0, TWO_PI);
+          ctx.fill();
+          ctx.fillStyle = "#ecfeff";
+          ctx.beginPath();
+          ctx.arc(ox, 0, s * 0.16, 0, TWO_PI);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (d.type === "spark") {
+        // MINI-SPARK: Fast glowing cyan shard
+        ctx.save();
+        ctx.rotate(spin * 1.8);
+        ctx.fillStyle = strokeCol;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.9); ctx.lineTo(s * 0.7, 0); ctx.lineTo(0, s * 0.9); ctx.lineTo(-s * 0.7, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
       } else {
-        // Interceptor Scout: classic swept delta wings
+        // STRIDER (Scout): Sleek split-crescent cyber-prism orb
+        ctx.save();
+        ctx.rotate(spin * 0.85);
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(0, 0, s * 1.02, -0.85, 0.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, s * 1.02, Math.PI - 0.85, Math.PI + 0.85); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#081b16";
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.moveTo(s * 1.25, 0);
-        ctx.lineTo(s * 0.2, s * 0.55);
-        ctx.lineTo(-s * 0.55, s * 1.25);
-        ctx.lineTo(-s * 0.95, s * 0.9);
-        ctx.lineTo(-s * 0.65, s * 0.35);
-        ctx.lineTo(-s * 0.85, 0);
-        ctx.lineTo(-s * 0.65, -s * 0.35);
-        ctx.lineTo(-s * 0.95, -s * 0.9);
-        ctx.lineTo(-s * 0.55, -s * 1.25);
-        ctx.lineTo(s * 0.2, -s * 0.55);
+        ctx.moveTo(0, -s * 0.62); ctx.lineTo(s * 0.62, 0); ctx.lineTo(0, s * 0.62); ctx.lineTo(-s * 0.62, 0);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#a7f3d0";
+        ctx.fillStyle = "#ecfdf5";
         ctx.beginPath();
-        ctx.arc(-s * 0.55, s * 1.2, 2.2, 0, TWO_PI);
-        ctx.arc(-s * 0.55, -s * 1.2, 2.2, 0, TWO_PI);
+        ctx.arc(0, 0, s * 0.22, 0, TWO_PI);
         ctx.fill();
       }
-
-      // Armored cockpit canopy & pulsing AI sensor eye
-      const eyeColor = d.type === "aegis" && d.hp === 1 ? "#fb7185" : evading ? "#fb7185" : cfg.color;
-      ctx.fillStyle = eyeColor;
-      ctx.shadowColor = eyeColor;
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.ellipse(s * 0.28, 0, s * 0.38, s * 0.2, 0, 0, TWO_PI);
-      ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.shadowBlur = 0;
-      ctx.beginPath();
-      ctx.arc(s * 0.42, 0, s * 0.11, 0, TWO_PI);
-      ctx.fill();
       ctx.restore();
     }
 
