@@ -3155,9 +3155,9 @@
     cx = width / 2;
     cy = height / 2;
     const minDim = Math.min(width, height);
-    outerRadius = Math.max(106, Math.min(minDim * 0.36, 212));
-    innerRadius = outerRadius * 0.62;
-    playerSize = Math.max(9, Math.min(minDim * 0.024, 13));
+    outerRadius = Math.max(122, Math.min(minDim * 0.415, 252));
+    innerRadius = outerRadius * 0.59;
+    playerSize = Math.max(10, Math.min(minDim * 0.025, 14));
   }
 
   // --- Game State ---
@@ -6304,30 +6304,48 @@
   // --- Render Loop ---
   function drawRing(radius, active, sector) {
     ctx.save();
+    // Subtle dark rail backing so both playable orbits pop cleanly off any background
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, TWO_PI);
+    ctx.lineWidth = active ? 8 : 5.5;
+    ctx.strokeStyle = "rgba(2, 6, 23, 0.52)";
+    ctx.stroke();
+
     if (active) {
-      // Soft additive outer glow pass for luminous active ring
+      // Vivid additive outer neon bloom for the active playable orbit
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, TWO_PI);
-      ctx.lineWidth = 7;
+      ctx.lineWidth = 11;
       ctx.strokeStyle =
         overdriveTimer > 0
-          ? `hsla(${hueShift}, 95%, 65%, 0.22)`
-          : `rgba(${sector.accentRgb}, ${0.14 + audioBass * 0.1})`;
+          ? `hsla(${hueShift}, 95%, 65%, 0.3)`
+          : `rgba(${sector.accentRgb}, ${0.22 + audioBass * 0.14})`;
       ctx.stroke();
       ctx.restore();
     }
+
+    // Primary high-contrast playable orbit rail
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, TWO_PI);
-    ctx.lineWidth = active ? 2.6 : 1.4;
+    ctx.lineWidth = active ? 4.2 : 2.8;
     ctx.strokeStyle =
       overdriveTimer > 0 && active
-        ? `hsla(${hueShift}, 95%, 68%, 0.72)`
+        ? `hsla(${hueShift}, 95%, 70%, 0.94)`
         : active
-        ? `rgba(${sector.accentRgb}, 0.56)`
-        : "rgba(148, 163, 184, 0.18)";
+        ? `rgba(${sector.accentRgb}, 0.92)`
+        : "rgba(186, 230, 253, 0.42)";
     ctx.stroke();
+
+    // Crisp inner specular highlight on the active orbit
+    if (active) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, TWO_PI);
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -6372,20 +6390,9 @@
       drawMoodCloud(cx - width * 0.22, cy - height * 0.22, maxStarR * 0.95, "192, 132, 252", 0.09 + mid * 0.04);
       drawMoodCloud(cx + width * 0.24, cy + height * 0.26, maxStarR * 0.9, "244, 114, 182", 0.08 + bass * 0.04);
     } else if (biome === 3) {
-      // 3: Lunar Eclipse Halo (serene silver-blue moonlight corona far behind arena)
-      drawMoodCloud(cx, cy, outerRadius * 2.1, "148, 163, 184", 0.07 + bass * 0.04);
-      ctx.save();
-      ctx.strokeStyle = `rgba(203, 213, 225, ${0.08 + bass * 0.06})`;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerRadius * (1.58 + bass * 0.04), 0, TWO_PI);
-      ctx.stroke();
-      ctx.strokeStyle = `rgba(125, 211, 252, ${0.05 + mid * 0.04})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerRadius * 1.92, 0, TWO_PI);
-      ctx.stroke();
-      ctx.restore();
+      // 3: Lunar Eclipse Mist (serene silver-blue moonlight clouds — zero extra rings)
+      drawMoodCloud(cx - width * 0.18, cy - height * 0.16, maxStarR * 0.95, "148, 163, 184", 0.09 + bass * 0.05);
+      drawMoodCloud(cx + width * 0.2, cy + height * 0.2, maxStarR * 0.85, "125, 211, 252", 0.07 + mid * 0.04);
     } else if (biome === 4) {
       // 4: Obsidian Amber Bokeh (smoky charcoal with soft warm amber embers)
       drawMoodCloud(cx, height * 0.92, maxStarR * 0.95, "217, 119, 6", 0.09 + bass * 0.04);
@@ -6403,19 +6410,9 @@
       }
       ctx.restore();
     } else if (biome === 5) {
-      // 5: Deep Ocean Abyss (tranquil midnight teal slow concentric ripples)
+      // 5: Deep Ocean Abyss (tranquil midnight teal drifting caustic waves — zero extra rings)
       drawMoodCloud(cx, cy, maxStarR * 0.95, "14, 116, 144", 0.09 + bass * 0.04);
-      ctx.save();
-      for (let i = 0; i < 3; i++) {
-        const ph = (slowT * 0.45 + i / 3) % 1;
-        const rr = outerRadius * 1.15 + ph * maxStarR * 0.72;
-        ctx.strokeStyle = `rgba(56, 189, 248, ${Math.sin(ph * Math.PI) * (0.06 + mid * 0.04)})`;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rr, 0, TWO_PI);
-        ctx.stroke();
-      }
-      ctx.restore();
+      drawMoodCloud(cx + Math.cos(slowT * 0.5) * width * 0.26, height * 0.84, maxStarR * 0.82, "56, 189, 248", 0.07 + mid * 0.04);
     } else if (biome === 6) {
       // 6: Velvet Lavender Drift (dreamy muted lavender & dusk magenta silk mist)
       drawMoodCloud(cx + Math.cos(slowT * 0.5) * width * 0.25, cy - height * 0.24, maxStarR * 0.92, "167, 139, 250", 0.09 + mid * 0.04);
@@ -6466,24 +6463,9 @@
       ctx.restore();
     }
 
-    // Whisper-soft Audio-Reactive Radial Spectrum Halo (kept subtle behind outer ring)
-    if (audioEnergy > 0.02) {
-      ctx.save();
-      const bars = 32;
-      const baseR = outerRadius * 1.2;
-      ctx.strokeStyle = `rgba(${sector.accentRgb}, ${0.07 + audioEnergy * 0.1})`;
-      ctx.lineWidth = 1.6;
-      ctx.lineCap = "round";
-      for (let i = 0; i < bars; i++) {
-        const ang = (i / bars) * TWO_PI + bgTime * 0.08;
-        const amp = audioSpectrum[i] || 0;
-        const len = 3 + amp * (14 + bass * 10);
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(ang) * baseR, cy + Math.sin(ang) * baseR);
-        ctx.lineTo(cx + Math.cos(ang) * (baseR + len), cy + Math.sin(ang) * (baseR + len));
-        ctx.stroke();
-      }
-      ctx.restore();
+    // Soft ambient audio-reactive nebula pulse (no extra ring around the playable orbits)
+    if (audioEnergy > 0.03) {
+      drawMoodCloud(cx, cy, maxStarR * 0.95, sector.accentRgb, Math.min(0.11, audioEnergy * 0.085));
     }
 
     // Calm, delicate distant starfield (kept low-opacity so hazards pop cleanly)
@@ -6911,23 +6893,33 @@
       const c0 = CHROMA_COLORS[0];
       const c1 = CHROMA_COLORS[1];
       ctx.save();
+      // Subtle dark rail backing for both Chroma playable orbits
+      ctx.lineWidth = 7.5;
+      ctx.strokeStyle = "rgba(2, 6, 23, 0.52)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerRadius, 0, TWO_PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerRadius, 0, TWO_PI);
+      ctx.stroke();
+
       // Inner Ring: SOLID + ◆
       ctx.setLineDash([]);
       ctx.beginPath();
       ctx.arc(cx, cy, innerRadius, 0, TWO_PI);
-      ctx.lineWidth = player.lane === 0 ? 3.6 : 1.8;
-      ctx.strokeStyle = player.lane === 0 ? c0.hex : `rgba(${c0.rgb}, 0.38)`;
-      if (player.lane === 0) { ctx.shadowColor = c0.hex; ctx.shadowBlur = 14; }
+      ctx.lineWidth = player.lane === 0 ? 4.4 : 2.8;
+      ctx.strokeStyle = player.lane === 0 ? c0.hex : `rgba(${c0.rgb}, 0.54)`;
+      if (player.lane === 0) { ctx.shadowColor = c0.hex; ctx.shadowBlur = 18; }
       ctx.stroke();
 
       // Outer Ring: DASHED + ▲
-      ctx.setLineDash([12, 7]);
+      ctx.setLineDash([14, 7]);
       ctx.beginPath();
       ctx.arc(cx, cy, outerRadius, 0, TWO_PI);
-      ctx.lineWidth = player.lane === 1 ? 3.6 : 1.8;
-      ctx.strokeStyle = player.lane === 1 ? c1.hex : `rgba(${c1.rgb}, 0.38)`;
+      ctx.lineWidth = player.lane === 1 ? 4.4 : 2.8;
+      ctx.strokeStyle = player.lane === 1 ? c1.hex : `rgba(${c1.rgb}, 0.54)`;
       ctx.shadowColor = c1.hex;
-      ctx.shadowBlur = player.lane === 1 ? 14 : 0;
+      ctx.shadowBlur = player.lane === 1 ? 18 : 0;
       ctx.stroke();
       ctx.setLineDash([]);
 
