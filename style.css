@@ -1909,19 +1909,105 @@ button:focus-visible,
   transform: scale(0.96);
 }
 
-/* --- Dynamic Mode-Matched Cockpit Card Themes (Main Menu + Campaign Map) --- */
-#startOverlay .card,
-#campaignOverlay .card {
+/* --- Dynamic Mode-Matched Cockpit Card Themes & 6 Custom-Illustrated Scenes --- */
+#startOverlay .card.has-mode-scene,
+#campaignOverlay .card.has-mode-scene {
+  position: relative;
+  overflow-x: hidden;
+  isolation: isolate;
   transition:
     background 0.36s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.36s ease,
     box-shadow 0.36s ease;
 }
 
+.card.has-mode-scene > *:not(.card-bg-scene) {
+  position: relative;
+  z-index: 2;
+}
+
+.card-bg-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* Readability glass scrim so mode art glows vividly while text stays razor-sharp */
+.card-bg-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 11, 24, 0.24) 0%,
+    rgba(6, 11, 24, 0.56) 44%,
+    rgba(6, 11, 24, 0.88) 82%,
+    rgba(6, 11, 24, 0.96) 100%
+  );
+  z-index: 2;
+}
+
+.mode-scene-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 0.42s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+/* Show matching illustrated scene per active mode */
+#startOverlay[data-active-mode="campaign"] .scene-campaign,
+#startOverlay[data-active-mode="classic"] .scene-classic,
+#startOverlay[data-active-mode="titan"] .scene-titan,
+#startOverlay[data-active-mode="chroma"] .scene-chroma,
+#startOverlay[data-active-mode="dual"] .scene-dual,
+#startOverlay[data-active-mode="hunter"] .scene-hunter,
+#campaignOverlay[data-active-cmode="classic"] .scene-classic,
+#campaignOverlay[data-active-cmode="titan"] .scene-titan,
+#campaignOverlay[data-active-cmode="chroma"] .scene-chroma,
+#campaignOverlay[data-active-cmode="dual"] .scene-dual,
+#campaignOverlay[data-active-cmode="hunter"] .scene-hunter {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes sceneSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sceneRadarSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes scenePulseGlow {
+  0%, 100% { opacity: 0.78; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.035); }
+}
+
+.scene-rot-slow {
+  animation: sceneSpinSlow 36s linear infinite;
+}
+
+.scene-radar-sweep {
+  animation: sceneRadarSweep 5.5s linear infinite;
+}
+
+.scene-pulse {
+  animation: scenePulseGlow 4.2s ease-in-out infinite;
+}
+
 #startOverlay[data-active-mode="campaign"] .card {
-  border-color: rgba(253, 224, 71, 0.45);
-  background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.16), rgba(11, 19, 38, 0.96) 62%);
-  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 36px rgba(250, 204, 21, 0.18);
+  border-color: rgba(253, 224, 71, 0.5);
+  background: linear-gradient(180deg, rgba(16, 22, 42, 0.96), rgba(8, 13, 26, 0.98));
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.34), 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 42px rgba(250, 204, 21, 0.2);
 }
 #startOverlay[data-active-mode="campaign"] .primary-btn {
   background: linear-gradient(135deg, #fde047, #f59e0b);
@@ -1931,9 +2017,9 @@ button:focus-visible,
 
 #startOverlay[data-active-mode="classic"] .card,
 #campaignOverlay[data-active-cmode="classic"] .card {
-  border-color: rgba(56, 189, 248, 0.48);
-  background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18), rgba(9, 18, 36, 0.96) 62%);
-  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.25), 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 36px rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.52);
+  background: linear-gradient(180deg, rgba(9, 20, 40, 0.96), rgba(6, 13, 28, 0.98));
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.3), 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 42px rgba(56, 189, 248, 0.22);
 }
 #startOverlay[data-active-mode="classic"] .primary-btn {
   background: linear-gradient(135deg, #38bdf8, #0ea5e9);
@@ -1942,9 +2028,9 @@ button:focus-visible,
 
 #startOverlay[data-active-mode="titan"] .card,
 #campaignOverlay[data-active-cmode="titan"] .card {
-  border-color: rgba(244, 63, 94, 0.54);
-  background: radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.22), rgba(24, 9, 18, 0.96) 62%);
-  box-shadow: inset 0 1px 0 rgba(253, 164, 175, 0.26), 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 40px rgba(244, 63, 94, 0.24);
+  border-color: rgba(244, 63, 94, 0.58);
+  background: linear-gradient(180deg, rgba(28, 9, 19, 0.96), rgba(14, 5, 11, 0.98));
+  box-shadow: inset 0 1px 0 rgba(253, 164, 175, 0.3), 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 46px rgba(244, 63, 94, 0.28);
 }
 #startOverlay[data-active-mode="titan"] .primary-btn {
   background: linear-gradient(135deg, #fb7185, #e11d48);
@@ -1955,10 +2041,9 @@ button:focus-visible,
 
 #startOverlay[data-active-mode="chroma"] .card,
 #campaignOverlay[data-active-cmode="chroma"] .card {
-  border-color: rgba(244, 114, 182, 0.5);
-  background: radial-gradient(circle at 22% 0%, rgba(34, 211, 238, 0.18), transparent 52%),
-    radial-gradient(circle at 82% 0%, rgba(244, 114, 182, 0.2), rgba(14, 13, 34, 0.96) 62%);
-  box-shadow: inset 0 1px 0 rgba(249, 168, 212, 0.25), 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 38px rgba(244, 114, 182, 0.22);
+  border-color: rgba(244, 114, 182, 0.54);
+  background: linear-gradient(180deg, rgba(16, 13, 38, 0.96), rgba(9, 8, 22, 0.98));
+  box-shadow: inset 0 1px 0 rgba(249, 168, 212, 0.3), 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 44px rgba(244, 114, 182, 0.24);
 }
 #startOverlay[data-active-mode="chroma"] .primary-btn {
   background: linear-gradient(135deg, #22d3ee, #f472b6);
@@ -1969,9 +2054,9 @@ button:focus-visible,
 
 #startOverlay[data-active-mode="dual"] .card,
 #campaignOverlay[data-active-cmode="dual"] .card {
-  border-color: rgba(192, 132, 252, 0.52);
-  background: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.22), rgba(16, 12, 36, 0.96) 62%);
-  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.26), 0 24px 64px rgba(0, 0, 0, 0.66), 0 0 38px rgba(192, 132, 252, 0.24);
+  border-color: rgba(192, 132, 252, 0.56);
+  background: linear-gradient(180deg, rgba(18, 12, 40, 0.96), rgba(9, 7, 24, 0.98));
+  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.3), 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 44px rgba(192, 132, 252, 0.26);
 }
 #startOverlay[data-active-mode="dual"] .primary-btn {
   background: linear-gradient(135deg, #818cf8, #e879f9);
@@ -1982,9 +2067,9 @@ button:focus-visible,
 
 #startOverlay[data-active-mode="hunter"] .card,
 #campaignOverlay[data-active-cmode="hunter"] .card {
-  border-color: rgba(74, 222, 128, 0.5);
-  background: radial-gradient(circle at 50% 0%, rgba(74, 222, 128, 0.18), rgba(8, 24, 22, 0.96) 62%);
-  box-shadow: inset 0 1px 0 rgba(187, 247, 208, 0.24), 0 24px 64px rgba(0, 0, 0, 0.66), 0 0 38px rgba(74, 222, 128, 0.22);
+  border-color: rgba(74, 222, 128, 0.54);
+  background: linear-gradient(180deg, rgba(7, 24, 20, 0.96), rgba(4, 13, 12, 0.98));
+  box-shadow: inset 0 1px 0 rgba(187, 247, 208, 0.28), 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 44px rgba(74, 222, 128, 0.24);
 }
 #startOverlay[data-active-mode="hunter"] .primary-btn {
   background: linear-gradient(135deg, #4ade80, #10b981);
