@@ -176,8 +176,8 @@
       id: "campaign",
       name: "CAMPAIGN",
       cta: "SELECT SECTOR",
-      desc: "Clear 15 short stages and earn up to 3 stars on each.",
-      cue: "HOW IT PLAYS: Tap / Click or press Space / ↑ ↓ to swap rings — dodge red, grab gold.",
+      desc: "Clear 50 escalating stages per mode and earn 3 stars on each.",
+      cue: "HOW IT PLAYS: Collect orbs (and rare 5× Super Orbs) to charge the meter & obliterate the core!",
       bestKey: "orbit_dodge_best_campaign_v1",
     },
     classic: {
@@ -222,32 +222,78 @@
     },
   };
 
-  // --- 15 Handcrafted Campaign Levels (3-Star Mastery across 10 Cosmic Biomes) ---
-  const CAMPAIGN_LEVELS = [
-    { id: 1, name: "FIRST LIGHT", biome: 0, sectorIdx: 0, duration: 26, speed: 1.78, spawnRate: 1.22, features: { flares: false, warpGates: false, pulseWaves: false, phantom: false }, isBoss: false, star3Text: "Collect 6 Orbs", star3Type: "orbs", star3Target: 6, dustReward: 30 },
-    { id: 2, name: "DRIFT CORRIDOR", biome: 6, sectorIdx: 0, duration: 30, speed: 1.98, spawnRate: 1.06, features: { flares: false, warpGates: true, pulseWaves: false, phantom: false }, isBoss: false, star3Text: "Collect 8 Orbs", star3Type: "orbs", star3Target: 8, dustReward: 35 },
-    { id: 3, name: "ION SURGE", biome: 1, sectorIdx: 1, duration: 32, speed: 2.15, spawnRate: 0.96, features: { flares: true, warpGates: true, pulseWaves: false, phantom: false }, isBoss: false, star3Text: "2 Close Calls", star3Type: "closeCalls", star3Target: 2, dustReward: 40 },
-    { id: 4, name: "SOLAR CORONA", biome: 3, sectorIdx: 1, duration: 34, speed: 2.4, spawnRate: 0.8, features: { flares: true, warpGates: true, pulseWaves: true, phantom: false }, isBoss: false, star3Text: "Collect 10 Orbs", star3Type: "orbs", star3Target: 10, dustReward: 45 },
-    { id: 5, name: "TITAN MK.I", biome: 8, sectorIdx: 4, duration: 0, speed: 2.25, spawnRate: 1.0, features: { flares: true, warpGates: false, pulseWaves: true, phantom: false }, isBoss: true, bossName: "TITAN MK.I", bossHp: 100, star3Text: "Beat in under 45s", star3Type: "bossTime", star3Target: 45, dustReward: 70 },
-    { id: 6, name: "WARP VELOCITY", biome: 2, sectorIdx: 2, duration: 34, speed: 2.55, spawnRate: 0.78, features: { flares: false, warpGates: true, pulseWaves: true, phantom: false }, isBoss: false, star3Text: "3 Close Calls", star3Type: "closeCalls", star3Target: 3, dustReward: 50 },
-    { id: 7, name: "GRAVITY RIFT", biome: 9, sectorIdx: 2, duration: 36, speed: 2.65, spawnRate: 0.74, features: { flares: true, warpGates: true, pulseWaves: true, phantom: false }, isBoss: false, star3Text: "Collect 12 Orbs", star3Type: "orbs", star3Target: 12, dustReward: 55 },
-    { id: 8, name: "PRISM PHANTOM", biome: 7, sectorIdx: 3, duration: 36, speed: 2.72, spawnRate: 0.72, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "3 Close Calls", star3Type: "closeCalls", star3Target: 3, dustReward: 60 },
-    { id: 9, name: "ECLIPSE BURN", biome: 3, sectorIdx: 6, duration: 38, speed: 2.82, spawnRate: 0.68, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "Collect 14 Orbs", star3Type: "orbs", star3Target: 14, dustReward: 65 },
-    { id: 10, name: "SOLAR LEVIATHAN", biome: 8, sectorIdx: 4, duration: 0, speed: 2.5, spawnRate: 0.88, features: { flares: true, warpGates: false, pulseWaves: true, phantom: true }, isBoss: true, bossName: "SOLAR LEVIATHAN", bossHp: 150, star3Text: "Beat in under 55s", star3Type: "bossTime", star3Target: 55, dustReward: 95 },
-    { id: 11, name: "CYBER TUNNEL", biome: 4, sectorIdx: 5, duration: 38, speed: 2.9, spawnRate: 0.65, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "4 Close Calls", star3Type: "closeCalls", star3Target: 4, dustReward: 70 },
-    { id: 12, name: "HYPER MATRIX", biome: 6, sectorIdx: 5, duration: 40, speed: 3.0, spawnRate: 0.62, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "Collect 15 Orbs", star3Type: "orbs", star3Target: 15, dustReward: 75 },
-    { id: 13, name: "VOID VORTEX", biome: 9, sectorIdx: 7, duration: 40, speed: 3.1, spawnRate: 0.6, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "5 Close Calls", star3Type: "closeCalls", star3Target: 5, dustReward: 85 },
-    { id: 14, name: "EVENT HORIZON", biome: 5, sectorIdx: 6, duration: 42, speed: 3.22, spawnRate: 0.57, features: { flares: true, warpGates: true, pulseWaves: true, phantom: true }, isBoss: false, star3Text: "Collect 16 Orbs", star3Type: "orbs", star3Target: 16, dustReward: 95 },
-    { id: 15, name: "OMEGA SINGULARITY", biome: 5, sectorIdx: 7, duration: 0, speed: 2.75, spawnRate: 0.78, features: { flares: true, warpGates: false, pulseWaves: true, phantom: true }, isBoss: true, bossName: "OMEGA SINGULARITY", bossHp: 200, star3Text: "Beat in under 65s", star3Type: "bossTime", star3Target: 65, dustReward: 150 },
+  // --- 50 Escalating Campaign Levels (Milestone Boss every 5th level across 10 Cosmic Biomes) ---
+  const CAMPAIGN_STAGE_NAMES = [
+    "FIRST LIGHT", "DRIFT CORRIDOR", "ION SURGE", "SOLAR CORONA", "TITAN MK.I",
+    "WARP VELOCITY", "GRAVITY RIFT", "PRISM PHANTOM", "ECLIPSE BURN", "SOLAR LEVIATHAN",
+    "CYBER TUNNEL", "HYPER MATRIX", "VOID VORTEX", "EVENT HORIZON", "OMEGA SINGULARITY",
+    "NEBULA DRIFT", "PULSE CANYON", "CRYSTAL BELT", "PLASMA WAKE", "ASTRAL TITAN",
+    "DARK CORRIDOR", "QUASAR ARC", "STELLAR RIFT", "NOVA CREST", "VOID REAPER",
+    "AURORA VEIL", "TACHYON RUN", "SHARD RING", "CORONA FLARE", "HYPERION CORE",
+    "ZERO HORIZON", "FLUX VECTOR", "PHOTON WELL", "ECLIPSE GATE", "NEBULA EMPEROR",
+    "AETHER SPIRAL", "VECTOR STORM", "PRISM NEXUS", "GRAVITY WELL", "QUANTUM SOVEREIGN",
+    "CYBER APEX", "VOID PULSE", "STARLIGHT EDGE", "CHRONO RIFT", "CHRONO COLOSSUS",
+    "OBSIDIAN RING", "SUPERNOVA ARC", "ASTRAL ZENITH", "SINGULARITY EDGE", "ETERNAL SINGULARITY",
   ];
+  const CAMPAIGN_BIOME_SEQ = [0, 6, 1, 3, 8, 2, 9, 7, 3, 8, 4, 6, 9, 5, 5];
+  const CAMPAIGN_LEVELS = CAMPAIGN_STAGE_NAMES.map((name, idx) => {
+    const id = idx + 1;
+    const isBoss = id % 5 === 0;
+    const tier = Math.floor((id - 1) / 5);
+    const biome = CAMPAIGN_BIOME_SEQ[idx % CAMPAIGN_BIOME_SEQ.length];
+    const sectorIdx = isBoss ? (tier % 2 === 0 ? 4 : 7) : Math.min(7, Math.floor((id - 1) / 6));
+    const orbGoal = Math.round(10 + id * 1.8);
+    const bossHp = 100 + tier * 42;
+    const speed = isBoss
+      ? Number(Math.min(3.85, 2.2 + tier * 0.17).toFixed(2))
+      : Number(Math.min(4.15, 1.78 + (id - 1) * 0.048).toFixed(2));
+    const spawnRate = isBoss
+      ? Number(Math.max(0.42, 1.0 - tier * 0.058).toFixed(2))
+      : Number(Math.max(0.36, 1.18 - (id - 1) * 0.017).toFixed(2));
+    const star3Target = isBoss
+      ? Math.max(38, 45 + tier * 5)
+      : id % 2 === 1
+      ? Math.min(12, 2 + Math.floor(id / 5))
+      : Math.max(24, 34 + Math.floor(id * 0.7));
+    const star3Type = isBoss ? "bossTime" : id % 2 === 1 ? "closeCalls" : "clearTime";
+    const star3Text = isBoss
+      ? `Beat in under ${star3Target}s`
+      : star3Type === "closeCalls"
+      ? `${star3Target} Close Calls`
+      : `Clear in under ${star3Target}s`;
+    const dustReward = (isBoss ? 120 : 45) + id * (isBoss ? 22 : 10);
+    return {
+      id,
+      name,
+      biome,
+      sectorIdx,
+      orbGoal,
+      speed,
+      spawnRate,
+      features: {
+        flares: id >= 3,
+        warpGates: !isBoss && id >= 2,
+        pulseWaves: id >= 4,
+        phantom: id >= 8,
+      },
+      isBoss,
+      isMilestone: isBoss,
+      bossName: isBoss ? name : undefined,
+      bossHp: isBoss ? bossHp : undefined,
+      star3Text,
+      star3Type,
+      star3Target,
+      dustReward,
+    };
+  });
 
   // --- 12 Permanent Achievement Trophies ---
   const TROPHIES = [
-    { id: "first_clear", icon: "🌟", name: "First Light", desc: "Clear Campaign Sector 1", reward: 25 },
-    { id: "flawless", icon: "💎", name: "Untouchable", desc: "Earn 3 Stars on any Campaign Sector", reward: 35 },
+    { id: "first_clear", icon: "🌟", name: "First Light", desc: "Clear Campaign Level 1", reward: 25 },
+    { id: "flawless", icon: "💎", name: "Untouchable", desc: "Earn 3 Stars on any Campaign Level", reward: 35 },
     { id: "star_15", icon: "🌠", name: "Star Seeker", desc: "Earn 15 total Campaign Stars", reward: 50 },
-    { id: "campaign_done", icon: "👑", name: "Singularity Conqueror", desc: "Defeat Sector 15: Omega Singularity", reward: 120 },
-    { id: "star_45", icon: "🏆", name: "Galactic Legend", desc: "Earn all 45 Campaign Stars", reward: 200 },
+    { id: "campaign_done", icon: "👑", name: "Singularity Conqueror", desc: "Defeat Level 50: Eternal Singularity", reward: 500 },
+    { id: "star_45", icon: "🏆", name: "Galactic Legend", desc: "Earn 150 total Campaign Stars", reward: 800 },
     { id: "titan_slayer", icon: "☠️", name: "Titan Slayer", desc: "Defeat a Titan Boss", reward: 40 },
     { id: "titan_3", icon: "⚔️", name: "Godslayer", desc: "Defeat 3 Titans in one Titan Slayer run", reward: 75 },
     { id: "chroma_20", icon: "◈", name: "Chroma Master", desc: "Shatter 20 walls in one Chroma run", reward: 50 },
@@ -426,38 +472,38 @@
     },
   ];
 
-  // --- Permanent Upgrades (Long-Term High-End Progression Pricing) ---
+  // --- Permanent Upgrades (Prestige Long-Term Hangar Economy) ---
   const UPGRADE_DEFS = [
     {
       id: "fever",
       name: "Overdrive Core",
       desc: "+14% faster Overdrive charge per level",
-      baseCost: 500,
-      stepCost: 650,
+      baseCost: 2500,
+      stepCost: 4000,
       max: 5,
     },
     {
       id: "duration",
       name: "Chrono Cell",
       desc: "+0.9s longer Slow-Mo, Magnet, Echo & Overdrive",
-      baseCost: 650,
-      stepCost: 850,
+      baseCost: 3500,
+      stepCost: 5500,
       max: 5,
     },
     {
       id: "greed",
       name: "Stardust Greed",
       desc: "+20% chance for bonus 2x Stardust drops",
-      baseCost: 800,
-      stepCost: 1000,
+      baseCost: 5000,
+      stepCost: 7500,
       max: 5,
     },
     {
       id: "shield",
       name: "Aegis Protocol",
       desc: "Lv1: Start with Shield · Lv2+: Auto-regen Shield",
-      baseCost: 1000,
-      stepCost: 1250,
+      baseCost: 7500,
+      stepCost: 10000,
       max: 5,
     },
   ];
@@ -493,11 +539,11 @@
 
   const SKINS = [
     { id: "default", name: "Pulse", cost: 0, icon: "●", color: "#38bdf8" },
-    { id: "comet", name: "Comet", cost: 1200, icon: "◆", color: "#fb923c" },
-    { id: "ring", name: "Halo", cost: 2500, icon: "◎", color: "#2dd4bf" },
-    { id: "star", name: "Nova", cost: 4500, icon: "✦", color: "#fde047" },
-    { id: "prism", name: "Prism", cost: 7500, icon: "◈", color: "#e879f9" },
-    { id: "hex", name: "Cyber Hex", cost: 12000, icon: "⬡", color: "#4ade80" },
+    { id: "comet", name: "Comet", cost: 8000, icon: "◆", color: "#fb923c" },
+    { id: "ring", name: "Halo", cost: 18000, icon: "◎", color: "#2dd4bf" },
+    { id: "star", name: "Nova", cost: 35000, icon: "✦", color: "#fde047" },
+    { id: "prism", name: "Prism", cost: 65000, icon: "◈", color: "#e879f9" },
+    { id: "hex", name: "Cyber Hex", cost: 120000, icon: "⬡", color: "#4ade80" },
   ];
 
   const CORE_SKINS = [
@@ -511,35 +557,35 @@
     {
       id: "solar",
       name: "Solar Star",
-      cost: 1800,
+      cost: 12000,
       color: "#fb923c",
       svg: '<svg class="core-skin-svg" viewBox="0 0 36 36" fill="none"><path d="M18 3L21 10L29 7L26 15L33 18L26 21L29 29L21 26L18 33L15 26L7 29L10 21L3 18L10 15L7 7L15 10Z" fill="#ea580c" fill-opacity="0.35" stroke="#fb923c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="18" r="8" fill="#fb923c"/><circle cx="18" cy="18" r="4.2" fill="#fef08a"/></svg>',
     },
     {
       id: "blackhole",
       name: "Event Horizon",
-      cost: 3600,
+      cost: 28000,
       color: "#a855f7",
       svg: '<svg class="core-skin-svg" viewBox="0 0 36 36" fill="none"><ellipse cx="18" cy="18" rx="15" ry="6.5" transform="rotate(-22 18 18)" stroke="#fde047" stroke-width="1.8"/><circle cx="18" cy="18" r="8.5" fill="#05030a" stroke="#c084fc" stroke-width="2"/><circle cx="18" cy="18" r="6.2" fill="#000000"/></svg>',
     },
     {
       id: "cyber",
       name: "Cyber Eye",
-      cost: 6500,
+      cost: 55000,
       color: "#4ade80",
       svg: '<svg class="core-skin-svg" viewBox="0 0 36 36" fill="none"><polygon points="18,4 30,11 30,25 18,32 6,25 6,11" fill="#052e16" stroke="#4ade80" stroke-width="1.8"/><circle cx="18" cy="18" r="6.8" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="4 2.5"/><circle cx="18" cy="18" r="3.2" fill="#4ade80"/><circle cx="19.2" cy="16.8" r="1.2" fill="#ffffff"/></svg>',
     },
     {
       id: "prism",
       name: "Prism Crystal",
-      cost: 10500,
+      cost: 95000,
       color: "#e879f9",
       svg: '<svg class="core-skin-svg" viewBox="0 0 36 36" fill="none"><polygon points="18,3 31,18 18,33 5,18" fill="#c026d3" fill-opacity="0.28" stroke="#e879f9" stroke-width="1.8"/><polygon points="18,8 25,18 18,28 11,18" fill="#22d3ee" fill-opacity="0.38" stroke="#67e8f9" stroke-width="1.4"/><circle cx="18" cy="18" r="2.8" fill="#ffffff"/></svg>',
     },
     {
       id: "omega",
       name: "Omega Nova",
-      cost: 16000,
+      cost: 175000,
       color: "#f43f5e",
       svg: '<svg class="core-skin-svg" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="13.5" stroke="#f43f5e" stroke-width="1.7" stroke-dasharray="6 3"/><path d="M18 5L21.5 14.5L31 18L21.5 21.5L18 31L14.5 21.5L5 18L14.5 14.5Z" fill="#f43f5e" fill-opacity="0.4" stroke="#fde047" stroke-width="1.5"/><circle cx="18" cy="18" r="4" fill="#fef08a"/></svg>',
     },
@@ -739,63 +785,68 @@
 
   function getCampaignLevelConfig(modeId, lvl) {
     const n = lvl.id;
+    const isMilestone = n % 5 === 0;
     if (modeId === "titan") {
+      const hp = 90 + n * 18 + (isMilestone ? 45 : 0);
       return {
         goalType: "boss",
-        bossHp: 85 + n * 24,
+        isMilestone,
+        bossHp: hp,
         bossName: `${TITAN_NAMES[(n - 1) % TITAN_NAMES.length]} L${n}`,
-        speed: 1.92 + (n - 1) * 0.085,
-        spawnRate: Math.max(0.54, 1.18 - (n - 1) * 0.045),
-        subtitle: `TITAN LVL ${n} · Defeat ${85 + n * 24} HP Boss`,
+        speed: Math.min(3.9, 1.92 + (n - 1) * 0.042),
+        spawnRate: Math.max(0.42, 1.16 - (n - 1) * 0.015),
+        subtitle: `${isMilestone ? "★ MILESTONE " : ""}TITAN L${n} · ${hp} HP`,
         targetLabel: "BOSS HP",
-        target: 85 + n * 24,
+        target: hp,
       };
     }
     if (modeId === "chroma") {
-      const targetWalls = 8 + n * 3;
+      const targetWalls = 8 + Math.round(n * 1.8) + (isMilestone ? 5 : 0);
       return {
         goalType: "chroma",
+        isMilestone,
         target: targetWalls,
-        speed: 1.95 + (n - 1) * 0.095,
-        spawnRate: Math.max(0.52, 1.28 - (n - 1) * 0.052),
-        subtitle: `CHROMA LVL ${n} · Shatter ${targetWalls} Walls`,
+        speed: Math.min(4.05, 1.95 + (n - 1) * 0.045),
+        spawnRate: Math.max(0.4, 1.24 - (n - 1) * 0.017),
+        subtitle: `${isMilestone ? "★ MILESTONE " : ""}CHROMA L${n} · Shatter ${targetWalls}`,
         targetLabel: "WALLS",
       };
     }
     if (modeId === "dual") {
-      const dur = 22 + n * 2;
+      const orbTarget = Math.round(10 + n * 1.7) + (isMilestone ? 6 : 0);
       return {
-        goalType: "survive",
-        duration: dur,
-        target: dur,
-        speed: 1.68 + (n - 1) * 0.085,
-        spawnRate: Math.max(0.62, 1.32 - (n - 1) * 0.048),
-        subtitle: `DUAL-CORE LVL ${n} · Survive ${dur}s`,
-        targetLabel: "TIME",
+        goalType: "orbs",
+        isMilestone,
+        target: orbTarget,
+        speed: Math.min(3.8, 1.68 + (n - 1) * 0.042),
+        spawnRate: Math.max(0.46, 1.28 - (n - 1) * 0.016),
+        subtitle: `${isMilestone ? "★ MILESTONE " : ""}DUAL L${n} · Collect ${orbTarget} Orbs`,
+        targetLabel: "ORBS",
       };
     }
     if (modeId === "hunter") {
-      const targetKills = 5 + n * 2;
+      const targetKills = 5 + Math.round(n * 1.2) + (isMilestone ? 4 : 0);
       return {
         goalType: "hunter",
+        isMilestone,
         target: targetKills,
-        speed: 2.3 + (n - 1) * 0.085,
-        spawnRate: Math.max(0.55, 1.1 - (n - 1) * 0.04),
-        subtitle: `HUNTER LVL ${n} · Destroy ${targetKills} Drones`,
+        speed: Math.min(4.1, 2.3 + (n - 1) * 0.038),
+        spawnRate: Math.max(0.42, 1.08 - (n - 1) * 0.014),
+        subtitle: `${isMilestone ? "★ MILESTONE " : ""}HUNTER L${n} · ${targetKills} Drones`,
         targetLabel: "DRONES",
       };
     }
-    // Classic Campaign
+    // Classic Campaign (Orbs fill the meter; every 5th level is a Milestone Boss)
     return {
-      goalType: lvl.isBoss ? "boss" : "survive",
-      duration: lvl.duration,
+      goalType: lvl.isBoss ? "boss" : "orbs",
+      isMilestone,
       bossHp: lvl.bossHp || 100,
       bossName: lvl.bossName || "TITAN MK.I",
-      target: lvl.isBoss ? (lvl.bossHp || 100) : lvl.duration,
+      target: lvl.isBoss ? (lvl.bossHp || 100) : lvl.orbGoal,
       speed: lvl.speed,
       spawnRate: lvl.spawnRate,
-      subtitle: lvl.isBoss ? `BOSS · ${lvl.bossName}` : `CLASSIC LVL ${n} · Survive ${lvl.duration}s`,
-      targetLabel: lvl.isBoss ? "BOSS HP" : "TIME",
+      subtitle: lvl.isBoss ? `★ MILESTONE BOSS · ${lvl.bossName}` : `CLASSIC L${n} · Collect ${lvl.orbGoal} Orbs`,
+      targetLabel: lvl.isBoss ? "BOSS HP" : "ORBS",
     };
   }
 
@@ -856,16 +907,17 @@
     const modeStars = getTotalCampaignStars(campaignPlayMode);
     campaignTotalStarsEl.textContent = String(modeStars);
     const modeLabel = MODES[campaignPlayMode]?.name || campaignPlayMode.toUpperCase();
-    campaignModeSubEl.textContent = `${modeLabel} · Clear Levels 1–15 (difficulty ramps every level!)`;
+    campaignModeSubEl.textContent = `${modeLabel} · 50 Escalating Levels · Milestone every 5th stage!`;
 
     campaignGridEl.innerHTML = CAMPAIGN_LEVELS.map((lvl, idx) => {
       const locked = lvl.id > md.unlocked;
       const stars = Number(md.stars[lvl.id] || 0);
-      const isBossTile = campaignPlayMode === "titan" || (campaignPlayMode === "classic" && lvl.isBoss);
+      const isMilestone = lvl.id % 5 === 0;
+      const isBossTile = campaignPlayMode === "titan" || (campaignPlayMode === "classic" && isMilestone);
       const cfg = getCampaignLevelConfig(campaignPlayMode, lvl);
       const cls = [
         "level-tile",
-        isBossTile ? "boss" : "",
+        isBossTile ? "boss" : isMilestone ? "milestone" : "",
         locked ? "locked" : stars >= 3 ? "perfect" : stars > 0 ? "cleared" : "",
       ]
         .filter(Boolean)
@@ -875,17 +927,18 @@
         : "★".repeat(stars) + `<span class="dim">${"★".repeat(3 - stars)}</span>`;
       const tileSub =
         campaignPlayMode === "classic"
-          ? lvl.name
+          ? isMilestone ? lvl.name : `${cfg.target} ORBS`
           : campaignPlayMode === "titan"
           ? `${cfg.bossHp} HP`
           : campaignPlayMode === "chroma"
           ? `${cfg.target} WALLS`
           : campaignPlayMode === "hunter"
           ? `${cfg.target} DRONES`
-          : `${cfg.duration}s DUAL`;
+          : `${cfg.target} ORBS`;
+      const prefix = isBossTile ? "☠ " : isMilestone ? "★ " : "";
       return `
         <button class="${cls}" data-level-idx="${idx}" type="button" ${locked ? "disabled" : ""}>
-          <span class="level-num">${isBossTile ? "☠ " : ""}L${lvl.id}</span>
+          <span class="level-num">${prefix}L${lvl.id}</span>
           <span class="level-name">${tileSub}</span>
           <span class="level-stars">${starHtml}</span>
         </button>
@@ -971,7 +1024,7 @@
     shopDustEl.textContent = String(stardust);
     const r = getRankInfo(pilotXp);
     menuRankBadge.textContent = `LVL ${r.lvl} · ${r.title}`;
-    menuStarsBadge.textContent = `★ ${getTotalCampaignStars()}/45`;
+    menuStarsBadge.textContent = `★ ${getTotalCampaignStars()}/750`;
     menuTrophyCount.textContent = `${unlockedTrophies.length}/${TROPHIES.length}`;
     if (typeof syncRetentionBadges === "function") syncRetentionBadges();
   }
@@ -1356,7 +1409,7 @@
     startBtn.textContent = m.cta;
     scoreLabelEl.textContent = modeId === "campaign" ? "ORBS" : "SCORE";
     bestLabelEl.textContent = modeId === "campaign" ? "STARS" : "BEST";
-    bestEl.textContent = modeId === "campaign" ? `${getTotalCampaignStars()}/45` : String(getModeBest(modeId));
+    bestEl.textContent = modeId === "campaign" ? `${getTotalCampaignStars()}/750` : String(getModeBest(modeId));
     sectorPill.textContent = modeId === "classic" ? "S1 · NEON GENESIS" : m.name;
     if (typeof pickRandomTrack === "function") pickRandomTrack(false);
 
@@ -1407,7 +1460,7 @@
             <div class="upgrade-pips">${pips}</div>
           </div>
           <button class="upgrade-buy-btn ${maxed ? "maxed" : ""}" data-upgrade="${def.id}" type="button">
-            ${maxed ? "MAX" : `✦ ${cost}`}
+            ${maxed ? "MAX" : `✦ ${cost.toLocaleString()}`}
           </button>
         </div>
       `;
@@ -1446,7 +1499,7 @@
         ? `<span class="skin-status active">EQUIPPED</span>`
         : owned
         ? `<span class="skin-status">TAP TO EQUIP</span>`
-        : `<span class="skin-status cost">✦ ${s.cost}</span>`;
+        : `<span class="skin-status cost">✦ ${s.cost.toLocaleString()}</span>`;
       return `
         <button class="skin-item ${active ? "equipped" : ""}" data-skin="${s.id}" type="button">
           <div class="skin-preview" style="color:${s.color}; box-shadow: 0 0 14px ${s.color}44; border: 1px solid ${s.color}66;">
@@ -1495,7 +1548,7 @@
         ? `<span class="skin-status active">EQUIPPED</span>`
         : owned
         ? `<span class="skin-status">TAP TO EQUIP</span>`
-        : `<span class="skin-status cost">✦ ${c.cost}</span>`;
+        : `<span class="skin-status cost">✦ ${c.cost.toLocaleString()}</span>`;
       return `
         <button class="skin-item ${active ? "equipped" : ""}" data-core-skin="${c.id}" type="button">
           <div class="skin-preview" style="color:${c.color}; box-shadow: 0 0 16px ${c.color}55; border: 1px solid ${c.color}77;">
@@ -3106,12 +3159,49 @@
   }
 
   // --- Game State ---
-  let state = "MENU"; // MENU | PLAYING | PAUSED | GAME_OVER | VICTORY
+  let state = "MENU"; // MENU | PLAYING | PAUSED | GAME_OVER | VICTORY_ANIM | VICTORY
   let score = 0;
   let runDustEarned = 0;
   let runCloseCalls = 0;
   let runSmashes = 0;
   let runOrbsCollected = 0;
+  let campaignOrbProgress = 0;
+  let orbSpawnCounter = 0;
+  let coreExploded = false;
+  const victoryAnim = {
+    active: false,
+    t: 0,
+    duration: 2.05,
+    fired: false,
+    exploded: false,
+    px: 0,
+    py: 0,
+    angle: 0,
+    radius: 0,
+    scale: 1,
+    color: "#38bdf8",
+    coreColor: "#e0f2fe",
+    stars: [true, false, false],
+  };
+  const introAnim = {
+    active: true,
+    t: 0,
+    duration: reducedMotion ? 1.15 : 2.65,
+    beamTriggered: false,
+    bloomTriggered: false,
+    orbX: 0,
+    orbY: 0,
+    orbAlpha: 0,
+    trail: [],
+  };
+  const hudEl = document.getElementById("hud");
+  function finishIntro() {
+    if (!introAnim.active) return;
+    introAnim.active = false;
+    introAnim.trail = [];
+    if (hudEl) hudEl.classList.remove("intro-hidden");
+    if (startOverlay) startOverlay.classList.remove("intro-hidden");
+  }
   let runOverdrives = 0;
   let runShieldBroken = false;
   let usedRevive = false;
@@ -3673,7 +3763,7 @@
       scoreLabelEl.textContent = "ORBS";
       bestLabelEl.textContent = "STARS";
       scoreEl.textContent = String(runOrbsCollected);
-      bestEl.textContent = `${getTotalCampaignStars()}/45`;
+      bestEl.textContent = `${getTotalCampaignStars()}/750`;
     } else {
       scoreLabelEl.textContent = "SCORE";
       bestLabelEl.textContent = "BEST";
@@ -3686,22 +3776,21 @@
     const playMode = getActivePlayMode();
     const campCfg = activeLvl ? getCampaignLevelConfig(campaignPlayMode, activeLvl) : null;
 
-    // Campaign 0% -> 100% Progress Bar (for non-boss Campaign levels across all modes)
-    if (state === "PLAYING" && activeLvl && campCfg && campCfg.goalType !== "boss") {
+    // Campaign 0% -> 100% Progress Bar (Orb collection / Chroma / Hunter across all 50 levels)
+    if ((state === "PLAYING" || state === "VICTORY_ANIM") && activeLvl && campCfg && campCfg.goalType !== "boss") {
       const ratio =
         campCfg.goalType === "chroma"
           ? Math.min(1, chromaShatters / campCfg.target)
           : campCfg.goalType === "hunter"
           ? Math.min(1, hunterWaveKills / campCfg.target)
-          : Math.min(1, elapsed / campCfg.duration);
-      const pct = Math.min(100, Math.floor(ratio * 100));
+          : Math.min(1, campaignOrbProgress / campCfg.target);
       campaignStageLabel.textContent = campCfg.subtitle;
       campaignPctLabel.textContent =
         campCfg.goalType === "chroma"
           ? `${chromaShatters}/${campCfg.target}`
           : campCfg.goalType === "hunter"
           ? `${hunterWaveKills}/${campCfg.target}`
-          : `${pct}%`;
+          : `${Math.min(campaignOrbProgress, campCfg.target)}/${campCfg.target}`;
       campaignFill.style.transform = `scaleX(${ratio})`;
       campaignProgressBar.classList.remove("hidden");
     } else {
@@ -3812,6 +3901,14 @@
     runCloseCalls = 0;
     runSmashes = 0;
     runOrbsCollected = 0;
+    campaignOrbProgress = 0;
+    orbSpawnCounter = 0;
+    coreExploded = false;
+    victoryAnim.active = false;
+    victoryAnim.t = 0;
+    victoryAnim.fired = false;
+    victoryAnim.exploded = false;
+    victoryAnim.scale = 1;
     runOverdrives = 0;
     runShieldBroken = false;
     usedRevive = false;
@@ -3962,6 +4059,8 @@
 
   function returnToMenu() {
     state = "MENU";
+    coreExploded = false;
+    victoryAnim.active = false;
     hideTutorialBanner();
     pauseBtn.classList.add("hidden");
     pauseOverlay.classList.add("hidden");
@@ -4053,17 +4152,47 @@
   }
 
   function triggerCampaignVictory() {
-    state = "VICTORY";
+    if (state === "VICTORY_ANIM" || state === "VICTORY") return;
+    state = "VICTORY_ANIM";
     hideTutorialBanner();
     markFirstRunCompleted();
     pauseBtn.classList.add("hidden");
     pauseOverlay.classList.add("hidden");
-    playBossShatterSound();
-    vibrate([30, 30, 40, 30, 90]);
-    bgChromaFlash = 1;
-    spawnRingWave(cx, cy, outerRadius * 1.9, "#fde047", 5);
-    spawnParticles(cx, cy, "#fde047", 40, 290);
-    spawnParticles(cx, cy, "#4ade80", 28, 240);
+
+    // Clear hazards/enemies into harmless sparkles for the cinematic finisher
+    for (const h of hazards) {
+      const hx = cx + Math.cos(h.angle) * laneRadius(h.lane);
+      const hy = cy + Math.sin(h.angle) * laneRadius(h.lane);
+      spawnParticles(hx, hy, "#38bdf8", 5, 110);
+    }
+    hazards = [];
+    solarFlares = [];
+    pulseWaves = [];
+    chromaWalls = [];
+    drones = [];
+    mines = [];
+    orbs = [];
+    powerups = [];
+
+    const sector = SECTORS[currentSectorIndex];
+    const playMode = getActivePlayMode();
+    victoryAnim.active = true;
+    victoryAnim.t = 0;
+    victoryAnim.duration = reducedMotion ? 1.35 : 2.05;
+    victoryAnim.fired = false;
+    victoryAnim.exploded = false;
+    victoryAnim.angle = player.angle;
+    victoryAnim.radius = player.radius;
+    victoryAnim.px = cx + Math.cos(player.angle) * player.radius;
+    victoryAnim.py = cy + Math.sin(player.angle) * player.radius;
+    victoryAnim.scale = 1;
+    victoryAnim.color = playMode === "chroma" ? CHROMA_COLORS[player.lane].hex : getSkinColor(sector);
+    victoryAnim.coreColor = playMode === "chroma" ? CHROMA_COLORS[player.lane].core : sector.playerCore;
+
+    // Charge-up synth sweep
+    playTone(260, 0.52, "triangle", 0.09, 780, 0);
+    playTone(520, 0.45, "sine", 0.06, 1040, 0.08);
+    vibrate([20, 25, 35]);
 
     const lvl = CAMPAIGN_LEVELS[activeCampaignLevelIndex];
     const campCfg = getCampaignLevelConfig(campaignPlayMode, lvl);
@@ -4077,10 +4206,11 @@
         ? runOrbsCollected >= Math.max(3, Math.floor(lvl.id / 2) + 2)
         : campCfg.goalType === "hunter"
         ? hunterFuel >= 8
-        : lvl.star3Type === "orbs"
-        ? runOrbsCollected >= lvl.star3Target
+        : lvl.star3Type === "clearTime"
+        ? elapsed <= lvl.star3Target
         : runCloseCalls >= lvl.star3Target;
     const earnedStars = 1 + (star2 ? 1 : 0) + (star3 ? 1 : 0);
+    victoryAnim.stars = [star1, star2, star3];
 
     const prevStars = Number(md.stars[lvl.id] || 0);
     const newStars = Math.max(0, earnedStars - prevStars);
@@ -4095,7 +4225,7 @@
     runDustEarned += reward;
     pilotXp += 50 + earnedStars * 25;
     if (!chestData.ready) {
-      chestData.runs = Math.min(3, chestData.runs + (campCfg.goalType === "boss" ? 3 : 1));
+      chestData.runs = Math.min(3, chestData.runs + (campCfg.goalType === "boss" || campCfg.isMilestone ? 3 : 1));
       if (chestData.runs >= 3) chestData.ready = true;
       saveChest();
     }
@@ -4105,14 +4235,14 @@
     if (lvl.id === 1) unlockTrophy("first_clear");
     if (earnedStars === 3) unlockTrophy("flawless");
     if (campCfg.goalType === "boss") unlockTrophy("titan_slayer");
-    if (lvl.id === 15) unlockTrophy("campaign_done");
+    if (lvl.id === 50) unlockTrophy("campaign_done");
     const totalStars = getTotalCampaignStars();
     if (totalStars >= 15) unlockTrophy("star_15");
-    if (totalStars >= 45) unlockTrophy("star_45");
+    if (totalStars >= 150) unlockTrophy("star_45");
 
     const modeName = MODES[campaignPlayMode]?.name || "CAMPAIGN";
     victorySectorLabel.textContent = `${modeName} · LEVEL ${lvl.id} CLEARED`;
-    victoryRewardText.textContent = `+${reward} ✦ Stardust Chest${newStars > 0 ? ` (+${newStars} NEW ★!)` : ""}`;
+    victoryRewardText.textContent = `+${reward.toLocaleString()} ✦ Stardust Chest${newStars > 0 ? ` (+${newStars} NEW ★!)` : ""}`;
     const star3Desc =
       campCfg.goalType === "boss"
         ? `Beat in under ${lvl.star3Target || 55}s`
@@ -4130,14 +4260,6 @@
 
     [vStar1, vStar2, vStar3].forEach((el) => el.classList.remove("earned"));
     updateHud();
-
-    setTimeout(() => {
-      if (state !== "VICTORY") return;
-      victoryOverlay.classList.remove("hidden");
-      if (star1) setTimeout(() => vStar1.classList.add("earned"), 120);
-      if (star2) setTimeout(() => vStar2.classList.add("earned"), 320);
-      if (star3) setTimeout(() => vStar3.classList.add("earned"), 520);
-    }, 320);
   }
 
   function triggerGameOver() {
@@ -4669,13 +4791,21 @@
     );
     if (blocked) return;
 
+    orbSpawnCounter += 1;
+    const hasSuperAlready = orbs.some((o) => o.isSuper);
+    const isSuper =
+      !hasSuperAlready &&
+      ((currentMode === "campaign" && orbSpawnCounter % 4 === 0) || Math.random() < 0.16);
+
     orbs.push({
       lane,
       angle,
       radius: laneRadius(lane),
       pulse: Math.random() * TWO_PI,
-      life: 9.0,
+      life: isSuper ? 10.5 : 9.0,
       chainId: null,
+      isSuper,
+      value: isSuper ? 5 : 1,
     });
   }
 
@@ -4699,28 +4829,45 @@
   }
 
   function collectOrb(o, ox, oy, byEcho = false) {
+    const isSuper = Boolean(o.isSuper);
+    const orbVal = isSuper ? 5 : 1;
     combo += 1;
-    runOrbsCollected += 1;
-    const pts = addScore((byEcho ? 3 : 2) + Math.min(combo, 5));
-    const dustDrop = awardDust(1);
+    runOrbsCollected += orbVal;
+    campaignOrbProgress += orbVal;
+    const basePts = (byEcho ? 3 : 2) + Math.min(combo, 5);
+    const pts = addScore(isSuper ? basePts * 5 : basePts);
+    const dustDrop = awardDust(isSuper ? 5 : 1);
 
     if (isTitanBattle()) {
-      titanCharge = Math.min(100, titanCharge + 35);
+      titanCharge = Math.min(100, titanCharge + (isSuper ? 65 : 35));
     }
 
-    playPickupSound(combo);
-    vibrate(byEcho ? 10 : 18);
-    corePulse = 0.85;
-    addFever(15);
-
-    spawnParticles(ox, oy, byEcho ? "#e879f9" : "#fbbf24", 14, 160);
-    spawnRingWave(ox, oy, 44, byEcho ? "#e879f9" : "#fbbf24", 2);
-    spawnFloatingText(
-      ox,
-      oy - 12,
-      byEcho ? `ECHO +${pts}` : dustDrop > 1 ? `+${pts} (2x✦)` : `+${pts}`,
-      byEcho ? "#f0abfc" : "#fde047"
-    );
+    if (isSuper) {
+      playPickupSound(combo + 2);
+      playTone(880, 0.22, "triangle", 0.08, 1320, 0.05);
+      vibrate([16, 20, 32]);
+      corePulse = 1.25;
+      addFever(36);
+      shakeTime = Math.max(shakeTime, 0.14);
+      shakeIntensity = Math.max(shakeIntensity, 5);
+      spawnParticles(ox, oy, "#fde047", 28, 230);
+      spawnParticles(ox, oy, "#38bdf8", 14, 190);
+      spawnRingWave(ox, oy, 88, "#fde047", 3.5);
+      spawnFloatingText(ox, oy - 16, `★ SUPER ORB +5! (+${pts})`, "#fef08a");
+    } else {
+      playPickupSound(combo);
+      vibrate(byEcho ? 10 : 18);
+      corePulse = 0.85;
+      addFever(15);
+      spawnParticles(ox, oy, byEcho ? "#e879f9" : "#fbbf24", 14, 160);
+      spawnRingWave(ox, oy, 44, byEcho ? "#e879f9" : "#fbbf24", 2);
+      spawnFloatingText(
+        ox,
+        oy - 12,
+        byEcho ? `ECHO +${pts}` : dustDrop > 1 ? `+${pts} (2x✦)` : `+${pts}`,
+        byEcho ? "#f0abfc" : "#fde047"
+      );
+    }
 
     if (o.chainId && activeChainRemaining.has(o.chainId)) {
       const left = activeChainRemaining.get(o.chainId) - 1;
@@ -4749,7 +4896,17 @@
       spawnFloatingText(cx, cy - 28, `x${combo} JACKPOT! +10✦`, "#fde047");
     }
 
-    advanceMission("orbs", 1);
+    advanceMission("orbs", orbVal);
+
+    // Campaign orb-collection meter completion check
+    if (currentMode === "campaign" && state === "PLAYING") {
+      const activeLvl = CAMPAIGN_LEVELS[activeCampaignLevelIndex];
+      const campCfg = activeLvl ? getCampaignLevelConfig(campaignPlayMode, activeLvl) : null;
+      if (campCfg && campCfg.goalType === "orbs" && campaignOrbProgress >= campCfg.target) {
+        triggerCampaignVictory();
+        return;
+      }
+    }
 
     if (currentMode === "classic" && !byEcho && combo % 5 === 0) {
       player.direction *= -1;
@@ -4891,12 +5048,144 @@
       if (f.life <= 0) floatingTexts.splice(i, 1);
     }
 
+    if (state === "VICTORY_ANIM" && victoryAnim.active) {
+      victoryAnim.t += rawDt;
+      const t = victoryAnim.t;
+      const chargeEnd = 0.55;
+      const beamEnd = 1.15;
+
+      if (t < chargeEnd) {
+        const p = t / chargeEnd;
+        const ease = 1 - Math.pow(1 - p, 3);
+        victoryAnim.scale = 1 + ease * 1.25;
+        cameraZoom = 1 + ease * 0.065;
+        coreRot += rawDt * (0.9 + p * 2.5);
+        if (Math.random() < 0.55) {
+          const a = Math.random() * TWO_PI;
+          const dist = playerSize * (2.6 - p * 1.2);
+          particles.push({
+            x: victoryAnim.px + Math.cos(a) * dist,
+            y: victoryAnim.py + Math.sin(a) * dist,
+            vx: -Math.cos(a) * 110,
+            vy: -Math.sin(a) * 110,
+            size: 2.2,
+            color: victoryAnim.color,
+            life: 0.28,
+            maxLife: 0.28,
+          });
+        }
+      } else if (t < beamEnd) {
+        victoryAnim.scale = 2.25 + Math.sin(t * 45) * 0.08;
+        coreRot += rawDt * 6.5;
+        corePulse = 1.3;
+        cameraZoom = 1.07;
+        if (!victoryAnim.fired) {
+          victoryAnim.fired = true;
+          shakeTime = 0.65;
+          shakeIntensity = 7;
+          playTone(150, 0.58, "sawtooth", 0.11, 85, 0);
+          playTone(620, 0.52, "triangle", 0.08, 220, 0);
+          vibrate([40, 20, 40]);
+        }
+        if (Math.random() < 0.75) {
+          spawnParticles(cx, cy, "#fde047", 3, 210);
+          spawnParticles(cx, cy, victoryAnim.color, 2, 180);
+        }
+      } else {
+        if (!victoryAnim.exploded) {
+          victoryAnim.exploded = true;
+          coreExploded = true;
+          bgChromaFlash = 1.0;
+          shakeTime = 0.55;
+          shakeIntensity = 13;
+          hitStopTimer = 0.045;
+          playBossShatterSound();
+          vibrate([50, 30, 60, 30, 100]);
+          spawnRingWave(cx, cy, outerRadius * 2.1, "#ffffff", 6);
+          spawnRingWave(cx, cy, outerRadius * 1.75, "#fde047", 4.5);
+          spawnRingWave(cx, cy, outerRadius * 1.35, victoryAnim.color, 3.2);
+          spawnParticles(cx, cy, "#ffffff", 32, 340);
+          spawnParticles(cx, cy, "#fde047", 38, 300);
+          spawnParticles(cx, cy, victoryAnim.color, 28, 250);
+        }
+        const settle = Math.min(1, (t - beamEnd) / 0.6);
+        victoryAnim.scale = 2.25 - settle * 1.25;
+        cameraZoom += (1 - cameraZoom) * Math.min(1, rawDt * 5);
+      }
+
+      if (t >= victoryAnim.duration) {
+        victoryAnim.active = false;
+        state = "VICTORY";
+        victoryOverlay.classList.remove("hidden");
+        const [s1, s2, s3] = victoryAnim.stars;
+        if (s1) setTimeout(() => vStar1.classList.add("earned"), 120);
+        if (s2) setTimeout(() => vStar2.classList.add("earned"), 320);
+        if (s3) setTimeout(() => vStar3.classList.add("earned"), 520);
+      }
+      return;
+    }
+
     if (state !== "PLAYING") {
       coreRot += rawDt * 0.5;
       if (state === "MENU") {
-        player.angle = normalizeAngle(player.angle + rawDt * 0.9);
-        player.radius = laneRadius(1);
-        player.twinRadius = laneRadius(0);
+        if (introAnim.active) {
+          introAnim.t += rawDt;
+          const p = Math.min(1, introAnim.t / introAnim.duration);
+          // Phase 1 (0..0.28): Core fades in; Phase 2 (0.28..0.58): Orb emerges from middle of core to outer ring;
+          // Phase 3 (0.58..0.86): Orb fires smooth laser into core; Phase 4 (0.86..1.0): Smooth settle & reveal
+          if (p < 0.28) {
+            introAnim.orbAlpha = 0;
+            introAnim.orbX = cx;
+            introAnim.orbY = cy;
+            corePulse = 0.25 + (p / 0.28) * 0.35;
+          } else if (p < 0.58) {
+            const ep = (p - 0.28) / 0.3;
+            const ease = 1 - Math.pow(1 - ep, 3);
+            const ang = -Math.PI / 2 - (1 - ease) * 1.45;
+            const r = laneRadius(1) * ease;
+            introAnim.orbAlpha = Math.min(1, ep * 2.4);
+            introAnim.orbX = cx + Math.cos(ang) * r;
+            introAnim.orbY = cy + Math.sin(ang) * r;
+            player.angle = ang;
+            player.radius = r;
+            introAnim.trail.push({ x: introAnim.orbX, y: introAnim.orbY, alpha: 1 });
+            if (introAnim.trail.length > 22) introAnim.trail.shift();
+            for (const tr of introAnim.trail) tr.alpha *= 0.9;
+          } else if (p < 0.86) {
+            const bp = (p - 0.58) / 0.28;
+            player.angle = -Math.PI / 2;
+            player.radius = laneRadius(1);
+            introAnim.orbX = cx + Math.cos(player.angle) * player.radius;
+            introAnim.orbY = cy + Math.sin(player.angle) * player.radius;
+            introAnim.orbAlpha = 1;
+            for (const tr of introAnim.trail) tr.alpha *= 0.86;
+            corePulse = 0.7 + Math.sin(bp * Math.PI) * 0.85;
+            if (!introAnim.beamTriggered) {
+              introAnim.beamTriggered = true;
+              spawnRingWave(cx, cy, outerRadius * 1.25, "#38bdf8", 2.6);
+              spawnParticles(cx, cy, "#7dd3fc", 22, 165);
+              spawnParticles(cx, cy, "#fde047", 12, 140);
+            }
+            if (Math.random() < 0.35) {
+              spawnParticles(cx, cy, "#38bdf8", 1, 110);
+            }
+          } else {
+            player.angle = normalizeAngle(player.angle + rawDt * 0.85);
+            player.radius = laneRadius(1);
+            introAnim.orbX = cx + Math.cos(player.angle) * player.radius;
+            introAnim.orbY = cy + Math.sin(player.angle) * player.radius;
+            introAnim.orbAlpha = 1;
+            for (const tr of introAnim.trail) tr.alpha *= 0.84;
+          }
+          player.twinRadius = laneRadius(0);
+          if (introAnim.t >= introAnim.duration) {
+            finishIntro();
+          }
+        } else {
+          player.angle = normalizeAngle(player.angle + rawDt * 0.9);
+          player.radius = laneRadius(1);
+          player.twinRadius = laneRadius(0);
+        }
       }
       return;
     }
@@ -5376,12 +5665,8 @@
     }
 
     // ==================== CAMPAIGN, TITAN SLAYER, CLASSIC & DUAL-CORE ====================
-    if (activeLvl && campCfg && campCfg.goalType === "survive") {
+    if (activeLvl && campCfg && campCfg.goalType === "orbs") {
       hudDirty = true;
-      if (elapsed >= campCfg.duration) {
-        triggerCampaignVictory();
-        return;
-      }
     }
 
     // Titan Slayer & Campaign Boss Railgun Combat
@@ -6207,26 +6492,32 @@
       ctx.restore();
     }
 
-    // Center Core (6 Living Audio-Reactive Core Skins — never empty!)
-    const coreR = innerRadius * 0.34 + corePulse * 6 + beatPulse * 4.2 + audioBass * 3.5;
+    // Center Core (6 Living Audio-Reactive Core Skins — hidden after Victory Finisher explosion!)
+    const introCoreScale = introAnim.active ? Math.min(1, 0.18 + (introAnim.t / (introAnim.duration * 0.28)) * 0.82) : 1;
+    const coreR = (innerRadius * 0.34 + corePulse * 6 + beatPulse * 4.2 + audioBass * 3.5) * introCoreScale;
     const coreSkin = equippedCoreSkin || "reactor";
     const coreSkinObj = CORE_SKINS.find((c) => c.id === coreSkin) || CORE_SKINS[0];
-    const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreR * 2.35);
-    const coreGlowColor = bossActive
-      ? "rgba(244, 63, 94, 0.68)"
-      : overdriveTimer > 0
-      ? `hsla(${hueShift}, 95%, 60%, 0.58)`
-      : `${coreSkinObj.color}88`;
-    coreGrad.addColorStop(0, coreGlowColor);
-    coreGrad.addColorStop(0.55, `rgba(${sector.accentRgb}, 0.14)`);
-    coreGrad.addColorStop(1, `rgba(${sector.accentRgb}, 0)`);
-    ctx.fillStyle = coreGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, coreR * 2.35, 0, TWO_PI);
-    ctx.fill();
+    if (!coreExploded) {
+      const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(8, coreR * 2.35));
+      const coreGlowColor = bossActive
+        ? "rgba(244, 63, 94, 0.68)"
+        : overdriveTimer > 0
+        ? `hsla(${hueShift}, 95%, 60%, 0.58)`
+        : `${coreSkinObj.color}88`;
+      coreGrad.addColorStop(0, coreGlowColor);
+      coreGrad.addColorStop(0.55, `rgba(${sector.accentRgb}, 0.14)`);
+      coreGrad.addColorStop(1, `rgba(${sector.accentRgb}, 0)`);
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(8, coreR * 2.35), 0, TWO_PI);
+      ctx.fill();
 
-    ctx.save();
-    ctx.translate(cx, cy);
+      ctx.save();
+      const vShake = state === "VICTORY_ANIM" && victoryAnim.fired && !victoryAnim.exploded ? 5.5 : 0;
+      ctx.translate(cx + (Math.random() - 0.5) * vShake, cy + (Math.random() - 0.5) * vShake);
+      if (introAnim.active) {
+        ctx.globalAlpha = Math.min(1, introAnim.t / (introAnim.duration * 0.24));
+      }
     const rimColor = bossActive
       ? "#f43f5e"
       : overdriveTimer > 0
@@ -6455,6 +6746,7 @@
       ctx.fill();
     }
     ctx.restore();
+    }
 
     const feverRatio =
       overdriveTimer > 0 ? overdriveTimer / getOverdriveDuration() : fever / 100;
@@ -7019,23 +7311,77 @@
       ctx.restore();
     }
 
-    // Draw Gold Orbs
+    // Draw Gold Orbs & Special 5x Super Orbs
     for (const o of orbs) {
       const ox = cx + Math.cos(o.angle) * o.radius;
       const oy = cy + Math.sin(o.angle) * o.radius;
-      const glowR = playerSize * (0.95 + Math.sin(o.pulse) * 0.18);
-      ctx.save();
-      ctx.shadowColor = o.chainId ? "#fde047" : "#fbbf24";
-      ctx.shadowBlur = o.chainId ? 20 : 15;
-      ctx.fillStyle = o.chainId ? "#fde047" : "#fbbf24";
-      ctx.beginPath();
-      ctx.arc(ox, oy, glowR * 0.72, 0, TWO_PI);
-      ctx.fill();
-      ctx.fillStyle = "#fef9c3";
-      ctx.beginPath();
-      ctx.arc(ox, oy, glowR * 0.34, 0, TWO_PI);
-      ctx.fill();
-      ctx.restore();
+      if (o.isSuper) {
+        const sr = playerSize * (1.32 + Math.sin(o.pulse * 1.2) * 0.16);
+        ctx.save();
+        ctx.translate(ox, oy);
+        // Additive prism-gold radiant aura
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, sr * 2.2);
+        aura.addColorStop(0, "rgba(253, 224, 71, 0.75)");
+        aura.addColorStop(0.55, "rgba(56, 189, 248, 0.32)");
+        aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, sr * 2.2, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
+
+        // Rotating 4-point starburst + outer energy halo
+        ctx.save();
+        ctx.rotate(bgTime * 2.2);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, sr * 1.28, 0, TWO_PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#fde047";
+        ctx.shadowColor = "#fde047";
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4;
+          const rad = k % 2 === 0 ? sr * 1.05 : sr * 0.48;
+          if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(0, 0, sr * 0.38, 0, TWO_PI);
+        ctx.fill();
+        ctx.font = "900 10px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fef08a";
+        ctx.shadowColor = "rgba(0,0,0,0.85)";
+        ctx.shadowBlur = 4;
+        ctx.fillText("5×", 0, -sr * 1.48);
+        ctx.restore();
+      } else {
+        const glowR = playerSize * (0.95 + Math.sin(o.pulse) * 0.18);
+        ctx.save();
+        ctx.shadowColor = o.chainId ? "#fde047" : "#fbbf24";
+        ctx.shadowBlur = o.chainId ? 20 : 15;
+        ctx.fillStyle = o.chainId ? "#fde047" : "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(ox, oy, glowR * 0.72, 0, TWO_PI);
+        ctx.fill();
+        ctx.fillStyle = "#fef9c3";
+        ctx.beginPath();
+        ctx.arc(ox, oy, glowR * 0.34, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     // Draw Power-Ups
@@ -7161,7 +7507,7 @@
     }
 
     // Draw Player (and Twin Orb + Tether in Dual-Core!)
-    if (state !== "GAME_OVER") {
+    if (state !== "GAME_OVER" && state !== "VICTORY_ANIM" && !(state === "MENU" && introAnim.active)) {
       const skinColor = getSkinColor(sector);
       const px = cx + Math.cos(player.angle) * player.radius;
       const py = cy + Math.sin(player.angle) * player.radius;
@@ -7285,6 +7631,136 @@
       }
     }
 
+    // --- Opening Page Smooth 2.65s Intro Animation (Orb emerges from Core & shoots Laser) ---
+    if (state === "MENU" && introAnim.active) {
+      const p = Math.min(1, introAnim.t / introAnim.duration);
+      if (introAnim.trail.length > 1) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+        for (let i = 1; i < introAnim.trail.length; i++) {
+          const prev = introAnim.trail[i - 1];
+          const curr = introAnim.trail[i];
+          const ratio = i / introAnim.trail.length;
+          ctx.globalAlpha = curr.alpha * ratio * 0.65;
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = Math.max(1.5, playerSize * 1.45 * ratio);
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(curr.x, curr.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (p >= 0.58 && p < 0.88) {
+        const bp = (p - 0.58) / 0.3;
+        const intensity = Math.sin(bp * Math.PI);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+        ctx.globalAlpha = intensity * 0.75;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 24;
+        ctx.lineWidth = 14 * intensity;
+        ctx.beginPath();
+        ctx.moveTo(introAnim.orbX, introAnim.orbY);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 4.5 * intensity;
+        ctx.beginPath();
+        ctx.moveTo(introAnim.orbX, introAnim.orbY);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (introAnim.orbAlpha > 0.02) {
+        drawPlayerShape(introAnim.orbX, introAnim.orbY, "#38bdf8", "#e0f2fe", introAnim.orbAlpha, player.angle);
+      }
+      // Soft viby title caption during intro
+      const titleAlpha = p < 0.15 ? p / 0.15 : p > 0.82 ? Math.max(0, (1 - p) / 0.18) : 1;
+      ctx.save();
+      ctx.globalAlpha = titleAlpha * 0.88;
+      ctx.font = "900 18px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#e0f2fe";
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 16;
+      ctx.fillText("O R B I T   D O D G E", cx, cy + outerRadius + 52);
+      ctx.restore();
+    }
+
+    // --- Level Complete Finisher: Scaled Player Orb + Giant Laser Beam Obliterating Core ---
+    if (state === "VICTORY_ANIM" && victoryAnim.active) {
+      const t = victoryAnim.t;
+      const chargeEnd = 0.55;
+      const beamEnd = 1.15;
+
+      // Giant Plasma Laser Beam (0.55s -> 1.15s)
+      if (t >= chargeEnd && t < beamEnd) {
+        const bp = (t - chargeEnd) / (beamEnd - chargeEnd);
+        const pulse = 1 + Math.sin(t * 55) * 0.18;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+        // Outer neon plasma beam
+        ctx.strokeStyle = victoryAnim.color;
+        ctx.shadowColor = victoryAnim.color;
+        ctx.shadowBlur = 32;
+        ctx.lineWidth = (22 + bp * 16) * pulse;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.moveTo(victoryAnim.px, victoryAnim.py);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        // Mid gold-cyan energy beam
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = (12 + bp * 8) * pulse;
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(victoryAnim.px, victoryAnim.py);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        // White-hot core beam
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = (5 + bp * 4) * pulse;
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.moveTo(victoryAnim.px, victoryAnim.py);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        // Blazing core impact flare
+        const impactR = (28 + bp * 36) * pulse;
+        const flare = ctx.createRadialGradient(cx, cy, 4, cx, cy, impactR);
+        flare.addColorStop(0, "#ffffff");
+        flare.addColorStop(0.45, "rgba(253, 224, 71, 0.85)");
+        flare.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = flare;
+        ctx.beginPath();
+        ctx.arc(cx, cy, impactR, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Enlarged Player Orb + Charge Aura
+      ctx.save();
+      ctx.translate(victoryAnim.px, victoryAnim.py);
+      if (t < chargeEnd) {
+        const cp = t / chargeEnd;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.5;
+        ctx.globalAlpha = 0.75;
+        ctx.beginPath();
+        ctx.arc(0, 0, playerSize * (3.2 - cp * 1.4), 0, TWO_PI);
+        ctx.stroke();
+      }
+      ctx.scale(victoryAnim.scale, victoryAnim.scale);
+      ctx.translate(-victoryAnim.px, -victoryAnim.py);
+      drawPlayerShape(victoryAnim.px, victoryAnim.py, victoryAnim.color, victoryAnim.coreColor, 1, victoryAnim.angle);
+      ctx.restore();
+    }
+
     // Electric Near-Miss Graze Tether Arcs
     if (grazeArcs.length > 0) {
       ctx.save();
@@ -7362,6 +7838,10 @@
   // --- Input Handlers ---
   canvas.addEventListener("pointerdown", (e) => {
     e.preventDefault();
+    if (state === "MENU" && introAnim.active) {
+      finishIntro();
+      return;
+    }
     if (state === "PLAYING") {
       switchLane();
     }

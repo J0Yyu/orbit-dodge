@@ -19,7 +19,7 @@
     <canvas id="gameCanvas" aria-label="Orbit Dodge game canvas"></canvas>
 
     <!-- Top HUD -->
-    <header class="hud" id="hud">
+    <header class="hud intro-hidden" id="hud">
       <div class="hud-left">
         <div class="stat-pill">
           <span class="label" id="scoreLabel">SCORE</span>
@@ -124,11 +124,11 @@
     </div>
 
     <!-- Start Overlay with 6-Mode Selector -->
-    <section id="startOverlay" class="overlay">
+    <section id="startOverlay" class="overlay intro-hidden">
       <div class="card">
         <div class="rank-strip" id="menuRankStrip">
           <span id="menuRankBadge" class="rank-badge">LVL 1 · CADET</span>
-          <span id="menuStarsBadge" class="stars-badge">★ 0/45</span>
+          <span id="menuStarsBadge" class="stars-badge">★ 0/750</span>
           <span id="streakBadge" class="streak-badge">🔥 DAY 1</span>
         </div>
         <h1>ORBIT DODGE</h1>
@@ -208,7 +208,7 @@
         </div>
 
         <p class="subtitle mode-desc" id="modeDesc">
-          Clear 15 short stages and earn 3 stars on each.
+          Clear 50 escalating stages per mode and earn 3 stars on each.
         </p>
         <p class="mode-cue" id="modeCue">
           HOW IT PLAYS: Tap / Click or press Space / ↑ ↓ to swap rings — dodge red, grab gold.
@@ -263,23 +263,62 @@
             <p class="eyebrow">THE GAUNTLET</p>
             <h2>SECTOR CAMPAIGN</h2>
           </div>
-          <div class="dust-chip">★ <span id="campaignTotalStars">0</span>/45</div>
+          <div class="dust-chip">★ <span id="campaignTotalStars">0</span>/150</div>
         </div>
 
-        <!-- Selector 1: Campaign Game Mode -->
+        <!-- Selector 1: Campaign Game Mode (Prominent Icon Tabs) -->
         <div id="campaignModeSelector" class="campaign-mode-selector" role="tablist" aria-label="Campaign game mode">
-          <button class="campaign-mode-pill active" data-cmode="classic" type="button" role="tab" aria-selected="true">CLASSIC</button>
-          <button class="campaign-mode-pill" data-cmode="titan" type="button" role="tab" aria-selected="false">TITAN</button>
-          <button class="campaign-mode-pill" data-cmode="chroma" type="button" role="tab" aria-selected="false">CHROMA</button>
-          <button class="campaign-mode-pill" data-cmode="dual" type="button" role="tab" aria-selected="false">DUAL</button>
-          <button class="campaign-mode-pill" data-cmode="hunter" type="button" role="tab" aria-selected="false">HUNTER</button>
+          <button class="campaign-mode-pill active" data-cmode="classic" type="button" role="tab" aria-selected="true">
+            <svg class="cmode-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <circle cx="18" cy="18" r="13.5" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.9" />
+              <circle cx="18" cy="18" r="8" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="3 2.5" />
+              <circle cx="18" cy="18" r="3.5" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.2" />
+              <circle cx="26.5" cy="7.5" r="3.2" fill="#ffffff" stroke="#38bdf8" stroke-width="1.5" />
+            </svg>
+            <span class="cmode-label">CLASSIC</span>
+          </button>
+          <button class="campaign-mode-pill" data-cmode="titan" type="button" role="tab" aria-selected="false">
+            <svg class="cmode-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <polygon points="18,4 29,10 31,21 24,30 12,30 5,21 7,10" fill="#2b0716" stroke="#fb7185" stroke-width="2" stroke-linejoin="round" />
+              <path d="M10.5 15.5L16 17.5L11.5 20.5Z" fill="#fde047" />
+              <path d="M25.5 15.5L20 17.5L24.5 20.5Z" fill="#fde047" />
+              <path d="M14 25H22M16 22.5V27.5M20 22.5V27.5" stroke="#fda4af" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span class="cmode-label">TITAN</span>
+          </button>
+          <button class="campaign-mode-pill" data-cmode="chroma" type="button" role="tab" aria-selected="false">
+            <svg class="cmode-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <polygon points="18,4 6,18 18,32" fill="#22d3ee" fill-opacity="0.3" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="18,4 30,18 18,32" fill="#f472b6" fill-opacity="0.3" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" />
+              <path d="M18 4L15.8 14L20.2 21L18 32" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="cmode-label">CHROMA</span>
+          </button>
+          <button class="campaign-mode-pill" data-cmode="dual" type="button" role="tab" aria-selected="false">
+            <svg class="cmode-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <circle cx="18" cy="18" r="12.5" stroke="#818cf8" stroke-width="1.6" stroke-dasharray="4 3" stroke-opacity="0.75" />
+              <line x1="9.5" y1="24.5" x2="26.5" y2="11.5" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="9.5" cy="24.5" r="4.3" fill="#818cf8" stroke="#e0e7ff" stroke-width="1.5" />
+              <circle cx="26.5" cy="11.5" r="4.3" fill="#e879f9" stroke="#fae8ff" stroke-width="1.5" />
+            </svg>
+            <span class="cmode-label">DUAL</span>
+          </button>
+          <button class="campaign-mode-pill" data-cmode="hunter" type="button" role="tab" aria-selected="false">
+            <svg class="cmode-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <circle cx="18" cy="18" r="13" stroke="#4ade80" stroke-width="1.6" stroke-dasharray="6 4" stroke-opacity="0.8" />
+              <path d="M18 3V7.5M18 28.5V33M3 18H7.5M28.5 18H33" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" />
+              <polygon points="18,9 26,23 18,19.5 10,23" fill="#0f172a" stroke="#4ade80" stroke-width="1.8" stroke-linejoin="round" />
+              <circle cx="18" cy="16.2" r="2.2" fill="#22d3ee" />
+            </svg>
+            <span class="cmode-label">HUNTER</span>
+          </button>
         </div>
 
         <p class="subtitle campaign-sub" id="campaignModeSub">
-          Choose a mode above, then pick a level — each level ramps up speed and hazards!
+          Choose a mode above, then pick a level — 50 escalating stages with Milestone Bosses every 5th level!
         </p>
 
-        <!-- Selector 2: Levels 1–15 for Selected Mode -->
+        <!-- Selector 2: Levels 1–50 for Selected Mode -->
         <div id="campaignGrid" class="campaign-grid"></div>
         <button id="closeCampaignBtn" class="secondary-btn" type="button">BACK TO MODES</button>
       </div>
