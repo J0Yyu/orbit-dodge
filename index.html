@@ -126,333 +126,336 @@
       <button id="skipTutorialBtn" class="tutorial-skip-btn" type="button" aria-label="Skip tutorial">SKIP</button>
     </div>
 
-    <!-- Start Overlay with 6-Mode Selector -->
-    <section id="startOverlay" class="overlay intro-hidden" data-active-mode="campaign">
-      <div class="card has-mode-scene">
-        <!-- 6 Full Custom-Illustrated Mode Background Scenes -->
-        <div class="card-bg-scene" aria-hidden="true">
-          <!-- 1. CAMPAIGN: Golden Star-Chart Warp Sector -->
-          <svg class="mode-scene-svg scene-campaign" viewBox="0 0 420 560" preserveAspectRatio="xMidYMin slice" fill="none">
-            <defs>
-              <radialGradient id="scCampGlow" cx="50%" cy="14%" r="68%">
-                <stop offset="0%" stop-color="#fde047" stop-opacity="0.34" />
-                <stop offset="42%" stop-color="#f59e0b" stop-opacity="0.12" />
-                <stop offset="100%" stop-color="#070d1e" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <rect width="420" height="560" fill="url(#scCampGlow)" />
-            <g class="scene-rot-slow" transform-origin="210 96">
-              <circle cx="210" cy="96" r="162" stroke="#fde047" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="6 8" />
-              <circle cx="210" cy="96" r="118" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.1" stroke-dasharray="2 6" />
-              <ellipse cx="210" cy="96" rx="188" ry="62" transform="rotate(-18 210 96)" stroke="#fde047" stroke-opacity="0.24" stroke-width="1.3" />
-              <ellipse cx="210" cy="96" rx="152" ry="48" transform="rotate(24 210 96)" stroke="#fbbf24" stroke-opacity="0.16" stroke-width="1" />
-            </g>
-            <!-- Constellation Warp Lanes & Sector Waypoints -->
-            <g stroke="#fef08a" stroke-opacity="0.26" stroke-width="1.2">
-              <polyline points="34,148 96,88 168,122 210,54 278,108 352,66 392,138" />
-              <line x1="96" y1="88" x2="134" y2="34" stroke-dasharray="3 4" />
-              <line x1="278" y1="108" x2="328" y2="174" stroke-dasharray="3 4" />
-            </g>
-            <g fill="#fef08a">
-              <circle cx="34" cy="148" r="2.4" fill-opacity="0.65" />
-              <circle cx="96" cy="88" r="3.5" fill-opacity="0.85" />
-              <circle cx="168" cy="122" r="2.6" fill-opacity="0.7" />
-              <circle cx="210" cy="54" r="4.5" fill="#ffffff" fill-opacity="0.9" />
-              <circle cx="278" cy="108" r="3.2" fill-opacity="0.8" />
-              <circle cx="352" cy="66" r="3.8" fill-opacity="0.85" />
-              <circle cx="392" cy="138" r="2.2" fill-opacity="0.6" />
-            </g>
-            <!-- Distant Hyperspace Warp Streaks -->
-            <g stroke="#fde047" stroke-opacity="0.2" stroke-linecap="round">
-              <line x1="210" y1="12" x2="210" y2="34" stroke-width="1.5" />
-              <line x1="64" y1="28" x2="88" y2="44" stroke-width="1.2" />
-              <line x1="356" y1="28" x2="332" y2="44" stroke-width="1.2" />
-              <line x1="22" y1="210" x2="64" y2="188" stroke-width="1.1" />
-              <line x1="398" y1="210" x2="356" y2="188" stroke-width="1.1" />
-            </g>
-          </svg>
-
-          <!-- 2. CLASSIC: Twin Neon Orbital Tracks -->
-          <svg class="mode-scene-svg scene-classic" viewBox="0 0 420 560" preserveAspectRatio="xMidYMin slice" fill="none">
-            <defs>
-              <radialGradient id="scClassicGlow" cx="50%" cy="16%" r="65%">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
-                <stop offset="45%" stop-color="#0284c7" stop-opacity="0.14" />
-                <stop offset="100%" stop-color="#071022" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <rect width="420" height="560" fill="url(#scClassicGlow)" />
-            <!-- Perspective Twin Orbital Tracks -->
-            <g class="scene-rot-slow" transform-origin="210 108">
-              <circle cx="210" cy="108" r="166" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="2" />
-              <circle cx="210" cy="108" r="122" stroke="#22d3ee" stroke-opacity="0.28" stroke-width="1.6" stroke-dasharray="14 8" />
-              <circle cx="210" cy="108" r="78" stroke="#7dd3fc" stroke-opacity="0.2" stroke-width="1.3" />
-              <path d="M68 38 A166 166 0 0 1 312 14" stroke="#e0f2fe" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" />
-              <path d="M112 184 A122 122 0 0 0 326 146" stroke="#38bdf8" stroke-opacity="0.48" stroke-width="2.6" stroke-linecap="round" />
-              <circle cx="312" cy="14" r="5" fill="#ffffff" fill-opacity="0.85" />
-              <circle cx="112" cy="184" r="4" fill="#22d3ee" fill-opacity="0.85" />
-            </g>
-            <!-- Subtle Cyber Horizon Grid -->
-            <g stroke="#38bdf8" stroke-opacity="0.1" stroke-width="1">
-              <line x1="0" y1="250" x2="420" y2="250" />
-              <line x1="0" y1="290" x2="420" y2="290" />
-              <line x1="210" y1="108" x2="20" y2="340" />
-              <line x1="210" y1="108" x2="400" y2="340" />
-            </g>
-          </svg>
-
-          <!-- 3. TITAN SLAYER: Crimson Boss Forge -->
-          <svg class="mode-scene-svg scene-titan" viewBox="0 0 420 560" preserveAspectRatio="xMidYMin slice" fill="none">
-            <defs>
-              <radialGradient id="scTitanGlow" cx="50%" cy="14%" r="66%">
-                <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.4" />
-                <stop offset="45%" stop-color="#be123c" stop-opacity="0.16" />
-                <stop offset="100%" stop-color="#14060d" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <rect width="420" height="560" fill="url(#scTitanGlow)" />
-            <!-- Angular Boss Armor Monoliths -->
-            <polygon points="0,0 128,0 84,112 24,148 0,120" fill="#1f0713" fill-opacity="0.78" stroke="#fb7185" stroke-opacity="0.3" stroke-width="1.4" />
-            <polygon points="420,0 292,0 336,112 396,148 420,120" fill="#1f0713" fill-opacity="0.78" stroke="#fb7185" stroke-opacity="0.3" stroke-width="1.4" />
-            <!-- Forge Target Reticle & Warning Chevrons -->
-            <g class="scene-pulse" transform-origin="210 92">
-              <polygon points="210,16 286,58 294,132 210,174 126,132 134,58" stroke="#f43f5e" stroke-opacity="0.3" stroke-width="1.8" />
-              <polygon points="210,36 266,68 272,124 210,156 148,124 154,68" stroke="#fda4af" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="8 5" />
-            </g>
-            <g stroke="#fb7185" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round">
-              <path d="M28 192 L46 210 L28 228" />
-              <path d="M44 192 L62 210 L44 228" />
-              <path d="M392 192 L374 210 L392 228" />
-              <path d="M376 192 L358 210 L376 228" />
-            </g>
-            <!-- Rising Magma Embers -->
-            <g fill="#fde047" fill-opacity="0.65">
-              <circle cx="116" cy="144" r="2.4" />
-              <circle cx="308" cy="134" r="2.8" />
-              <circle cx="164" cy="42" r="2" />
-              <circle cx="262" cy="54" r="2.2" />
-              <circle cx="74" cy="246" r="2" fill="#fb7185" />
-              <circle cx="348" cy="238" r="2.2" fill="#fb7185" />
-            </g>
-          </svg>
-
-          <!-- 4. CHROMA SHATTER: Fractured Prism Rays -->
-          <svg class="mode-scene-svg scene-chroma" viewBox="0 0 420 560" preserveAspectRatio="xMidYMin slice" fill="none">
-            <defs>
-              <linearGradient id="scPrismCyan" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.34" />
-                <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
-              </linearGradient>
-              <linearGradient id="scPrismPink" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#f472b6" stop-opacity="0.34" />
-                <stop offset="100%" stop-color="#f472b6" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-            <!-- Intersecting Spectral Refraction Beams -->
-            <polygon points="0,0 218,0 132,270 0,180" fill="url(#scPrismCyan)" />
-            <polygon points="420,0 202,0 288,270 420,180" fill="url(#scPrismPink)" />
-            <!-- Shattered Crystalline Diamond Facets -->
-            <g class="scene-pulse" transform-origin="210 102">
-              <polygon points="210,10 128,108 210,196" fill="#22d3ee" fill-opacity="0.1" stroke="#22d3ee" stroke-opacity="0.42" stroke-width="1.5" />
-              <polygon points="210,10 292,108 210,196" fill="#f472b6" fill-opacity="0.1" stroke="#f472b6" stroke-opacity="0.42" stroke-width="1.5" />
-              <polyline points="210,10 194,74 226,126 210,196" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.6" />
-            </g>
-            <polygon points="32,54 88,28 72,112" stroke="#22d3ee" stroke-opacity="0.3" stroke-width="1.2" />
-            <polygon points="388,54 332,28 348,112" stroke="#f472b6" stroke-opacity="0.3" stroke-width="1.2" />
-            <line x1="18" y1="196" x2="402" y2="44" stroke="#67e8f9" stroke-opacity="0.2" stroke-width="1.2" />
-            <line x1="18" y1="44" x2="402" y2="196" stroke="#f9a8d4" stroke-opacity="0.2" stroke-width="1.2" />
-          </svg>
-
-          <!-- 5. DUAL-CORE: Binary Gravity Wells -->
-          <svg class="mode-scene-svg scene-dual" viewBox="0 0 420 560" preserveAspectRatio="xMidYMin slice" fill="none">
-            <defs>
-              <radialGradient id="scDualLeft" cx="24%" cy="20%" r="42%">
-                <stop offset="0%" stop-color="#818cf8" stop-opacity="0.4" />
-                <stop offset="100%" stop-color="#818cf8" stop-opacity="0" />
-              </radialGradient>
-              <radialGradient id="scDualRight" cx="76%" cy="16%" r="42%">
-                <stop offset="0%" stop-color="#e879f9" stop-opacity="0.38" />
-                <stop offset="100%" stop-color="#e879f9" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <rect width="420" height="560" fill="url(#scDualLeft)" />
-            <rect width="420" height="560" fill="url(#scDualRight)" />
-            <!-- Warped Binary Gravity Wells & Plasma Tether -->
-            <g stroke="#c084fc" stroke-opacity="0.22" stroke-width="1.2">
-              <path d="M-10 150 Q 108 72, 210 108 T 430 74" />
-              <path d="M-10 184 Q 108 112, 210 132 T 430 108" />
-              <path d="M-10 218 Q 108 152, 210 162 T 430 144" />
-            </g>
-            <g class="scene-pulse" transform-origin="210 104">
-              <circle cx="104" cy="118" r="52" stroke="#818cf8" stroke-opacity="0.35" stroke-width="1.6" stroke-dasharray="6 5" />
-              <circle cx="104" cy="118" r="26" fill="#4f46e5" fill-opacity="0.28" stroke="#a5b4fc" stroke-opacity="0.55" stroke-width="1.4" />
-              <circle cx="316" cy="88" r="52" stroke="#e879f9" stroke-opacity="0.35" stroke-width="1.6" stroke-dasharray="6 5" />
-              <circle cx="316" cy="88" r="26" fill="#c026d3" fill-opacity="0.28" stroke="#f5d0fe" stroke-opacity="0.55" stroke-width="1.4" />
-              <line x1="128" y1="114" x2="292" y2="92" stroke="#e9d5ff" stroke-opacity="0.48" stroke-width="2" stroke-dasharray="4 4" />
-            </g>
-          </svg>
-
-          <!-- 6. ORBIT HUNTER: Tactical HUD Radar & Cyber-Drone Grid -->
-          <svg class="mode-scene-svg scene-hunter" viewBox="0 0 420 560" preserveAspectRatio="xMidYMin slice" fill="none">
-            <defs>
-              <radialGradient id="scHunterGlow" cx="50%" cy="16%" r="62%">
-                <stop offset="0%" stop-color="#4ade80" stop-opacity="0.32" />
-                <stop offset="48%" stop-color="#10b981" stop-opacity="0.12" />
-                <stop offset="100%" stop-color="#04130f" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="scRadarSweep" x1="50%" y1="50%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#4ade80" stop-opacity="0.34" />
-                <stop offset="100%" stop-color="#4ade80" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-            <rect width="420" height="560" fill="url(#scHunterGlow)" />
-            <!-- Tactical Coordinate Grid -->
-            <g stroke="#4ade80" stroke-opacity="0.11" stroke-width="1">
-              <path d="M0 60H420 M0 120H420 M0 180H420 M0 240H420 M60 0V280 M120 0V280 M180 0V280 M240 0V280 M300 0V280 M360 0V280" />
-            </g>
-            <!-- Concentric Radar Range Rings + Rotating Sweep -->
-            <circle cx="210" cy="112" r="146" stroke="#4ade80" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="4 6" />
-            <circle cx="210" cy="112" r="96" stroke="#22d3ee" stroke-opacity="0.22" stroke-width="1.2" />
-            <circle cx="210" cy="112" r="48" stroke="#4ade80" stroke-opacity="0.28" stroke-width="1.1" />
-            <g class="scene-radar-sweep" transform-origin="210 112">
-              <path d="M210 112 L210 -34 A146 146 0 0 1 336 39 Z" fill="url(#scRadarSweep)" />
-              <line x1="210" y1="112" x2="210" y2="-34" stroke="#4ade80" stroke-opacity="0.65" stroke-width="1.6" />
-            </g>
-            <!-- Cyber-Drone Lock-On Brackets -->
-            <g stroke="#4ade80" stroke-opacity="0.48" stroke-width="1.5">
-              <path d="M52 54 H64 M52 54 V66 M92 54 H80 M92 54 V66 M52 94 H64 M52 94 V82 M92 94 H80 M92 94 V82" />
-              <polygon points="72,64 80,74 72,84 64,74" fill="#4ade80" fill-opacity="0.28" />
-              <path d="M326 68 H338 M326 68 V80 M366 68 H354 M366 68 V80 M326 108 H338 M326 108 V96 M366 108 H354 M366 108 V96" />
-              <polygon points="346,78 354,88 346,98 338,88" fill="#22d3ee" fill-opacity="0.3" />
-            </g>
-          </svg>
-        </div>
-        <div class="rank-strip" id="menuRankStrip">
-          <span id="menuRankBadge" class="rank-badge">LVL 1 · CADET</span>
-          <span id="menuStarsBadge" class="stars-badge">★ 0/750</span>
-          <span id="streakBadge" class="streak-badge">🔥 DAY 1</span>
-        </div>
-        <h1>ORBIT DODGE</h1>
-
-        <!-- 6-Mode Selector Grid (3x2) with Custom Glowing SVG Logos -->
-        <div class="mode-selector" id="modeSelector" role="group" aria-label="Game modes">
-          <button class="mode-chip active" data-mode="campaign" type="button" aria-pressed="true">
-            <span class="mode-icon">
-              <svg class="mode-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <circle cx="18" cy="18" r="14" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.45" stroke-dasharray="4 3" />
-                <ellipse cx="18" cy="18" rx="13" ry="6.2" transform="rotate(-24 18 18)" stroke="#fde047" stroke-width="1.6" stroke-opacity="0.85" />
-                <path d="M18 5.5L20.8 14.2L29.5 18L20.8 21.8L18 30.5L15.2 21.8L6.5 18L15.2 14.2Z" fill="#fde047" stroke="#fef08a" stroke-width="1" stroke-linejoin="round" />
-                <circle cx="18" cy="18" r="2.6" fill="#ffffff" />
-              </svg>
-            </span>
-            <span class="mode-name">CAMPAIGN</span>
-          </button>
-          <button class="mode-chip" data-mode="classic" type="button" aria-pressed="false">
-            <span class="mode-icon">
-              <svg class="mode-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <circle cx="18" cy="18" r="13.5" stroke="#38bdf8" stroke-width="1.8" stroke-opacity="0.85" />
-                <circle cx="18" cy="18" r="8.2" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="3 2.5" stroke-opacity="0.85" />
-                <circle cx="18" cy="18" r="3.6" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.2" />
-                <path d="M7.5 10.5A13.5 13.5 0 0 1 25 6.5" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" />
-                <circle cx="26.5" cy="7.5" r="3.1" fill="#ffffff" stroke="#38bdf8" stroke-width="1.5" />
-              </svg>
-            </span>
-            <span class="mode-name">CLASSIC</span>
-          </button>
-          <button class="mode-chip" data-mode="titan" type="button" aria-pressed="false">
-            <span class="mode-icon">
-              <svg class="mode-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <polygon points="18,4 29,10 31,21 24,30 12,30 5,21 7,10" fill="#2b0716" stroke="#fb7185" stroke-width="1.8" stroke-linejoin="round" />
-                <path d="M10.5 15.5L16 17.5L11.5 20.5Z" fill="#fde047" />
-                <path d="M25.5 15.5L20 17.5L24.5 20.5Z" fill="#fde047" />
-                <path d="M14 25H22M16 22.5V27.5M20 22.5V27.5" stroke="#fda4af" stroke-width="1.5" stroke-linecap="round" />
-                <path d="M18 2V6M18 30V34M2 18H6M30 18H34" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" />
-              </svg>
-            </span>
-            <span class="mode-name">TITAN SLAYER</span>
-          </button>
-          <button class="mode-chip" data-mode="chroma" type="button" aria-pressed="false">
-            <span class="mode-icon">
-              <svg class="mode-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <polygon points="18,4 6,18 18,32" fill="#22d3ee" fill-opacity="0.28" stroke="#22d3ee" stroke-width="1.9" stroke-linejoin="round" />
-                <polygon points="18,4 30,18 18,32" fill="#f472b6" fill-opacity="0.28" stroke="#f472b6" stroke-width="1.9" stroke-linejoin="round" />
-                <path d="M18 4L15.8 14L20.2 21L18 32" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="12.5" cy="18" r="2.2" fill="#cffafe" />
-                <circle cx="23.5" cy="18" r="2.2" fill="#fce7f3" />
-              </svg>
-            </span>
-            <span class="mode-name">CHROMA</span>
-          </button>
-          <button class="mode-chip" data-mode="dual" type="button" aria-pressed="false">
-            <span class="mode-icon">
-              <svg class="mode-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <circle cx="18" cy="18" r="12.5" stroke="#818cf8" stroke-width="1.4" stroke-dasharray="4 3" stroke-opacity="0.7" />
-                <line x1="9.5" y1="24.5" x2="26.5" y2="11.5" stroke="#c084fc" stroke-width="2" stroke-linecap="round" />
-                <circle cx="9.5" cy="24.5" r="4.2" fill="#818cf8" stroke="#e0e7ff" stroke-width="1.5" />
-                <circle cx="26.5" cy="11.5" r="4.2" fill="#e879f9" stroke="#fae8ff" stroke-width="1.5" />
-                <circle cx="18" cy="18" r="2.1" fill="#ffffff" />
-              </svg>
-            </span>
-            <span class="mode-name">DUAL-CORE</span>
-          </button>
-          <button class="mode-chip" data-mode="hunter" type="button" aria-pressed="false">
-            <span class="mode-icon">
-              <svg class="mode-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <circle cx="18" cy="18" r="13" stroke="#4ade80" stroke-width="1.4" stroke-dasharray="6 4" stroke-opacity="0.75" />
-                <path d="M18 3V7.5M18 28.5V33M3 18H7.5M28.5 18H33" stroke="#4ade80" stroke-width="1.7" stroke-linecap="round" />
-                <polygon points="18,9 26,23 18,19.5 10,23" fill="#0f172a" stroke="#4ade80" stroke-width="1.8" stroke-linejoin="round" />
-                <circle cx="18" cy="16.2" r="2.2" fill="#22d3ee" />
-              </svg>
-            </span>
-            <span class="mode-name">HUNTER</span>
-          </button>
+    <!-- Start Overlay: Full-Card Hero Carousel Arcade Menu -->
+    <section id="startOverlay" class="overlay intro-hidden hero-menu-overlay" data-active-mode="campaign">
+      <div class="hero-menu-shell">
+        <!-- Slim Top Bar: Title + Rank/Stars/Streak -->
+        <div class="hero-topbar">
+          <div class="hero-brand">
+            <span class="hero-brand-dot" aria-hidden="true"></span>
+            <h1 class="hero-brand-title">ORBIT DODGE</h1>
+          </div>
+          <div class="rank-strip hero-rank-strip" id="menuRankStrip">
+            <span id="menuRankBadge" class="rank-badge">LVL 1 · CADET</span>
+            <span id="menuStarsBadge" class="stars-badge">★ 0/750</span>
+            <span id="streakBadge" class="streak-badge">🔥 DAY 1</span>
+          </div>
         </div>
 
-        <p class="subtitle mode-desc" id="modeDesc">
-          Clear 50 escalating stages per mode and earn 3 stars on each.
-        </p>
-        <p class="mode-cue" id="modeCue">
-          HOW IT PLAYS: Tap / Click or press Space / ↑ ↓ to swap rings — dodge red, grab gold.
-        </p>
+        <!-- Console-Grade Swipeable / Arrow Hero Carousel -->
+        <div class="hero-carousel">
+          <button id="prevModeBtn" class="carousel-arrow prev" type="button" aria-label="Previous mode">‹</button>
 
-        <button id="toggleExtrasBtn" class="extras-toggle-btn hidden" type="button" aria-expanded="false">
-          SHOW MISSIONS &amp; DAILY TRIAL ▾
-        </button>
+          <div class="card has-mode-scene hero-mode-card" id="heroModeCard">
+            <!-- 6 Full-Card Custom-Illustrated Mode Scenes (100% full-bleed) -->
+            <div class="card-bg-scene hero-full-scene" aria-hidden="true">
+              <!-- 1. CAMPAIGN: Golden Star-Chart Warp Sector -->
+              <svg class="mode-scene-svg scene-campaign" viewBox="0 0 420 560" preserveAspectRatio="xMidYMid slice" fill="none">
+                <defs>
+                  <radialGradient id="scCampGlow" cx="50%" cy="28%" r="78%">
+                    <stop offset="0%" stop-color="#fde047" stop-opacity="0.46" />
+                    <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.18" />
+                    <stop offset="100%" stop-color="#070d1e" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <rect width="420" height="560" fill="url(#scCampGlow)" />
+                <g class="scene-rot-slow" transform-origin="210 190">
+                  <circle cx="210" cy="190" r="196" stroke="#fde047" stroke-opacity="0.18" stroke-width="1.3" stroke-dasharray="6 8" />
+                  <circle cx="210" cy="190" r="142" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="2 6" />
+                  <ellipse cx="210" cy="190" rx="224" ry="74" transform="rotate(-18 210 190)" stroke="#fde047" stroke-opacity="0.28" stroke-width="1.4" />
+                  <ellipse cx="210" cy="190" rx="176" ry="56" transform="rotate(24 210 190)" stroke="#fbbf24" stroke-opacity="0.2" stroke-width="1.1" />
+                </g>
+                <g stroke="#fef08a" stroke-opacity="0.3" stroke-width="1.3">
+                  <polyline points="26,260 92,162 168,210 210,96 286,184 358,122 396,246" />
+                  <line x1="92" y1="162" x2="144" y2="62" stroke-dasharray="3 4" />
+                  <line x1="286" y1="184" x2="342" y2="348" stroke-dasharray="3 4" />
+                  <line x1="92" y1="162" x2="54" y2="410" stroke-dasharray="3 6" stroke-opacity="0.2" />
+                </g>
+                <g fill="#fef08a">
+                  <circle cx="26" cy="260" r="2.8" fill-opacity="0.7" />
+                  <circle cx="92" cy="162" r="4" fill-opacity="0.9" />
+                  <circle cx="168" cy="210" r="2.8" fill-opacity="0.75" />
+                  <circle cx="210" cy="96" r="5" fill="#ffffff" fill-opacity="0.95" />
+                  <circle cx="286" cy="184" r="3.6" fill-opacity="0.85" />
+                  <circle cx="358" cy="122" r="4.2" fill-opacity="0.9" />
+                  <circle cx="396" cy="246" r="2.6" fill-opacity="0.65" />
+                  <circle cx="54" cy="410" r="2.8" fill-opacity="0.45" />
+                  <circle cx="342" cy="348" r="3.2" fill-opacity="0.55" />
+                </g>
+              </svg>
 
-        <!-- Secondary Progression Systems (quieter before Run 1) -->
-        <div id="menuExtras" class="menu-extras">
-          <!-- Daily Trial FOMO Banner + Mystery Chest Counter -->
-          <div class="loop-strip">
-            <button id="dailyTrialBtn" class="daily-trial-chip" type="button">
-              <span id="dailyTrialLabel">⚡ DAILY TRIAL · 2x DUST</span>
-              <span id="dailyCountdown" class="daily-timer">00:00:00</span>
-            </button>
-            <button id="menuChestBtn" class="chest-chip" type="button">
-              🎁 <span id="menuChestText">0/3</span>
-            </button>
+              <!-- 2. CLASSIC: Twin Neon Orbital Tracks -->
+              <svg class="mode-scene-svg scene-classic" viewBox="0 0 420 560" preserveAspectRatio="xMidYMid slice" fill="none">
+                <defs>
+                  <radialGradient id="scClassicGlow" cx="50%" cy="32%" r="76%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.46" />
+                    <stop offset="48%" stop-color="#0284c7" stop-opacity="0.18" />
+                    <stop offset="100%" stop-color="#071022" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <rect width="420" height="560" fill="url(#scClassicGlow)" />
+                <g class="scene-rot-slow" transform-origin="210 210">
+                  <circle cx="210" cy="210" r="204" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="2.2" />
+                  <circle cx="210" cy="210" r="146" stroke="#22d3ee" stroke-opacity="0.3" stroke-width="1.8" stroke-dasharray="14 8" />
+                  <circle cx="210" cy="210" r="92" stroke="#7dd3fc" stroke-opacity="0.24" stroke-width="1.4" />
+                  <path d="M40 100 A204 204 0 0 1 344 58" stroke="#e0f2fe" stroke-opacity="0.62" stroke-width="3.2" stroke-linecap="round" />
+                  <path d="M88 294 A146 146 0 0 0 344 274" stroke="#38bdf8" stroke-opacity="0.54" stroke-width="2.8" stroke-linecap="round" />
+                  <circle cx="344" cy="58" r="5.5" fill="#ffffff" fill-opacity="0.9" />
+                  <circle cx="88" cy="294" r="4.5" fill="#22d3ee" fill-opacity="0.9" />
+                </g>
+                <g stroke="#38bdf8" stroke-opacity="0.12" stroke-width="1">
+                  <line x1="0" y1="390" x2="420" y2="390" />
+                  <line x1="0" y1="450" x2="420" y2="450" />
+                  <line x1="210" y1="210" x2="10" y2="560" />
+                  <line x1="210" y1="210" x2="410" y2="560" />
+                </g>
+              </svg>
+
+              <!-- 3. TITAN SLAYER: Crimson Boss Forge -->
+              <svg class="mode-scene-svg scene-titan" viewBox="0 0 420 560" preserveAspectRatio="xMidYMid slice" fill="none">
+                <defs>
+                  <radialGradient id="scTitanGlow" cx="50%" cy="28%" r="78%">
+                    <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.52" />
+                    <stop offset="48%" stop-color="#be123c" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#14060d" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <rect width="420" height="560" fill="url(#scTitanGlow)" />
+                <polygon points="0,0 138,0 92,150 24,200 0,162" fill="#240715" fill-opacity="0.82" stroke="#fb7185" stroke-opacity="0.34" stroke-width="1.5" />
+                <polygon points="420,0 282,0 328,150 396,200 420,162" fill="#240715" fill-opacity="0.82" stroke="#fb7185" stroke-opacity="0.34" stroke-width="1.5" />
+                <polygon points="0,410 74,380 120,560 0,560" fill="#1e0611" fill-opacity="0.7" stroke="#fb7185" stroke-opacity="0.2" stroke-width="1.2" />
+                <polygon points="420,410 346,380 300,560 420,560" fill="#1e0611" fill-opacity="0.7" stroke="#fb7185" stroke-opacity="0.2" stroke-width="1.2" />
+                <g class="scene-pulse" transform-origin="210 192">
+                  <polygon points="210,74 316,134 328,242 210,308 92,242 104,134" stroke="#f43f5e" stroke-opacity="0.36" stroke-width="2" />
+                  <polygon points="210,104 288,150 296,232 210,278 124,232 132,150" stroke="#fda4af" stroke-opacity="0.26" stroke-width="1.3" stroke-dasharray="8 5" />
+                </g>
+                <g stroke="#fb7185" stroke-opacity="0.38" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M24 272 L46 294 L24 316" />
+                  <path d="M42 272 L64 294 L42 316" />
+                  <path d="M396 272 L374 294 L396 316" />
+                  <path d="M378 272 L356 294 L378 316" />
+                </g>
+                <g fill="#fde047" fill-opacity="0.7">
+                  <circle cx="108" cy="230" r="2.6" />
+                  <circle cx="318" cy="212" r="3" />
+                  <circle cx="152" cy="78" r="2.4" />
+                  <circle cx="272" cy="92" r="2.6" />
+                  <circle cx="82" cy="400" r="2.4" fill="#fb7185" />
+                  <circle cx="342" cy="390" r="2.6" fill="#fb7185" />
+                </g>
+              </svg>
+
+              <!-- 4. CHROMA SHATTER: Fractured Prism Rays -->
+              <svg class="mode-scene-svg scene-chroma" viewBox="0 0 420 560" preserveAspectRatio="xMidYMid slice" fill="none">
+                <defs>
+                  <linearGradient id="scPrismCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.44" />
+                    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
+                  </linearGradient>
+                  <linearGradient id="scPrismPink" x1="100%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#f472b6" stop-opacity="0.44" />
+                    <stop offset="100%" stop-color="#f472b6" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <polygon points="0,0 226,0 132,560 0,340" fill="url(#scPrismCyan)" />
+                <polygon points="420,0 194,0 288,560 420,340" fill="url(#scPrismPink)" />
+                <g class="scene-pulse" transform-origin="210 212">
+                  <polygon points="210,58 98,214 210,368" fill="#22d3ee" fill-opacity="0.14" stroke="#22d3ee" stroke-opacity="0.52" stroke-width="1.8" />
+                  <polygon points="210,58 322,214 210,368" fill="#f472b6" fill-opacity="0.14" stroke="#f472b6" stroke-opacity="0.52" stroke-width="1.8" />
+                  <polyline points="210,58 188,162 232,258 210,368" stroke="#ffffff" stroke-opacity="0.72" stroke-width="2" />
+                </g>
+                <polygon points="24,96 92,58 74,172" stroke="#22d3ee" stroke-opacity="0.34" stroke-width="1.3" />
+                <polygon points="396,96 328,58 346,172" stroke="#f472b6" stroke-opacity="0.34" stroke-width="1.3" />
+                <line x1="10" y1="360" x2="410" y2="96" stroke="#67e8f9" stroke-opacity="0.22" stroke-width="1.3" />
+                <line x1="10" y1="96" x2="410" y2="360" stroke="#f9a8d4" stroke-opacity="0.22" stroke-width="1.3" />
+              </svg>
+
+              <!-- 5. DUAL-CORE: Binary Gravity Wells -->
+              <svg class="mode-scene-svg scene-dual" viewBox="0 0 420 560" preserveAspectRatio="xMidYMid slice" fill="none">
+                <defs>
+                  <radialGradient id="scDualLeft" cx="22%" cy="32%" r="54%">
+                    <stop offset="0%" stop-color="#818cf8" stop-opacity="0.5" />
+                    <stop offset="100%" stop-color="#818cf8" stop-opacity="0" />
+                  </radialGradient>
+                  <radialGradient id="scDualRight" cx="78%" cy="28%" r="54%">
+                    <stop offset="0%" stop-color="#e879f9" stop-opacity="0.48" />
+                    <stop offset="100%" stop-color="#e879f9" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <rect width="420" height="560" fill="url(#scDualLeft)" />
+                <rect width="420" height="560" fill="url(#scDualRight)" />
+                <g stroke="#c084fc" stroke-opacity="0.24" stroke-width="1.3">
+                  <path d="M-10 210 Q 108 112, 210 180 T 430 132" />
+                  <path d="M-10 264 Q 108 172, 210 220 T 430 176" />
+                  <path d="M-10 318 Q 108 232, 210 260 T 430 224" />
+                  <path d="M-10 420 Q 128 360, 210 390 T 430 370" stroke-opacity="0.16" />
+                </g>
+                <g class="scene-pulse" transform-origin="210 198">
+                  <circle cx="96" cy="212" r="64" stroke="#818cf8" stroke-opacity="0.4" stroke-width="1.8" stroke-dasharray="6 5" />
+                  <circle cx="96" cy="212" r="32" fill="#4f46e5" fill-opacity="0.34" stroke="#a5b4fc" stroke-opacity="0.65" stroke-width="1.5" />
+                  <circle cx="324" cy="182" r="64" stroke="#e879f9" stroke-opacity="0.4" stroke-width="1.8" stroke-dasharray="6 5" />
+                  <circle cx="324" cy="182" r="32" fill="#c026d3" fill-opacity="0.34" stroke="#f5d0fe" stroke-opacity="0.65" stroke-width="1.5" />
+                  <line x1="126" y1="208" x2="294" y2="186" stroke="#e9d5ff" stroke-opacity="0.58" stroke-width="2.4" stroke-dasharray="5 4" />
+                </g>
+              </svg>
+
+              <!-- 6. ORBIT HUNTER: Tactical HUD Radar & Cyber-Drone Grid -->
+              <svg class="mode-scene-svg scene-hunter" viewBox="0 0 420 560" preserveAspectRatio="xMidYMid slice" fill="none">
+                <defs>
+                  <radialGradient id="scHunterGlow" cx="50%" cy="32%" r="76%">
+                    <stop offset="0%" stop-color="#4ade80" stop-opacity="0.42" />
+                    <stop offset="50%" stop-color="#10b981" stop-opacity="0.16" />
+                    <stop offset="100%" stop-color="#04130f" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="scRadarSweep" x1="50%" y1="50%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#4ade80" stop-opacity="0.42" />
+                    <stop offset="100%" stop-color="#4ade80" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <rect width="420" height="560" fill="url(#scHunterGlow)" />
+                <g stroke="#4ade80" stroke-opacity="0.13" stroke-width="1">
+                  <path d="M0 70H420 M0 140H420 M0 210H420 M0 280H420 M0 350H420 M0 420H420 M0 490H420 M70 0V560 M140 0V560 M210 0V560 M280 0V560 M350 0V560" />
+                </g>
+                <circle cx="210" cy="210" r="182" stroke="#4ade80" stroke-opacity="0.24" stroke-width="1.3" stroke-dasharray="4 6" />
+                <circle cx="210" cy="210" r="118" stroke="#22d3ee" stroke-opacity="0.26" stroke-width="1.3" />
+                <circle cx="210" cy="210" r="60" stroke="#4ade80" stroke-opacity="0.32" stroke-width="1.2" />
+                <g class="scene-radar-sweep" transform-origin="210 210">
+                  <path d="M210 210 L210 28 A182 182 0 0 1 367 119 Z" fill="url(#scRadarSweep)" />
+                  <line x1="210" y1="210" x2="210" y2="28" stroke="#4ade80" stroke-opacity="0.72" stroke-width="1.8" />
+                </g>
+                <g stroke="#4ade80" stroke-opacity="0.54" stroke-width="1.6">
+                  <path d="M44 128 H58 M44 128 V142 M90 128 H76 M90 128 V142 M44 174 H58 M44 174 V160 M90 174 H76 M90 174 V160" />
+                  <polygon points="67,140 76,151 67,162 58,151" fill="#4ade80" fill-opacity="0.32" />
+                  <path d="M330 144 H344 M330 144 V158 M376 144 H362 M376 144 V158 M330 190 H344 M330 190 V176 M376 190 H362 M376 190 V176" />
+                  <polygon points="353,156 362,167 353,178 344,167" fill="#22d3ee" fill-opacity="0.36" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- Hero Card Content -->
+            <div class="hero-card-inner">
+              <div class="hero-card-meta">
+                <span id="heroModeTag" class="hero-mode-tag">50 STAGES · 3★ GAUNTLET</span>
+                <span id="heroModeStat" class="hero-mode-stat">★ 0/750</span>
+              </div>
+
+              <!-- Big Glowing Emblem for Active Mode -->
+              <div class="hero-emblem-wrap" aria-hidden="true">
+                <svg class="hero-emblem-svg em-campaign" viewBox="0 0 36 36" fill="none">
+                  <circle cx="18" cy="18" r="14" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.55" stroke-dasharray="4 3" />
+                  <ellipse cx="18" cy="18" rx="13" ry="6.2" transform="rotate(-24 18 18)" stroke="#fde047" stroke-width="1.7" />
+                  <path d="M18 5.5L20.8 14.2L29.5 18L20.8 21.8L18 30.5L15.2 21.8L6.5 18L15.2 14.2Z" fill="#fde047" stroke="#fef08a" stroke-width="1" stroke-linejoin="round" />
+                  <circle cx="18" cy="18" r="2.6" fill="#ffffff" />
+                </svg>
+                <svg class="hero-emblem-svg em-classic" viewBox="0 0 36 36" fill="none">
+                  <circle cx="18" cy="18" r="13.5" stroke="#38bdf8" stroke-width="2" />
+                  <circle cx="18" cy="18" r="8.2" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="3 2.5" />
+                  <circle cx="18" cy="18" r="3.6" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.2" />
+                  <path d="M7.5 10.5A13.5 13.5 0 0 1 25 6.5" stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round" />
+                  <circle cx="26.5" cy="7.5" r="3.1" fill="#ffffff" stroke="#38bdf8" stroke-width="1.5" />
+                </svg>
+                <svg class="hero-emblem-svg em-titan" viewBox="0 0 36 36" fill="none">
+                  <polygon points="18,4 29,10 31,21 24,30 12,30 5,21 7,10" fill="#2b0716" stroke="#fb7185" stroke-width="2" stroke-linejoin="round" />
+                  <path d="M10.5 15.5L16 17.5L11.5 20.5Z" fill="#fde047" />
+                  <path d="M25.5 15.5L20 17.5L24.5 20.5Z" fill="#fde047" />
+                  <path d="M14 25H22M16 22.5V27.5M20 22.5V27.5" stroke="#fda4af" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                <svg class="hero-emblem-svg em-chroma" viewBox="0 0 36 36" fill="none">
+                  <polygon points="18,4 6,18 18,32" fill="#22d3ee" fill-opacity="0.34" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round" />
+                  <polygon points="18,4 30,18 18,32" fill="#f472b6" fill-opacity="0.34" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" />
+                  <path d="M18 4L15.8 14L20.2 21L18 32" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <svg class="hero-emblem-svg em-dual" viewBox="0 0 36 36" fill="none">
+                  <circle cx="18" cy="18" r="12.5" stroke="#818cf8" stroke-width="1.6" stroke-dasharray="4 3" />
+                  <line x1="9.5" y1="24.5" x2="26.5" y2="11.5" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="9.5" cy="24.5" r="4.3" fill="#818cf8" stroke="#e0e7ff" stroke-width="1.5" />
+                  <circle cx="26.5" cy="11.5" r="4.3" fill="#e879f9" stroke="#fae8ff" stroke-width="1.5" />
+                </svg>
+                <svg class="hero-emblem-svg em-hunter" viewBox="0 0 36 36" fill="none">
+                  <circle cx="18" cy="18" r="13" stroke="#4ade80" stroke-width="1.6" stroke-dasharray="6 4" />
+                  <path d="M18 3V7.5M18 28.5V33M3 18H7.5M28.5 18H33" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" />
+                  <polygon points="18,9 26,23 18,19.5 10,23" fill="#0f172a" stroke="#4ade80" stroke-width="1.9" stroke-linejoin="round" />
+                  <circle cx="18" cy="16.2" r="2.2" fill="#22d3ee" />
+                </svg>
+              </div>
+
+              <h2 id="heroModeTitle" class="hero-mode-title">SECTOR CAMPAIGN</h2>
+              <p class="subtitle mode-desc hero-mode-desc" id="modeDesc">
+                Clear 50 escalating stages per mode and earn 3 stars on each.
+              </p>
+              <p class="mode-cue hero-mode-cue" id="modeCue">
+                HOW IT PLAYS: Collect orbs (and rare 5× Super Orbs) to charge the meter &amp; obliterate the core!
+              </p>
+
+              <button id="startBtn" class="primary-btn hero-play-btn" type="button">SELECT SECTOR</button>
+            </div>
           </div>
 
+          <button id="nextModeBtn" class="carousel-arrow next" type="button" aria-label="Next mode">›</button>
+        </div>
+
+        <!-- Compact Carousel Dots / Direct Mode Jump Strip -->
+        <div class="mode-selector carousel-dots" id="modeSelector" role="group" aria-label="Game modes">
+          <button class="mode-chip active" data-mode="campaign" type="button" aria-pressed="true" title="Campaign">
+            <span class="dot-pip"></span><span class="mode-name">CAMPAIGN</span>
+          </button>
+          <button class="mode-chip" data-mode="classic" type="button" aria-pressed="false" title="Classic">
+            <span class="dot-pip"></span><span class="mode-name">CLASSIC</span>
+          </button>
+          <button class="mode-chip" data-mode="titan" type="button" aria-pressed="false" title="Titan Slayer">
+            <span class="dot-pip"></span><span class="mode-name">TITAN</span>
+          </button>
+          <button class="mode-chip" data-mode="chroma" type="button" aria-pressed="false" title="Chroma Shatter">
+            <span class="dot-pip"></span><span class="mode-name">CHROMA</span>
+          </button>
+          <button class="mode-chip" data-mode="dual" type="button" aria-pressed="false" title="Dual-Core">
+            <span class="dot-pip"></span><span class="mode-name">DUAL</span>
+          </button>
+          <button class="mode-chip" data-mode="hunter" type="button" aria-pressed="false" title="Orbit Hunter">
+            <span class="dot-pip"></span><span class="mode-name">HUNTER</span>
+          </button>
+        </div>
+
+        <!-- Collapsible Missions & Daily Trial Drawer -->
+        <button id="toggleExtrasBtn" class="extras-toggle-btn hero-extras-toggle" type="button" aria-expanded="false">
+          ⚡ MISSIONS &amp; DAILY TRIAL ▾
+        </button>
+        <div id="menuExtras" class="menu-extras hero-extras-drawer hidden">
+          <button id="dailyTrialBtn" class="daily-trial-chip full-width-trial" type="button">
+            <span id="dailyTrialLabel">⚡ DAILY TRIAL · 2x DUST</span>
+            <span id="dailyCountdown" class="daily-timer">00:00:00</span>
+          </button>
           <div class="missions-box" id="startMissions"></div>
         </div>
 
-        <div class="btn-stack">
-          <button id="startBtn" class="primary-btn" type="button">SELECT SECTOR</button>
-          <div class="btn-row-3" id="menuSecondaryRow">
-            <button id="openHangarBtn" class="secondary-btn has-badge" type="button">
-              HANGAR <span class="gold-text">✦<span id="menuDustValue">0</span></span>
-              <span id="hangarAlertDot" class="alert-dot hidden">!</span>
-            </button>
-            <button id="openTrophiesBtn" class="secondary-btn" type="button">
-              🏆 <span id="menuTrophyCount">0/12</span>
-            </button>
-            <button id="openRanksBtn" class="secondary-btn" type="button">
-              🏅 RANKS
-            </button>
-          </div>
-          <button id="installAppBtn" class="secondary-btn hidden" type="button">
-            📲 INSTALL APP
+        <!-- Clean Bottom Action Dock -->
+        <div class="menu-dock" id="menuSecondaryRow">
+          <button id="openHangarBtn" class="dock-btn has-badge" type="button">
+            <span class="dock-icon">🛠️</span>
+            <span class="dock-label">HANGAR</span>
+            <span class="dock-sub gold-text">✦<span id="menuDustValue">0</span></span>
+            <span id="hangarAlertDot" class="alert-dot hidden">!</span>
+          </button>
+          <button id="openTrophiesBtn" class="dock-btn" type="button">
+            <span class="dock-icon">🏆</span>
+            <span class="dock-label">TROPHIES</span>
+            <span class="dock-sub" id="menuTrophyCount">0/12</span>
+          </button>
+          <button id="openRanksBtn" class="dock-btn" type="button">
+            <span class="dock-icon">🏅</span>
+            <span class="dock-label">RANKS</span>
+            <span class="dock-sub">PASS</span>
+          </button>
+          <button id="menuChestBtn" class="dock-btn chest-chip" type="button">
+            <span class="dock-icon">🎁</span>
+            <span class="dock-label">CHEST</span>
+            <span class="dock-sub" id="menuChestText">0/3</span>
           </button>
         </div>
+
+        <button id="installAppBtn" class="secondary-btn hidden hero-install-btn" type="button">
+          📲 INSTALL APP
+        </button>
       </div>
     </section>
 
@@ -677,9 +680,9 @@
           </div>
           <div class="dust-chip" id="passTierChip">TIER 1/10</div>
         </div>
-        <div class="tab-bar">
-          <button id="tabRanksBtn" class="tab-btn active" type="button">LEADERBOARD</button>
-          <button id="tabPassBtn" class="tab-btn" type="button">ORBIT PASS</button>
+        <div class="tab-bar" role="tablist">
+          <button id="tabRanksBtn" class="tab-btn active" type="button" role="tab" aria-selected="true">LEADERBOARD</button>
+          <button id="tabPassBtn" class="tab-btn" type="button" role="tab" aria-selected="false">ORBIT PASS</button>
         </div>
         <div id="ranksList" class="ranks-list"></div>
         <div id="passList" class="ranks-list hidden"></div>
@@ -765,10 +768,10 @@
           <div class="dust-chip">✦ <span id="shopDustValue">0</span></div>
         </div>
 
-        <div class="tab-bar tab-bar-3">
-          <button id="tabUpgradesBtn" class="tab-btn active" type="button">UPGRADES</button>
-          <button id="tabSkinsBtn" class="tab-btn" type="button">ORB SKINS</button>
-          <button id="tabCoreSkinsBtn" class="tab-btn" type="button">CORE SKINS</button>
+        <div class="tab-bar tab-bar-3" role="tablist">
+          <button id="tabUpgradesBtn" class="tab-btn active" type="button" role="tab" aria-selected="true">UPGRADES</button>
+          <button id="tabSkinsBtn" class="tab-btn" type="button" role="tab" aria-selected="false">ORB SKINS</button>
+          <button id="tabCoreSkinsBtn" class="tab-btn" type="button" role="tab" aria-selected="false">CORE SKINS</button>
         </div>
 
         <div id="upgradesList" class="upgrades-list"></div>
