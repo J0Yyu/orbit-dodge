@@ -188,6 +188,14 @@
       cue: "HOW IT PLAYS: Swap between the 2 rings to dodge hazards and collect gold orbs.",
       bestKey: "orbit_dodge_best_v1",
     },
+    rail: {
+      id: "rail",
+      name: "HYPER RAIL",
+      cta: "▶ FREE RUN",
+      desc: "Dash along twin straight rails as hazards launch from the core — survive smooth 90° gravity shifts!",
+      cue: "HOW IT PLAYS: Tap or Space to jump between the 2 rails — dodge bars & grab gold orbs.",
+      bestKey: "orbit_dodge_best_rail_v1",
+    },
     titan: {
       id: "titan",
       name: "TITAN SLAYER",
@@ -271,10 +279,10 @@
       speed,
       spawnRate,
       features: {
-        flares: id >= 4,
+        flares: id >= 5,
         warpGates: !isBoss && id >= 2,
-        pulseWaves: id >= 6,
-        phantom: id >= 10,
+        pulseWaves: id >= 10,
+        phantom: id >= 15,
       },
       isBoss,
       isMilestone: isBoss,
@@ -827,7 +835,7 @@
   }
 
   // --- Campaign (2 Selectors: Game Mode + Level 1–50 per Mode) & Trophy Persistence ---
-  const CAMPAIGN_MODES = ["classic", "titan", "chroma", "dual", "hunter"];
+  const CAMPAIGN_MODES = ["classic", "rail", "titan", "chroma", "dual", "hunter"];
   let campaignPlayMode = "classic";
 
   function getActivePlayMode() {
@@ -911,6 +919,18 @@
         spawnRate: Math.max(0.54, 1.22 - (n - 1) * 0.013),
         subtitle: `${isMilestone ? "★ MILESTONE " : ""}HUNTER L${n} · ${targetKills} Drones`,
         targetLabel: "DRONES",
+      };
+    }
+    if (modeId === "rail") {
+      const orbTarget = Math.round(9 + n * 1.5) + (isMilestone ? 4 : 0);
+      return {
+        goalType: "orbs",
+        isMilestone,
+        target: orbTarget,
+        speed: Math.min(540, 265 + (n - 1) * 5.2),
+        spawnRate: Math.max(0.46, 1.18 - (n - 1) * 0.013),
+        subtitle: `${isMilestone ? "★ MILESTONE " : ""}RAIL L${n} · Collect ${orbTarget} Orbs`,
+        targetLabel: "ORBS",
       };
     }
     // Classic Campaign (Orbs fill the meter; every 5th level is a Milestone Boss)
@@ -1065,12 +1085,41 @@
     updateDustDisplays();
   }
 
+  const HAZARD_TIER_NAMES = [
+    "ORBIT BLADES",        // Tier 0 (L1-4 / M1)
+    "SOLAR FLARES",        // Tier 1 (L5+ / M2+)
+    "TWIN LASER BEAMS",    // Tier 2 (L10+ / M3+)
+    "PHANTOM BLADES",      // Tier 3 (L15+ / M4+)
+    "LANE-HOPPER BLADES",  // Tier 4 (L20+ / M5+)
+    "PLASMA BOMBS",        // Tier 5 (L25+ / M6+)
+    "METEOR SHARDS",       // Tier 6 (L30+ / M7+)
+    "ARC-SPLITTER BLADES", // Tier 7 (L35+ / M8+)
+    "GRAVITY VORTEX",      // Tier 8 (L40+ / M9+)
+    "SHOCK-TETHER GATE",   // Tier 9 (L45+ / M10+)
+    "SINGULARITY SAWS",    // Tier 10 (L50 / M11+)
+  ];
+
+  function getUnlockedHazardTier(activeLvl = null) {
+    if (activeLvl) return Math.min(10, Math.floor(activeLvl.id / 5));
+    return Math.min(10, Math.max(0, modeLevel - 1));
+  }
+
   function startCampaignLevel(levelIdx) {
     activeCampaignLevelIndex = Math.max(0, Math.min(CAMPAIGN_LEVELS.length - 1, levelIdx));
     currentMode = "campaign";
     campaignOverlay.classList.add("hidden");
     victoryOverlay.classList.add("hidden");
     startGame();
+    const lvl = CAMPAIGN_LEVELS[activeCampaignLevelIndex];
+    if (lvl && lvl.id % 5 === 0) {
+      const hTier = getUnlockedHazardTier(lvl);
+      const hName = HAZARD_TIER_NAMES[hTier];
+      if (hName) {
+        setTimeout(() => {
+          if (state === "PLAYING") showToast(`⚠ NEW HAZARD · L${lvl.id}`, `${hName} UNLOCKED!`);
+        }, 550);
+      }
+    }
   }
 
   let trophiesReturnOverlay = startOverlay;
@@ -1155,8 +1204,12 @@
 
   const RIVAL_PILOTS = {
     campaign: [
-      { name: "KAI-9", score: 30 }, { name: "VEX", score: 90 }, { name: "NOVA", score: 180 },
-      { name: "SOLARIS", score: 300 }, { name: "ZEPHER", score: 450 }, { name: "AETHER", score: 600 }, { name: "APEX", score: 750 },
+      { name: "KAI-9", score: 40 }, { name: "VEX", score: 110 }, { name: "NOVA", score: 220 },
+      { name: "SOLARIS", score: 360 }, { name: "ZEPHER", score: 540 }, { name: "AETHER", score: 720 }, { name: "APEX", score: 900 },
+    ],
+    rail: [
+      { name: "KAI-9", score: 35 }, { name: "VEX", score: 75 }, { name: "NOVA", score: 130 },
+      { name: "SOLARIS", score: 200 }, { name: "ZEPHER", score: 290 }, { name: "AETHER", score: 400 }, { name: "APEX", score: 540 },
     ],
     classic: [
       { name: "KAI-9", score: 35 }, { name: "VEX", score: 75 }, { name: "NOVA", score: 125 },
@@ -1276,6 +1329,12 @@
       phantom: "💡 Phantom Blade Tip: Faded purple blades are harmless while phased out — pass straight through them!",
       titan: "💡 Titan Tip: Charge to 100% by grabbing Gold Orbs or Close Calls, then sweep the Inner Cyan Crosshair to fire!",
       blade: "💡 Pro Tip: Swap rings just before a blade hits to trigger a CLOSE CALL (+3 pts & +20% Overdrive charge)!",
+      bomb: "💡 Plasma Bomb Tip: Swap to the other ring before the bomb's countdown ring closes!",
+      meteor: "💡 Meteor Shard Tip: Step off the dotted ray line before the shard rockets outward from the core!",
+      vortex: "💡 Gravity Vortex Tip: Avoid the swirling violet center — tap cleanly past it on the opposite ring!",
+      tether: "💡 Shock-Tether Tip: Wait for the electric arc to blink OFF, or swap safely to the other ring!",
+      apex: "💡 Singularity Saws Tip: Counter-orbiting saws only occupy one ring — hop to the clear ring!",
+      rail: "💡 Hyper Rail Tip: Watch ahead toward the Core and jump rails before bars, beams, or gravity shifts arrive!",
     };
     return tips[cause] || tips.blade;
   }
@@ -1461,15 +1520,16 @@
     getTotalCampaignStars() > 0;
   let menuExtrasExpanded = false;
 
-  const MODE_ORDER = ["campaign", "classic", "titan", "chroma", "dual", "hunter"];
+  const MODE_ORDER = ["classic", "rail", "titan", "chroma", "dual", "hunter"];
   const MODE_SHOWCASE = {
-    campaign: { tag: "50 STAGES · 3★ GAUNTLET", title: "SECTOR CAMPAIGN", biome: 0, sector: 0 },
-    classic: { tag: "ENDLESS SURVIVAL", title: "CLASSIC ORBIT", biome: 0, sector: 0 },
+    classic: { tag: "2-RING SURVIVAL", title: "CLASSIC ORBIT", biome: 0, sector: 0 },
+    rail: { tag: "2-RAIL GRAVITY SHIFT", title: "HYPER RAIL", biome: 4, sector: 1 },
     titan: { tag: "BOSS ARENA", title: "TITAN SLAYER", biome: 8, sector: 4 },
     chroma: { tag: "POLARITY FLOW", title: "CHROMA SHATTER", biome: 6, sector: 3 },
     dual: { tag: "TWIN-ORB SYNC", title: "DUAL-CORE", biome: 2, sector: 2 },
     hunter: { tag: "ROGUE DRONE HUNT", title: "ORBIT HUNTER", biome: 1, sector: 5 },
   };
+  let selectedMenuMode = "classic";
   let menuPreviewBiome = 0;
 
   function syncMenuClutter() {
@@ -1493,13 +1553,18 @@
     syncMenuClutter();
   }
 
-  // --- Mode Selection (Hero Carousel + Full-Card & Live Canvas Takeover) ---
+  // --- Mode Selection (5-Card Hero Carousel + Free Run & Levels on every card) ---
   function selectMode(modeId, dir = 0) {
+    if (modeId === "campaign" || !MODE_ORDER.includes(modeId)) {
+      modeId = MODE_ORDER.includes(campaignPlayMode) ? campaignPlayMode : "classic";
+    }
     if (!MODES[modeId]) return;
+    selectedMenuMode = modeId;
     currentMode = modeId;
+    campaignPlayMode = modeId;
     if (startOverlay) startOverlay.dataset.activeMode = modeId;
     const m = MODES[modeId];
-    const showcase = MODE_SHOWCASE[modeId] || MODE_SHOWCASE.campaign;
+    const showcase = MODE_SHOWCASE[modeId] || MODE_SHOWCASE.classic;
 
     modeSelectorEl.querySelectorAll(".mode-chip").forEach((chip) => {
       const isSelected = chip.dataset.mode === modeId;
@@ -1510,12 +1575,15 @@
     const heroTagEl = document.getElementById("heroModeTag");
     const heroTitleEl = document.getElementById("heroModeTitle");
     const heroStatEl = document.getElementById("heroModeStat");
+    const heroLevelsEl = document.getElementById("heroLevelsProgress");
     const heroCardEl = document.getElementById("heroModeCard");
     if (heroTagEl) heroTagEl.textContent = showcase.tag;
     if (heroTitleEl) heroTitleEl.textContent = showcase.title;
     if (heroStatEl) {
-      heroStatEl.textContent =
-        modeId === "campaign" ? `★ ${getTotalCampaignStars()}/750` : `BEST ${getModeBest(modeId)}`;
+      heroStatEl.textContent = `BEST ${getModeBest(modeId)} · ★ ${getTotalCampaignStars(modeId)}/150`;
+    }
+    if (heroLevelsEl) {
+      heroLevelsEl.textContent = `${getCampaignModeData(modeId).unlocked}/50`;
     }
     if (heroCardEl && dir !== 0 && !reducedMotion) {
       heroCardEl.classList.remove("swap-next", "swap-prev");
@@ -1533,10 +1601,10 @@
 
     modeDescEl.textContent = m.desc;
     modeCueEl.textContent = m.cue;
-    startBtn.textContent = m.cta;
-    scoreLabelEl.textContent = modeId === "campaign" ? "ORBS" : "SCORE";
-    bestLabelEl.textContent = modeId === "campaign" ? "STARS" : "BEST";
-    bestEl.textContent = modeId === "campaign" ? `${getTotalCampaignStars()}/750` : String(getModeBest(modeId));
+    startBtn.textContent = "▶ FREE RUN";
+    scoreLabelEl.textContent = "SCORE";
+    bestLabelEl.textContent = "BEST";
+    bestEl.textContent = String(getModeBest(modeId));
     sectorPill.textContent = modeId === "classic" ? "S1 · NEON GENESIS" : m.name;
 
     // Live Canvas Background Takeover: shift cosmic biome & core palette to match selected mode!
@@ -3742,6 +3810,9 @@
     if (pm === "hunter") {
       return "Swap rings to slam rogue drones for fuel and avoid red mines.";
     }
+    if (pm === "rail") {
+      return "Jump between the 2 straight rails to dodge incoming hazards and grab gold orbs from the Core!";
+    }
     return "Dodge red hazards and grab gold orbs between the inner & outer rings.";
   }
 
@@ -3890,6 +3961,7 @@
     if (currentMode === "chroma") return `CHROMA · LVL ${modeLevel}`;
     if (currentMode === "dual") return `DUAL-CORE · LVL ${modeLevel}`;
     if (currentMode === "hunter") return `HUNTER · LVL ${modeLevel}`;
+    if (currentMode === "rail") return `HYPER RAIL · LVL ${modeLevel}`;
     return `${MODES[currentMode].name} · LVL ${modeLevel}`;
   }
 
@@ -3950,6 +4022,105 @@
   let solarFlares = [];
   let pulseWaves = [];
   let warpGates = [];
+  let orbitalHazards = [];
+  let tierHazardTimer = 3.6;
+
+  // --- HYPER RAIL Mode State (2-Line Straight Track + Smooth 90° Gravity Shifts) ---
+  const RAIL_HAZARD_NAMES = [
+    "RAIL BARS",
+    "PHASE-BLINK BARS",
+    "HOPPER BARS",
+    "RAIL BEAM SURGE",
+    "PLASMA MINES",
+    "METEOR BOLTS",
+  ];
+  let railHazards = [];
+  let railBeams = [];
+  let railOrbs = [];
+  let railTrail = [];
+  let railPlayerY = 0;
+  let railAngle = 0;
+  let railTargetAngle = 0;
+  let railShiftCooldown = 0;
+  let railHazardTimer = 1.25;
+  let railBeamTimer = 6.0;
+  let railOrbTimer = 0.8;
+  let railScrollOffset = 0;
+  let railMidLevelShifted = false;
+
+  function getRailMetrics() {
+    const minDim = Math.min(width, height);
+    const trackLen = Math.max(250, Math.min(minDim * 0.84, 580));
+    const halfLen = trackLen * 0.5;
+    const laneOffset = Math.max(30, Math.min(54, minDim * 0.088));
+    return {
+      trackLen,
+      halfLen,
+      laneOffset,
+      playerX: -halfLen * 0.68,
+      coreX: halfLen * 0.84,
+      coreR: Math.max(24, Math.min(40, minDim * 0.062)),
+    };
+  }
+
+  function railToWorld(lx, ly) {
+    const c = Math.cos(railAngle);
+    const s = Math.sin(railAngle);
+    return {
+      x: cx + lx * c - ly * s,
+      y: cy + lx * s + ly * c,
+    };
+  }
+
+  function spawnRailHazard(hTier, speed) {
+    const m = getRailMetrics();
+    const lane = Math.random() < 0.5 ? 0 : 1;
+    const oppLane = 1 - lane;
+    const minGap = Math.max(105, speed * 0.34);
+    for (const h of railHazards) {
+      if (h.lane === oppLane && Math.abs(h.x - m.coreX) < minGap) return;
+      if (h.lane === lane && Math.abs(h.x - m.coreX) < 76) return;
+    }
+    const pool = ["bar"];
+    if (hTier >= 1) pool.push("phantom");
+    if (hTier >= 2) pool.push("hopper");
+    if (hTier >= 4) pool.push("mine");
+    if (hTier >= 5) pool.push("bolt");
+    const kind = pool[Math.floor(Math.random() * pool.length)];
+    railHazards.push({
+      kind,
+      lane,
+      x: m.coreX - m.coreR * 0.4,
+      len: kind === "mine" ? 26 : kind === "bolt" ? 42 : 52 + Math.random() * 14,
+      speedMult: kind === "bolt" ? 1.45 : kind === "mine" ? 0.82 : 1.0,
+      phaseTimer: Math.random() * 2,
+      phasedOut: false,
+      hopped: false,
+      hopWarn: 0,
+      grazed: false,
+    });
+  }
+
+  function spawnRailBeam() {
+    if (railBeams.length >= 1) return;
+    const lane = Math.random() < 0.65 ? player.lane : 1 - player.lane;
+    railBeams.push({ lane, warmup: 1.05, maxWarmup: 1.05, duration: 0.62, maxDuration: 0.62, active: false, dodged: false });
+  }
+
+  function spawnRailOrb() {
+    if (railOrbs.length >= 4) return;
+    const m = getRailMetrics();
+    const lane = Math.random() < 0.5 ? 0 : 1;
+    const isSuper = !railOrbs.some((o) => o.isSuper) && Math.random() < 0.08;
+    railOrbs.push({
+      lane,
+      x: m.coreX - m.coreR * 0.4,
+      y: lane === 0 ? -m.laneOffset : m.laneOffset,
+      pulse: Math.random() * TWO_PI,
+      isSuper,
+      value: isSuper ? 5 : 1,
+    });
+  }
   let bossOrbs = [];
   let orbs = [];
   let powerups = [];
@@ -4448,6 +4619,22 @@
     solarFlares = [];
     pulseWaves = [];
     warpGates = [];
+    orbitalHazards = [];
+    tierHazardTimer = 3.6;
+    railHazards = [];
+    railBeams = [];
+    railOrbs = [];
+    railTrail = [];
+    railShiftCooldown = 0;
+    railMidLevelShifted = false;
+    if (playMode === "rail") {
+      railAngle = activeLvl && activeLvl.id >= 6 && Math.floor((activeLvl.id - 1) / 5) % 2 === 1 ? -Math.PI / 2 : 0;
+      railTargetAngle = railAngle;
+      railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
+      railHazardTimer = 1.25;
+      railBeamTimer = 6.2;
+      railOrbTimer = 0.8;
+    }
     bossOrbs = [];
     orbs = [];
     powerups = [];
@@ -4468,6 +4655,8 @@
     if (playMode === "titan" && !activeLvl) {
       initTitanEncounter(1);
       spawnOrb();
+    } else if (playMode === "rail") {
+      spawnRailOrb();
     } else if (activeLvl && campCfg && campCfg.goalType === "boss") {
       initTitanEncounter(Math.max(1, Math.ceil(activeLvl.id / 3)), campCfg.bossName, campCfg.bossHp);
       spawnOrb();
@@ -4956,6 +5145,22 @@
     solarFlares = [];
     pulseWaves = [];
     warpGates = [];
+    orbitalHazards = [];
+    tierHazardTimer = 3.6;
+    railHazards = [];
+    railBeams = [];
+    railOrbs = [];
+    railTrail = [];
+    railShiftCooldown = 0;
+    railMidLevelShifted = false;
+    if (playMode === "rail") {
+      railAngle = activeLvl && activeLvl.id >= 6 && Math.floor((activeLvl.id - 1) / 5) % 2 === 1 ? -Math.PI / 2 : 0;
+      railTargetAngle = railAngle;
+      railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
+      railHazardTimer = 1.25;
+      railBeamTimer = 6.2;
+      railOrbTimer = 0.8;
+    }
     bossOrbs = [];
     chromaWalls = [];
     drones = [];
@@ -5078,6 +5283,22 @@
     solarFlares = [];
     pulseWaves = [];
     warpGates = [];
+    orbitalHazards = [];
+    tierHazardTimer = 3.6;
+    railHazards = [];
+    railBeams = [];
+    railOrbs = [];
+    railTrail = [];
+    railShiftCooldown = 0;
+    railMidLevelShifted = false;
+    if (playMode === "rail") {
+      railAngle = activeLvl && activeLvl.id >= 6 && Math.floor((activeLvl.id - 1) / 5) % 2 === 1 ? -Math.PI / 2 : 0;
+      railTargetAngle = railAngle;
+      railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
+      railHazardTimer = 1.25;
+      railBeamTimer = 6.2;
+      railOrbTimer = 0.8;
+    }
     bossOrbs = [];
     grazeArcs = [];
     chromaWalls = [];
@@ -5099,14 +5320,20 @@
     victoryAnim.diveTrail = [];
     victoryAnim.angle = player.angle;
     victoryAnim.radius = player.radius;
-    victoryAnim.anchorX = cx + Math.cos(player.angle) * player.radius;
-    victoryAnim.anchorY = cy + Math.sin(player.angle) * player.radius;
+    const mRail = playMode === "rail" ? getRailMetrics() : null;
+    const vCoreWorld = mRail ? railToWorld(mRail.coreX, 0) : { x: cx, y: cy };
+    const vAnchorWorld = mRail ? railToWorld(mRail.playerX, railPlayerY) : { x: cx + Math.cos(player.angle) * player.radius, y: cy + Math.sin(player.angle) * player.radius };
+    victoryAnim.coreX = vCoreWorld.x;
+    victoryAnim.coreY = vCoreWorld.y;
+    victoryAnim.anchorX = vAnchorWorld.x;
+    victoryAnim.anchorY = vAnchorWorld.y;
     victoryAnim.px = victoryAnim.anchorX;
     victoryAnim.py = victoryAnim.anchorY;
     victoryAnim.lift = 0;
     victoryAnim.crackProg = 0;
     victoryAnim.splitGap = 0;
     victoryAnim.scale = 1;
+    victoryAnim.skin = equippedSkin || "default";
     victoryAnim.color = playMode === "chroma" ? CHROMA_COLORS[player.lane].hex : getSkinColor(sector);
     victoryAnim.coreColor = playMode === "chroma" ? CHROMA_COLORS[player.lane].core : sector.playerCore;
     victoryAnim.leapTrail = [{ x: victoryAnim.anchorX, y: victoryAnim.anchorY }];
@@ -5346,10 +5573,12 @@
     corePulse = 1;
     if (!reducedMotion) cameraZoom = Math.max(cameraZoom, 1.012);
 
-    const px = cx + Math.cos(player.angle) * player.radius;
-    const py = cy + Math.sin(player.angle) * player.radius;
     const playMode = getActivePlayMode();
-    const swapColor = playMode === "chroma" ? CHROMA_COLORS[player.lane].hex : sector.accent;
+    const mRailSwap = playMode === "rail" ? getRailMetrics() : null;
+    const swapPos = mRailSwap ? railToWorld(mRailSwap.playerX, railPlayerY) : { x: cx + Math.cos(player.angle) * player.radius, y: cy + Math.sin(player.angle) * player.radius };
+    const px = swapPos.x;
+    const py = swapPos.y;
+    const swapColor = playMode === "chroma" ? CHROMA_COLORS[player.lane].hex : playMode === "rail" ? (player.lane === 0 ? "#22d3ee" : "#fbbf24") : sector.accent;
     spawnParticles(px, py, swapColor, 9, 125);
     spawnRingWave(px, py, 40, swapColor, 2.2);
 
@@ -5499,6 +5728,7 @@
     const sector = SECTORS[currentSectorIndex];
     const playMode = getActivePlayMode();
     const activeLvl = currentMode === "campaign" ? CAMPAIGN_LEVELS[activeCampaignLevelIndex] : null;
+    const hTier = getUnlockedHazardTier(activeLvl);
     const difficulty = Math.min(1, elapsed / 85);
     const arcSpan = playMode === "dual" ? 0.17 + Math.random() * 0.07 : 0.18 + Math.random() * 0.1;
 
@@ -5514,8 +5744,10 @@
         ? (0.28 + difficulty * 0.34) * (Math.random() < 0.5 ? -1 : 1)
         : 0;
 
-      const allowPhantom = activeLvl && activeLvl.features ? activeLvl.features.phantom : sector.features.phantom;
-      const isPhantom = playMode === "classic" && allowPhantom && Math.random() < 0.32;
+      const allowPhantom = hTier >= 3;
+      const isPhantom = playMode === "classic" && allowPhantom && Math.random() < 0.28;
+      const isHopper = !isPhantom && hTier >= 4 && playMode !== "dual" && Math.random() < 0.24;
+      const isSplitter = !isPhantom && !isHopper && hTier >= 7 && Math.random() < 0.22;
       const warmup = 0.9 - difficulty * 0.18;
 
       hazards.push({
@@ -5531,8 +5763,525 @@
         isPhantom,
         phaseTimer: Math.random() * 2,
         phasedOut: false,
+        isHopper,
+        hopTimer: isHopper ? 1.55 : 0,
+        hopWarn: 0,
+        isSplitter,
+        splitTimer: isSplitter ? 1.45 : 0,
+        hasSplit: false,
       });
       return;
+    }
+  }
+
+  function spawnTierHazard(hTier, playMode) {
+    if (hTier < 5) return;
+    const maxOH = hTier >= 8 ? 2 : 1;
+    if (orbitalHazards.length >= maxOH) return;
+    const compatible = playMode === "chroma" || playMode === "hunter";
+    const pool = compatible ? ["bomb", "meteor"] : ["bomb"];
+    if (!compatible && hTier >= 6) pool.push("meteor");
+    if (!compatible && hTier >= 8) pool.push("vortex");
+    if (!compatible && hTier >= 9) pool.push("tether");
+    if (!compatible && hTier >= 10) pool.push("apex");
+    const type = pool[Math.floor(Math.random() * pool.length)];
+    const lane = Math.random() < 0.5 ? 0 : 1;
+    const angle = normalizeAngle(player.angle + player.direction * (1.45 + Math.random() * 2.2));
+    if (type === "bomb") {
+      orbitalHazards.push({ type: "bomb", lane, angle, warmup: 1.55, maxWarmup: 1.55, blastTimer: 0.45, active: false, exploded: false });
+    } else if (type === "meteor") {
+      orbitalHazards.push({ type: "meteor", angle, radius: Math.max(18, innerRadius * 0.34), warmup: 0.85, maxWarmup: 0.85, speed: (outerRadius - innerRadius * 0.34) / 0.52, active: false });
+    } else if (type === "vortex") {
+      orbitalHazards.push({ type: "vortex", lane, angle, life: 4.8, maxLife: 4.8, pulse: 0 });
+    } else if (type === "tether") {
+      orbitalHazards.push({ type: "tether", lane, angle, span: 0.34, life: 4.6, cycle: 0, on: false });
+    } else {
+      orbitalHazards.push({ type: "apex", lane, angle, oppAngle: normalizeAngle(angle + Math.PI), speed: 1.15, life: 4.2, warmup: 0.85, active: false });
+    }
+  }
+
+  function updateOrbitalHazards(dt, rawDt, px, py, tx, ty, ex, ey, playMode) {
+    const playerLaneApprox = Math.abs(player.radius - innerRadius) < Math.abs(player.radius - outerRadius) ? 0 : 1;
+    const laneDist = Math.abs(player.radius - laneRadius(playerLaneApprox));
+    const twinAngle = normalizeAngle(player.angle + Math.PI);
+    const twinLaneApprox = Math.abs(player.twinRadius - innerRadius) < Math.abs(player.twinRadius - outerRadius) ? 0 : 1;
+    const twinLaneDist = Math.abs(player.twinRadius - laneRadius(twinLaneApprox));
+    const echoAngle = normalizeAngle(player.angle + Math.PI);
+    const echoLane = player.lane === 0 ? 1 : 0;
+
+    for (let i = orbitalHazards.length - 1; i >= 0; i--) {
+      const o = orbitalHazards[i];
+      if (o.type === "bomb") {
+        if (!o.exploded) {
+          o.warmup -= dt;
+          if (o.warmup <= 0) {
+            o.exploded = true;
+            o.active = true;
+            const r = laneRadius(o.lane);
+            spawnRingWave(cx + Math.cos(o.angle) * r, cy + Math.sin(o.angle) * r, 58, "#fb923c", 3.2);
+            playTone(155, 0.2, "triangle", 0.11, 58);
+          }
+        } else {
+          o.blastTimer -= dt;
+          const hitP = o.lane === playerLaneApprox && laneDist < playerSize * 1.25 && angleDiff(player.angle, o.angle) < 0.28;
+          const hitT = playMode === "dual" && o.lane === twinLaneApprox && twinLaneDist < playerSize * 1.25 && angleDiff(twinAngle, o.angle) < 0.28;
+          if ((hitP || hitT) && dashPhaseTimer <= 0) {
+            if (overdriveTimer > 0) {
+              addScore(5); playSmashSound(); orbitalHazards.splice(i, 1); continue;
+            }
+            if (handlePlayerHit(hitP ? px : tx, hitP ? py : ty, () => orbitalHazards.splice(i, 1), "bomb")) return true;
+            continue;
+          }
+          if (echoTimer > 0 && overdriveTimer <= 0 && o.lane === echoLane && angleDiff(echoAngle, o.angle) < 0.28) {
+            shatterMirrorEcho(ex, ey);
+          }
+          if (o.blastTimer <= 0) orbitalHazards.splice(i, 1);
+        }
+      } else if (o.type === "meteor") {
+        if (!o.active) {
+          o.warmup -= dt;
+          if (o.warmup <= 0) { o.active = true; playTone(210, 0.16, "sawtooth", 0.06, 95); }
+        } else {
+          o.radius += o.speed * dt;
+          const mx = cx + Math.cos(o.angle) * o.radius;
+          const my = cy + Math.sin(o.angle) * o.radius;
+          const hitP = Math.hypot(px - mx, py - my) < playerSize * 1.55;
+          const hitT = playMode === "dual" && Math.hypot(tx - mx, ty - my) < playerSize * 1.55;
+          if ((hitP || hitT) && dashPhaseTimer <= 0) {
+            if (overdriveTimer > 0) {
+              addScore(5); playSmashSound(); spawnParticles(mx, my, "#fde047", 14, 170); orbitalHazards.splice(i, 1); continue;
+            }
+            if (handlePlayerHit(hitP ? px : tx, hitP ? py : ty, () => orbitalHazards.splice(i, 1), "meteor")) return true;
+            continue;
+          }
+          if (o.radius > outerRadius + 44) orbitalHazards.splice(i, 1);
+        }
+      } else if (o.type === "vortex") {
+        o.life -= dt;
+        o.pulse += rawDt * 6;
+        const hitP = o.lane === playerLaneApprox && laneDist < playerSize * 1.2 && angleDiff(player.angle, o.angle) < 0.12;
+        const hitT = playMode === "dual" && o.lane === twinLaneApprox && twinLaneDist < playerSize * 1.2 && angleDiff(twinAngle, o.angle) < 0.12;
+        if ((hitP || hitT) && dashPhaseTimer <= 0) {
+          if (overdriveTimer > 0) { addScore(5); playSmashSound(); orbitalHazards.splice(i, 1); continue; }
+          if (handlePlayerHit(hitP ? px : tx, hitP ? py : ty, () => orbitalHazards.splice(i, 1), "vortex")) return true;
+          continue;
+        }
+        if (o.life <= 0) orbitalHazards.splice(i, 1);
+      } else if (o.type === "tether") {
+        o.life -= dt;
+        o.cycle += dt;
+        o.on = (o.cycle % 2.0) > 0.9;
+        if (o.on) {
+          const hitP = o.lane === playerLaneApprox && laneDist < playerSize * 1.2 && angleDiff(player.angle, o.angle) < o.span * 0.5;
+          const hitT = playMode === "dual" && o.lane === twinLaneApprox && twinLaneDist < playerSize * 1.2 && angleDiff(twinAngle, o.angle) < o.span * 0.5;
+          if ((hitP || hitT) && dashPhaseTimer <= 0) {
+            if (overdriveTimer > 0) { addScore(5); playSmashSound(); orbitalHazards.splice(i, 1); continue; }
+            if (handlePlayerHit(hitP ? px : tx, hitP ? py : ty, () => orbitalHazards.splice(i, 1), "tether")) return true;
+            continue;
+          }
+        }
+        if (o.life <= 0) orbitalHazards.splice(i, 1);
+      } else if (o.type === "apex") {
+        if (!o.active) {
+          o.warmup -= dt;
+          if (o.warmup <= 0) o.active = true;
+        } else {
+          o.life -= dt;
+          o.angle = normalizeAngle(o.angle + o.speed * dt);
+          o.oppAngle = normalizeAngle(o.oppAngle - o.speed * dt);
+          const minP = Math.min(angleDiff(player.angle, o.angle), angleDiff(player.angle, o.oppAngle));
+          const minT = Math.min(angleDiff(twinAngle, o.angle), angleDiff(twinAngle, o.oppAngle));
+          const hitP = o.lane === playerLaneApprox && laneDist < playerSize * 1.2 && minP < 0.14;
+          const hitT = playMode === "dual" && o.lane === twinLaneApprox && twinLaneDist < playerSize * 1.2 && minT < 0.14;
+          if ((hitP || hitT) && dashPhaseTimer <= 0) {
+            if (overdriveTimer > 0) { addScore(5); playSmashSound(); orbitalHazards.splice(i, 1); continue; }
+            if (handlePlayerHit(hitP ? px : tx, hitP ? py : ty, () => orbitalHazards.splice(i, 1), "apex")) return true;
+            continue;
+          }
+          if (o.life <= 0) orbitalHazards.splice(i, 1);
+        }
+      }
+    }
+    return false;
+  }
+
+  function renderOrbitalHazards() {
+    for (const o of orbitalHazards) {
+      ctx.save();
+      if (o.type === "bomb") {
+        const r = laneRadius(o.lane);
+        const bx = cx + Math.cos(o.angle) * r;
+        const by = cy + Math.sin(o.angle) * r;
+        if (!o.exploded) {
+          const prog = 1 - Math.max(0, o.warmup / o.maxWarmup);
+          const blink = prog > 0.6 && Math.floor(bgTime * (10 + prog * 14)) % 2 === 0;
+          const diodeCol = prog > 0.65 ? (blink ? "#ffe4e6" : "#f43f5e") : "#fb923c";
+          const ringR = 16 + (1 - prog) * 14;
+          ctx.save();
+          ctx.translate(bx, by);
+
+          // CRT segmented countdown reticle + 8 tick marks
+          ctx.strokeStyle = `rgba(251, 146, 60, ${0.28 + prog * 0.6})`;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.arc(0, 0, ringR, -Math.PI * 0.5, -Math.PI * 0.5 + TWO_PI * Math.max(0.08, 1 - prog));
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.strokeStyle = `rgba(148, 163, 184, ${0.35 + prog * 0.4})`;
+          ctx.lineWidth = 1.2;
+          for (let k = 0; k < 8; k++) {
+            const ka = (k * TWO_PI) / 8;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ka) * (ringR - 2.5), Math.sin(ka) * (ringR - 2.5));
+            ctx.lineTo(Math.cos(ka) * (ringR + 2.5), Math.sin(ka) * (ringR + 2.5));
+            ctx.stroke();
+          }
+
+          // 4 radial stabilizer fins
+          ctx.rotate(o.angle + Math.PI * 0.25);
+          ctx.fillStyle = "#334155";
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.2;
+          for (let f = 0; f < 4; f++) {
+            const fa = f * Math.PI * 0.5;
+            ctx.save();
+            ctx.rotate(fa);
+            ctx.beginPath();
+            ctx.moveTo(7, -3.2);
+            ctx.lineTo(13.5, -2);
+            ctx.lineTo(13.5, 2);
+            ctx.lineTo(7, 3.2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Octagonal gunmetal casing + steel bevel
+          const hr = 9.5 + prog * 2.2;
+          ctx.fillStyle = "#111827";
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let s = 0; s < 8; s++) {
+            const sa = (s * TWO_PI) / 8 + Math.PI / 8;
+            const px = Math.cos(sa) * hr;
+            const py = Math.sin(sa) * hr;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Inner recessed ring & pulsing thermal diode
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, hr * 0.62, 0, TWO_PI);
+          ctx.stroke();
+          ctx.fillStyle = `rgba(244, 63, 94, ${0.25 + prog * 0.35})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, hr * 0.55, 0, TWO_PI);
+          ctx.fill();
+          ctx.fillStyle = diodeCol;
+          ctx.beginPath();
+          ctx.arc(0, 0, hr * 0.32, 0, TWO_PI);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          // Multi-layered thermal shock-arc blast
+          const fade = Math.max(0, o.blastTimer / 0.45);
+          const span = 0.3 + (1 - fade) * 0.08;
+          ctx.lineCap = "butt";
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, o.angle - span, o.angle + span);
+          ctx.lineWidth = 26 * fade;
+          ctx.strokeStyle = `rgba(249, 115, 22, ${0.28 * fade})`;
+          ctx.stroke();
+          ctx.lineWidth = 16 * fade;
+          ctx.strokeStyle = `rgba(244, 63, 94, ${0.65 * fade})`;
+          ctx.stroke();
+          ctx.lineWidth = 9 * fade;
+          ctx.strokeStyle = "#fb923c";
+          ctx.stroke();
+          ctx.lineWidth = 3.5 * fade;
+          ctx.strokeStyle = "#fef9c3";
+          ctx.stroke();
+          // Shockwave containment brackets
+          for (const edge of [o.angle - span, o.angle + span]) {
+            const ex1 = cx + Math.cos(edge) * (r - 12 * fade);
+            const ey1 = cy + Math.sin(edge) * (r - 12 * fade);
+            const ex2 = cx + Math.cos(edge) * (r + 12 * fade);
+            const ey2 = cy + Math.sin(edge) * (r + 12 * fade);
+            ctx.strokeStyle = `rgba(203, 213, 225, ${0.8 * fade})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(ex1, ey1);
+            ctx.lineTo(ex2, ey2);
+            ctx.stroke();
+          }
+        }
+      } else if (o.type === "meteor") {
+        const startR = Math.max(18, innerRadius * 0.34);
+        const endR = outerRadius + 24;
+        const cosA = Math.cos(o.angle);
+        const sinA = Math.sin(o.angle);
+        const sx = cx + cosA * startR;
+        const sy = cy + sinA * startR;
+        const ex = cx + cosA * endR;
+        const ey = cy + sinA * endR;
+        if (!o.active) {
+          const prog = 1 - Math.max(0, o.warmup / o.maxWarmup);
+          // Tactical dotted rangefinder sightline
+          ctx.strokeStyle = `rgba(253, 224, 71, ${0.22 + prog * 0.55})`;
+          ctx.lineWidth = 1.6 + prog * 1.4;
+          ctx.setLineDash([4, 6]);
+          ctx.lineDashOffset = -bgTime * 48;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // Rangefinder perpendicular calibration ticks
+          ctx.strokeStyle = `rgba(251, 146, 60, ${0.35 + prog * 0.5})`;
+          ctx.lineWidth = 1.4;
+          for (let t = 1; t <= 4; t++) {
+            const tr = startR + ((endR - startR) * t) / 5;
+            const tx = cx + cosA * tr;
+            const ty = cy + sinA * tr;
+            ctx.beginPath();
+            ctx.moveTo(tx - sinA * 5, ty + cosA * 5);
+            ctx.lineTo(tx + sinA * 5, ty - cosA * 5);
+            ctx.stroke();
+          }
+        } else {
+          const mx = cx + cosA * o.radius;
+          const my = cy + sinA * o.radius;
+          ctx.translate(mx, my);
+          ctx.rotate(o.angle);
+          // Twin heated reentry wake streaks
+          ctx.strokeStyle = "rgba(251, 146, 60, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-6, -4.5); ctx.lineTo(-24, -6.5);
+          ctx.moveTo(-6, 4.5); ctx.lineTo(-24, 6.5);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(253, 224, 71, 0.45)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-8, 0); ctx.lineTo(-28, 0);
+          ctx.stroke();
+
+          // Faceted metallic-slate dart chassis
+          ctx.fillStyle = "#1e293b";
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(15, 0);
+          ctx.lineTo(2, -6.5);
+          ctx.lineTo(-10, -8);
+          ctx.lineTo(-6, 0);
+          ctx.lineTo(-10, 8);
+          ctx.lineTo(2, 6.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Spine bevel highlight
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-6, 0);
+          ctx.lineTo(8, 0);
+          ctx.stroke();
+
+          // Superheated molten-amber nose cone
+          ctx.fillStyle = "#fb923c";
+          ctx.beginPath();
+          ctx.moveTo(16, 0);
+          ctx.lineTo(5, -4);
+          ctx.lineTo(7, 0);
+          ctx.lineTo(5, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.moveTo(15, 0);
+          ctx.lineTo(8, -2.2);
+          ctx.lineTo(8, 2.2);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (o.type === "vortex") {
+        const r = laneRadius(o.lane);
+        const vx = cx + Math.cos(o.angle) * r;
+        const vy = cy + Math.sin(o.angle) * r;
+        ctx.translate(vx, vy);
+
+        // Outer counter-rotating CRT phase ring (sky)
+        ctx.save();
+        ctx.rotate(-o.pulse * 0.85);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([7, 6]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, TWO_PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Mid counter-rotating CRT phase ring (violet)
+        ctx.save();
+        ctx.rotate(o.pulse * 1.25);
+        ctx.strokeStyle = "rgba(168, 85, 247, 0.88)";
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, TWO_PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Dark machined steel aperture ring with 4 bolts
+        ctx.fillStyle = "#0f172a";
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 11, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#cbd5e1";
+        for (let b = 0; b < 4; b++) {
+          const ba = b * Math.PI * 0.5 + o.pulse * 0.25;
+          ctx.beginPath();
+          ctx.arc(Math.cos(ba) * 11, Math.sin(ba) * 11, 1.3, 0, TWO_PI);
+          ctx.fill();
+        }
+
+        // Recessed glowing phosphor singularity pinpoint
+        ctx.fillStyle = "rgba(168, 85, 247, 0.45)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.2, 0, TWO_PI);
+        ctx.fill();
+        ctx.fillStyle = "#e9d5ff";
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.8, 0, TWO_PI);
+        ctx.fill();
+      } else if (o.type === "tether") {
+        const r = laneRadius(o.lane);
+        const a1 = o.angle - o.span * 0.5;
+        const a2 = o.angle + o.span * 0.5;
+        if (o.on) {
+          // Glow envelope along curved arc
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, a1, a2);
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.26)";
+          ctx.stroke();
+          // Jagged high-voltage arc segments
+          const segs = 9;
+          ctx.beginPath();
+          for (let s = 0; s <= segs; s++) {
+            const t = s / segs;
+            const aa = a1 + (a2 - a1) * t;
+            const jitter = (s === 0 || s === segs) ? 0 : Math.sin(bgTime * 48 + s * 2.7 + o.angle * 5) * 4.5;
+            const px = cx + Math.cos(aa) * (r + jitter);
+            const py = cy + Math.sin(aa) * (r + jitter);
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.lineWidth = 3.2;
+          ctx.strokeStyle = "#38bdf8";
+          ctx.stroke();
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = "#e0f2fe";
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, a1, a2);
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = "rgba(100, 116, 139, 0.5)";
+          ctx.setLineDash([4, 6]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        // Two machined gunmetal pylon housings with steel flanges & amber coil caps
+        for (const a of [a1, a2]) {
+          ctx.save();
+          ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+          ctx.rotate(a);
+          // Steel flange collar
+          ctx.fillStyle = "#334155";
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.rect(-7, -3.5, 14, 7);
+          ctx.fill();
+          ctx.stroke();
+          // Gunmetal housing cap
+          ctx.fillStyle = "#0f172a";
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.rect(-4.5, -5.5, 9, 11);
+          ctx.fill();
+          ctx.stroke();
+          // Coil diode indicator
+          ctx.fillStyle = o.on ? "#38bdf8" : "#fb923c";
+          ctx.beginPath();
+          ctx.arc(0, 0, 2.6, 0, TWO_PI);
+          ctx.fill();
+          ctx.restore();
+        }
+      } else if (o.type === "apex") {
+        const r = laneRadius(o.lane);
+        for (const ang of [o.angle, o.oppAngle]) {
+          const sx = cx + Math.cos(ang) * r;
+          const sy = cy + Math.sin(ang) * r;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(bgTime * (o.active ? 7.5 : 2));
+          // Precision 10-tooth beveled circular steel sawblade
+          const teeth = 10;
+          const outerT = o.active ? 14.5 : 12.5;
+          const innerT = o.active ? 9.5 : 8.5;
+          ctx.fillStyle = o.active ? "#1e293b" : "rgba(30, 41, 59, 0.72)";
+          ctx.strokeStyle = o.active ? "#f43f5e" : "rgba(251, 146, 60, 0.65)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let p = 0; p < teeth * 2; p++) {
+            const pa = (p * TWO_PI) / (teeth * 2);
+            const pr = p % 2 === 0 ? outerT : innerT;
+            const skew = p % 2 === 0 ? 0.12 : 0;
+            const px = Math.cos(pa + skew) * pr;
+            const py = Math.sin(pa + skew) * pr;
+            if (p === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Brushed steel inner hub
+          ctx.fillStyle = "#334155";
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 6.2, 0, TWO_PI);
+          ctx.fill();
+          ctx.stroke();
+
+          // Riveted center bolt
+          ctx.fillStyle = o.active ? "#fde047" : "#cbd5e1";
+          ctx.beginPath();
+          ctx.arc(0, 0, 2.3, 0, TWO_PI);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
     }
   }
 
@@ -6351,17 +7100,13 @@
       // Milestone progression for Classic (every 25s) & Dual-Core (every 22s)
       if (currentMode === "classic" && Math.floor(elapsed / 25) + 1 > modeLevel) {
         const nextLvl = modeLevel + 1;
-        const msg =
-          nextLvl === 2
-            ? "SOLAR FLARES ACTIVE · +5 ✦"
-            : nextLvl === 3
-            ? "TWIN LASER BEAMS ACTIVE · +5 ✦"
-            : nextLvl === 5
-            ? "PHANTOM BLADES ACTIVE · +5 ✦"
-            : `${SECTORS[currentSectorIndex].name} · +5 ✦`;
+        const hName = HAZARD_TIER_NAMES[Math.min(10, nextLvl - 1)];
+        const msg = nextLvl <= 11 ? `${hName} ACTIVE · +5 ✦` : `${SECTORS[currentSectorIndex].name} · +5 ✦`;
         advanceModeLevel(msg);
       } else if (currentMode === "dual" && Math.floor(elapsed / 22) + 1 > modeLevel) {
-        advanceModeLevel(`${BIOME_NAMES[getBiomeIndex()]} · +5 ✦`);
+        const nextLvl = modeLevel + 1;
+        const hName = HAZARD_TIER_NAMES[Math.min(10, nextLvl - 1)];
+        advanceModeLevel(nextLvl <= 11 ? `${hName} · +5 ✦` : `${BIOME_NAMES[getBiomeIndex()]} · +5 ✦`);
       }
     }
     coreRot += dt * (overdriveTimer > 0 || bossActive ? 3.2 : 1.4) * player.direction;
@@ -6415,8 +7160,172 @@
     }
 
     // ==================== MODE: CHROMA SHATTER (Polarity Flow) ====================
+    if (!inSafePractice && getUnlockedHazardTier(activeLvl) >= 5 && (playMode === "classic" || playMode === "titan" || playMode === "dual" || playMode === "chroma" || playMode === "hunter")) {
+      tierHazardTimer -= dt;
+      if (tierHazardTimer <= 0) {
+        spawnTierHazard(getUnlockedHazardTier(activeLvl), playMode);
+        tierHazardTimer = Math.max(2.6, 5.2 - getUnlockedHazardTier(activeLvl) * 0.22);
+      }
+    }
+
+    if (playMode === "rail") {
+      if (inSafePractice) return;
+      const m = getRailMetrics();
+      const hTier = getUnlockedHazardTier(activeLvl);
+      railAngle += (railTargetAngle - railAngle) * Math.min(1, rawDt * 4.0);
+      if (railShiftCooldown > 0) railShiftCooldown = Math.max(0, railShiftCooldown - rawDt);
+
+      // Gravity shift triggers: Free Run odd milestones M3, M5, M7... / Campaign L6+ at 50%
+      if (!activeLvl && Math.floor(elapsed / 25) + 1 > modeLevel) {
+        const nextLvl = modeLevel + 1;
+        const hName = RAIL_HAZARD_NAMES[Math.min(RAIL_HAZARD_NAMES.length - 1, nextLvl - 1)];
+        advanceModeLevel(nextLvl <= 6 ? `${hName} ACTIVE · +5 ✦` : `GRAVITY SHIFT · +5 ✦`);
+        if (nextLvl % 2 === 1) {
+          railTargetAngle = railTargetAngle === 0 ? -Math.PI / 2 : 0;
+          railShiftCooldown = 1.25;
+          showToast("⟳ GRAVITY SHIFT!", railTargetAngle === 0 ? "HORIZONTAL RAILS" : "VERTICAL RAILS");
+          playSoftTone(190, 0.28, 0.11, 130);
+        }
+      } else if (activeLvl && activeLvl.id >= 6 && !railMidLevelShifted && campCfg && campaignOrbProgress >= Math.ceil(campCfg.target * 0.5)) {
+        railMidLevelShifted = true;
+        railTargetAngle = railTargetAngle === 0 ? -Math.PI / 2 : 0;
+        railShiftCooldown = 1.15;
+        showToast("⟳ GRAVITY SHIFT!", railTargetAngle === 0 ? "HORIZONTAL RAILS" : "VERTICAL RAILS");
+        playSoftTone(190, 0.28, 0.11, 130);
+      }
+
+      const railSpeed = (campCfg ? campCfg.speed : 265 + Math.log1p(Math.max(0, score) / 48) * 145) * (overdriveTimer > 0 ? 1.15 : 1) * (dailyTrialActive ? 1.22 : 1);
+      railScrollOffset = (railScrollOffset + railSpeed * dt) % 48;
+
+      const targetRailY = player.lane === 0 ? -m.laneOffset : m.laneOffset;
+      railPlayerY += (targetRailY - railPlayerY) * Math.min(1, rawDt * 24);
+      const pw = railToWorld(m.playerX, railPlayerY);
+      railTrail.push({ x: m.playerX, y: railPlayerY, alpha: 1 });
+      if (railTrail.length > 18) railTrail.shift();
+      for (const tr of railTrail) { tr.x -= railSpeed * dt * 0.48; tr.alpha *= 0.88; }
+
+      survivalScoreTimer += dt;
+      if (survivalScoreTimer >= 1.2) {
+        survivalScoreTimer -= 1.2;
+        if (!activeLvl) addScore(1);
+        hudDirty = true;
+      }
+
+      if (railShiftCooldown <= 0) {
+        railHazardTimer -= dt;
+        if (railHazardTimer <= 0) {
+          spawnRailHazard(hTier, railSpeed);
+          const baseInt = campCfg ? campCfg.spawnRate : Math.max(0.46, 1.16 - Math.log1p(Math.max(0, score) / 60) * 0.22);
+          railHazardTimer = baseInt;
+        }
+        if (hTier >= 3) {
+          railBeamTimer -= dt;
+          if (railBeamTimer <= 0) {
+            spawnRailBeam();
+            railBeamTimer = Math.max(4.6, 8.2 - hTier * 0.45);
+          }
+        }
+      }
+
+      railOrbTimer -= dt;
+      if (railOrbTimer <= 0) {
+        spawnRailOrb();
+        railOrbTimer = 1.65;
+      }
+
+      // Rail hazards update + collision
+      const pLaneNow = railPlayerY < 0 ? 0 : 1;
+      const onRailDist = Math.abs(Math.abs(railPlayerY) - m.laneOffset);
+      for (let i = railHazards.length - 1; i >= 0; i--) {
+        const h = railHazards[i];
+        h.x -= railSpeed * h.speedMult * dt;
+        if (h.kind === "phantom") {
+          h.phaseTimer += dt;
+          h.phasedOut = (h.phaseTimer % 2.2) > 1.25;
+        } else if (h.kind === "hopper" && !h.hopped) {
+          const distAhead = h.x - m.playerX;
+          if (distAhead < 220 && distAhead > 125) {
+            h.hopWarn = 1;
+            if (distAhead < 148) {
+              h.hopped = true;
+              h.hopWarn = 0;
+              h.lane = 1 - h.lane;
+              playSoftTone(210, 0.08, 0.07, 150);
+            }
+          }
+        }
+        if (!h.phasedOut && h.lane === pLaneNow && onRailDist < playerSize * 1.15 && Math.abs(h.x - m.playerX) < h.len * 0.5 + playerSize * 0.72) {
+          if (overdriveTimer > 0) {
+            const pts = addScore(5);
+            playSmashSound();
+            spawnParticles(pw.x, pw.y, "#fde047", 14, 180);
+            spawnFloatingText(pw.x, pw.y - 16, `SMASH +${pts}`, "#fde047");
+            railHazards.splice(i, 1);
+            hudDirty = true;
+            continue;
+          }
+          if (dashPhaseTimer <= 0) {
+            if (handlePlayerHit(pw.x, pw.y, () => railHazards.splice(i, 1), "rail")) return;
+            continue;
+          }
+        }
+        if (h.x < -m.halfLen - 60) railHazards.splice(i, 1);
+      }
+
+      // Single-rail beam surge update + collision
+      for (let i = railBeams.length - 1; i >= 0; i--) {
+        const b = railBeams[i];
+        if (!b.active) {
+          b.warmup -= dt;
+          if (b.warmup <= 0) { b.active = true; playTone(170, 0.24, "sawtooth", 0.075, 290); }
+        } else {
+          b.duration -= dt;
+          if (overdriveTimer <= 0 && b.lane === pLaneNow && onRailDist < playerSize * 1.2 && dashPhaseTimer <= 0) {
+            if (handlePlayerHit(pw.x, pw.y, () => railBeams.splice(i, 1), "rail")) return;
+            continue;
+          } else if (!b.dodged && b.lane !== pLaneNow) {
+            b.dodged = true;
+            const pts = addScore(5);
+            playNearMissSound();
+            spawnFloatingText(pw.x, pw.y - 16, `RAIL DODGE +${pts}`, "#22d3ee");
+            hudDirty = true;
+          }
+          if (b.duration <= 0) railBeams.splice(i, 1);
+        }
+      }
+
+      // Rail orbs update + collection
+      for (let i = railOrbs.length - 1; i >= 0; i--) {
+        const o = railOrbs[i];
+        o.pulse += rawDt * 6;
+        o.x -= railSpeed * 0.92 * dt;
+        const targetY = o.lane === 0 ? -m.laneOffset : m.laneOffset;
+        if ((magnetTimer > 0 || overdriveTimer > 0) && Math.abs(o.x - m.playerX) < 120) {
+          o.y += (railPlayerY - o.y) * Math.min(1, rawDt * 12);
+        } else {
+          o.y += (targetY - o.y) * Math.min(1, rawDt * 8);
+        }
+        if (Math.hypot(m.playerX - o.x, railPlayerY - o.y) < playerSize * 2.15) {
+          const ow = railToWorld(o.x, o.y);
+          collectOrb(o, ow.x, ow.y, false);
+          if (state !== "PLAYING") return;
+          railOrbs.splice(i, 1);
+          hudDirty = true;
+          continue;
+        }
+        if (o.x < -m.halfLen - 50) railOrbs.splice(i, 1);
+      }
+
+      if (hudDirty) {
+        hudThrottleTimer = 0;
+        updateHud();
+      }
+      return;
+    }
+
     if (playMode === "chroma") {
       if (inSafePractice) return;
+      if (updateOrbitalHazards(dt, rawDt, px, py, tx, ty, cx, cy, playMode)) return;
       chromaTimer -= dt;
       if (chromaTimer <= 0) {
         spawnChromaWall();
@@ -6973,8 +7882,49 @@
         h.phaseTimer += dt;
         h.phasedOut = (h.phaseTimer % 2.8) > 1.6;
       }
+      if (h.isHopper && h.active) {
+        h.hopTimer -= dt;
+        h.hopWarn = h.hopTimer <= 0.55 ? 1 : 0;
+        if (h.hopTimer <= 0) {
+          const nextLane = 1 - h.lane;
+          if (angleDiff(player.angle, h.angle) > 0.45) {
+            h.lane = nextLane;
+            const hr = laneRadius(h.lane);
+            spawnParticles(cx + Math.cos(h.angle) * hr, cy + Math.sin(h.angle) * hr, "#fb923c", 8, 120);
+            playSoftTone(210, 0.08, 0.07, 150);
+          }
+          h.hopTimer = 2.0;
+          h.hopWarn = 0;
+        }
+      }
+      if (h.isSplitter && h.active && !h.hasSplit) {
+        h.splitTimer -= dt;
+        if (h.splitTimer <= 0 && hazards.length < 7) {
+          h.hasSplit = true;
+          h.arcSpan = Math.max(0.11, h.arcSpan * 0.62);
+          h.driftSpeed = -0.34;
+          hazards.push({
+            lane: h.lane,
+            angle: normalizeAngle(h.angle + 0.14),
+            arcSpan: h.arcSpan,
+            driftSpeed: 0.34,
+            warmup: 0,
+            maxWarmup: 0.4,
+            life: h.life,
+            active: true,
+            grazed: false,
+            isPhantom: false,
+            phaseTimer: 0,
+            phasedOut: false,
+            isHopper: false,
+            isSplitter: false,
+            hasSplit: true,
+          });
+        }
+      }
     }
     resolveHazardPinches();
+    if (updateOrbitalHazards(dt, rawDt, px, py, tx, ty, ex, ey, playMode)) return;
 
     for (let i = hazards.length - 1; i >= 0; i--) {
       const h = hazards[i];
@@ -7614,6 +8564,209 @@
       ctx.fillRect(0, 0, width, height);
     }
 
+    // --- HYPER RAIL Dedicated 2-Line Straight-Track Renderer ---
+    if (getActivePlayMode() === "rail" && (state === "PLAYING" || state === "PAUSED")) {
+      const m = getRailMetrics();
+      const startX = -m.halfLen;
+      const endX = m.coreX - m.coreR * 0.6;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(railAngle);
+
+      // Subtle glowing rail lanes + moving speed ticks
+      for (let l = 0; l < 2; l++) {
+        const ly = l === 0 ? -m.laneOffset : m.laneOffset;
+        const isActive = player.lane === l;
+        ctx.beginPath();
+        ctx.moveTo(startX, ly);
+        ctx.lineTo(endX, ly);
+        ctx.lineWidth = isActive ? 10 : 6;
+        ctx.strokeStyle = isActive ? (l === 0 ? "rgba(34, 211, 238, 0.25)" : "rgba(251, 191, 36, 0.25)") : "rgba(2, 6, 23, 0.5)";
+        ctx.stroke();
+        ctx.lineWidth = isActive ? 3.8 : 2.2;
+        ctx.strokeStyle = isActive ? (l === 0 ? "#22d3ee" : "#fbbf24") : "rgba(186, 230, 253, 0.35)";
+        ctx.stroke();
+      }
+      // Speed ticks rushing from core toward player
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.18)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let tx = endX - railScrollOffset; tx > startX; tx -= 48) {
+        ctx.moveTo(tx, -m.laneOffset - 10); ctx.lineTo(tx, -m.laneOffset - 4);
+        ctx.moveTo(tx, m.laneOffset + 4); ctx.lineTo(tx, m.laneOffset + 10);
+      }
+      ctx.stroke();
+
+      // Single-rail beam surges
+      for (const b of railBeams) {
+        const by = b.lane === 0 ? -m.laneOffset : m.laneOffset;
+        ctx.beginPath(); ctx.moveTo(startX, by); ctx.lineTo(endX, by);
+        if (!b.active) {
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(244, 63, 94, 0.65)";
+          ctx.setLineDash([10, 8]);
+          ctx.lineDashOffset = bgTime * 50;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          const fade = Math.max(0, b.duration / b.maxDuration);
+          ctx.lineWidth = 14 * fade; ctx.strokeStyle = `rgba(244, 63, 94, ${0.42 * fade})`; ctx.stroke();
+          ctx.lineWidth = 6 * fade; ctx.strokeStyle = "#f43f5e"; ctx.stroke();
+          ctx.lineWidth = 2.2 * fade; ctx.strokeStyle = "#ffe4e6"; ctx.stroke();
+        }
+      }
+
+      // Incoming Rail Hazards (retro-industrial armored bars, phantom, hopper, mine, tungsten bolt)
+      for (const h of railHazards) {
+        const hy = h.lane === 0 ? -m.laneOffset : m.laneOffset;
+        const hw = h.len;
+        const hh = h.kind === "mine" ? 20 : h.kind === "bolt" ? 10 : 15;
+        const pCol = h.kind === "phantom" ? "#c084fc" : h.kind === "hopper" ? (h.hopWarn ? "#fde047" : "#fb923c") : h.kind === "bolt" ? "#fde047" : "#f43f5e";
+        ctx.save();
+        if (h.phasedOut) {
+          ctx.globalAlpha = 0.42;
+          ctx.strokeStyle = "rgba(216, 180, 254, 0.7)";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.strokeRect(h.x - hw * 0.5, hy - hh * 0.5, hw, hh);
+          ctx.setLineDash([]);
+        } else if (h.kind === "mine") {
+          ctx.translate(h.x, hy);
+          ctx.rotate(bgTime * 1.4 + h.x * 0.02);
+          // 6 beveled metallic contact horns
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 3;
+          for (let k = 0; k < 6; k++) {
+            const ka = (k * Math.PI) / 3;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ka) * 8, Math.sin(ka) * 8);
+            ctx.lineTo(Math.cos(ka) * 14.5, Math.sin(ka) * 14.5);
+            ctx.stroke();
+          }
+          // Octagonal dark-steel chassis
+          ctx.fillStyle = "#0f172a";
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let s = 0; s < 8; s++) {
+            const sa = (s * TWO_PI) / 8 + Math.PI / 8;
+            const px = Math.cos(sa) * 10.5;
+            const py = Math.sin(sa) * 10.5;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Pulsing tactical arming diode
+          ctx.fillStyle = Math.sin(bgTime * 10) > 0 ? "#ffe4e6" : "#f43f5e";
+          ctx.beginPath();
+          ctx.arc(0, 0, 3.6, 0, TWO_PI);
+          ctx.fill();
+        } else if (h.kind === "bolt") {
+          // Kinetic tungsten meteor bolt with wake streaks
+          ctx.strokeStyle = "rgba(251, 146, 60, 0.55)";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(h.x + hw * 0.35, hy - 3.5); ctx.lineTo(h.x + hw * 0.85, hy - 4.5);
+          ctx.moveTo(h.x + hw * 0.35, hy + 3.5); ctx.lineTo(h.x + hw * 0.85, hy + 4.5);
+          ctx.stroke();
+          ctx.fillStyle = "#1e293b";
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(h.x - hw * 0.58, hy);
+          ctx.lineTo(h.x + hw * 0.25, hy - 6.5);
+          ctx.lineTo(h.x + hw * 0.5, hy);
+          ctx.lineTo(h.x + hw * 0.25, hy + 6.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Superheated molten tip
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.moveTo(h.x - hw * 0.58, hy);
+          ctx.lineTo(h.x - hw * 0.2, hy - 3.2);
+          ctx.lineTo(h.x - hw * 0.2, hy + 3.2);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // Armored gunmetal rail bar with recessed plasma strip & steel end-cap clamps
+          ctx.fillStyle = "#0f172a";
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(h.x - hw * 0.5, hy - hh * 0.5, hw, hh, 3);
+          ctx.fill();
+          ctx.stroke();
+          // Recessed glowing plasma strip
+          ctx.fillStyle = pCol;
+          ctx.fillRect(h.x - hw * 0.5 + 6, hy - 3.2, Math.max(4, hw - 12), 6.4);
+          ctx.fillStyle = "#ffe4e6";
+          ctx.fillRect(h.x - hw * 0.5 + 7, hy - 1.0, Math.max(2, hw - 14), 2.0);
+          // Steel end-cap clamps with rivets
+          ctx.fillStyle = "#334155";
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(h.x - hw * 0.5, hy - hh * 0.5 - 1.5, 6, hh + 3);
+          ctx.strokeRect(h.x - hw * 0.5, hy - hh * 0.5 - 1.5, 6, hh + 3);
+          ctx.fillRect(h.x + hw * 0.5 - 6, hy - hh * 0.5 - 1.5, 6, hh + 3);
+          ctx.strokeRect(h.x + hw * 0.5 - 6, hy - hh * 0.5 - 1.5, 6, hh + 3);
+        }
+        ctx.restore();
+      }
+
+      // Incoming Gold & 5x Super Orbs
+      for (const o of railOrbs) {
+        const or = playerSize * (o.isSuper ? 1.25 : 0.78);
+        ctx.fillStyle = o.isSuper ? "#fde047" : "#fbbf24";
+        ctx.beginPath(); ctx.arc(o.x, o.y, or, 0, TWO_PI); ctx.fill();
+        ctx.fillStyle = "#fef9c3";
+        ctx.beginPath(); ctx.arc(o.x, o.y, or * 0.45, 0, TWO_PI); ctx.fill();
+      }
+
+      // Hyper Rail Core at the right end (unless destroyed by Victory finisher!)
+      if (!coreExploded) {
+        ctx.save();
+        ctx.translate(m.coreX, 0);
+        const cg = getGlowSprite("251, 191, 36");
+        ctx.globalAlpha = 0.55 + audioBass * 0.25;
+        ctx.drawImage(cg, -m.coreR * 2.1, -m.coreR * 2.1, m.coreR * 4.2, m.coreR * 4.2);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#0f172a";
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, m.coreR, 0, TWO_PI); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath(); ctx.arc(0, 0, m.coreR * (0.45 + audioBass * 0.12), 0, TWO_PI); ctx.fill();
+        ctx.restore();
+      }
+
+      // Player plasma trail on rail
+      if (state === "PLAYING" && railTrail.length > 1) {
+        ctx.lineCap = "round";
+        const pCol = getSkinColor(sector);
+        for (let i = 1; i < railTrail.length; i++) {
+          const prev = railTrail[i - 1], curr = railTrail[i];
+          const u = i / railTrail.length;
+          ctx.globalAlpha = curr.alpha * u * 0.55;
+          ctx.strokeStyle = pCol;
+          ctx.lineWidth = Math.max(1.5, playerSize * 1.3 * u);
+          ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(curr.x, curr.y); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Player equipped Orb Skin facing straight into the Core
+      if (state === "PLAYING" || state === "PAUSED") {
+        drawPlayerShape(m.playerX, railPlayerY, getSkinColor(sector), sector.playerCore, 1, railAngle - Math.PI / 2, 1);
+      }
+
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
+
     // Single-Ring Twin Sweeping Laser Beams:
     //   - Inner ring (lane 0): fires outward from the core and stops cleanly at innerRadius.
     //   - Outer ring (lane 1): fires inward from external emitter pods and stops at outerRadius (never crosses innerRadius!).
@@ -7679,14 +8832,36 @@
           if (isOuter) {
             const pxE = b === 0 ? sx1 : sx2;
             const pyE = b === 0 ? sy1 : sy2;
+            ctx.save();
+            ctx.translate(pxE, pyE);
+            ctx.rotate((b === 0 ? w.angle : oppA));
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 1.8;
             ctx.beginPath();
-            ctx.arc(pxE, pyE, 6.5, 0, TWO_PI);
-            ctx.fillStyle = "#1e0914";
+            for (let s = 0; s < 8; s++) {
+              const sa = (s * TWO_PI) / 8 + Math.PI / 8;
+              const px = Math.cos(sa) * 9.5;
+              const py = Math.sin(sa) * 9.5;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
             ctx.fill();
-            ctx.strokeStyle = "#fb7185";
-            ctx.lineWidth = 2.2;
             ctx.stroke();
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 5.2, 0, TWO_PI);
+            ctx.stroke();
+            ctx.fillStyle = `rgba(251, 146, 60, ${0.5 + prog * 0.5})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, 2.8, 0, TWO_PI);
+            ctx.fill();
+            ctx.restore();
             ctx.fillStyle = `rgba(253, 224, 71, ${0.45 + prog * 0.55})`;
+            ctx.strokeStyle = "#f43f5e";
+            ctx.lineWidth = 1.6;
           }
         }
       } else {
@@ -7720,58 +8895,107 @@
         ctx.strokeStyle = "#ffe4e6";
         ctx.stroke();
 
-        // Emitter pod glow nodes when targeting outer ring
+        // Machined octagonal gunmetal emitter pods when targeting outer ring
         if (isOuter) {
           for (let b = 0; b < 2; b++) {
             const pxE = b === 0 ? sx1 : sx2;
             const pyE = b === 0 ? sy1 : sy2;
+            ctx.save();
+            ctx.translate(pxE, pyE);
+            ctx.rotate((b === 0 ? w.angle : oppA));
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.8;
             ctx.beginPath();
-            ctx.arc(pxE, pyE, 7.5, 0, TWO_PI);
-            ctx.fillStyle = "#1e0914";
+            for (let s = 0; s < 8; s++) {
+              const sa = (s * TWO_PI) / 8 + Math.PI / 8;
+              const px = Math.cos(sa) * 10;
+              const py = Math.sin(sa) * 10;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
             ctx.fill();
-            ctx.strokeStyle = "#ffe4e6";
-            ctx.lineWidth = 2;
             ctx.stroke();
+            ctx.fillStyle = "#f43f5e";
+            ctx.beginPath();
+            ctx.arc(0, 0, 4.2, 0, TWO_PI);
+            ctx.fill();
+            ctx.fillStyle = "#ffe4e6";
+            ctx.beginPath();
+            ctx.arc(0, 0, 2, 0, TWO_PI);
+            ctx.fill();
+            ctx.restore();
           }
         }
       }
       ctx.restore();
     }
 
-    // Inner-Ring Solar Flares
+    // Inner-Ring Solar Flares (with thermal vent nozzle & impact clamp)
     for (const f of solarFlares) {
-      const fx = cx + Math.cos(f.angle) * (innerRadius + 10);
-      const fy = cy + Math.sin(f.angle) * (innerRadius + 10);
+      const cosF = Math.cos(f.angle);
+      const sinF = Math.sin(f.angle);
+      const coreEdgeR = Math.max(16, innerRadius * 0.34);
+      const sx = cx + cosF * coreEdgeR;
+      const sy = cy + sinF * coreEdgeR;
+      const fx = cx + cosF * (innerRadius + 10);
+      const fy = cy + sinF * (innerRadius + 10);
       ctx.save();
       ctx.lineCap = "round";
       if (!f.active) {
         const prog = 1 - f.warmup / f.maxWarmup;
         ctx.beginPath();
-        ctx.moveTo(cx, cy);
+        ctx.moveTo(sx, sy);
         ctx.lineTo(fx, fy);
-        ctx.lineWidth = 2 + prog * 4;
-        ctx.strokeStyle = `rgba(251, 146, 60, ${0.25 + prog * 0.5})`;
+        ctx.lineWidth = 2 + prog * 3.5;
+        ctx.strokeStyle = `rgba(251, 146, 60, ${0.28 + prog * 0.55})`;
         ctx.setLineDash([6, 6]);
         ctx.stroke();
+        ctx.setLineDash([]);
       } else {
         ctx.beginPath();
-        ctx.moveTo(cx, cy);
+        ctx.moveTo(sx, sy);
         ctx.lineTo(fx, fy);
         ctx.lineWidth = 18;
         ctx.strokeStyle = "rgba(249, 115, 22, 0.32)";
         ctx.stroke();
-        ctx.lineWidth = 12;
+        ctx.lineWidth = 11;
         ctx.strokeStyle = "#fb923c";
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.moveTo(cx, cy);
+        ctx.moveTo(sx, sy);
         ctx.lineTo(fx, fy);
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3.6;
         ctx.strokeStyle = "#fff7ed";
-        ctx.shadowBlur = 0;
         ctx.stroke();
       }
+      // Machined thermal vent nozzle at core edge
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(f.angle);
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-5, -6); ctx.lineTo(7, -8.5); ctx.lineTo(7, 8.5); ctx.lineTo(-5, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = f.active ? "#fde047" : "#fb923c";
+      ctx.fillRect(3, -3.5, 4, 7);
+      ctx.restore();
+      // Metallic impact clamp on innerRadius
+      ctx.save();
+      ctx.translate(cx + cosF * innerRadius, cy + sinF * innerRadius);
+      ctx.rotate(f.angle);
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = f.active ? "#fdba74" : "#64748b";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-3.5, -8, 7, 16);
+      ctx.strokeRect(-3.5, -8, 7, 16);
+      ctx.restore();
       ctx.restore();
     }
 
@@ -8226,7 +9450,7 @@
       ctx.restore();
     }
 
-    // --- Render CHROMA SHATTER Energy Walls (Color + Non-Color Pattern & Shape Badges) ---
+    // --- Render CHROMA SHATTER Energy Walls (Retro-Industrial Dual-Rail Barriers & Anchor Clamps) ---
     for (const w of chromaWalls) {
       const col = CHROMA_COLORS[w.colorType];
       const rStart = innerRadius - 14;
@@ -8240,17 +9464,25 @@
       const y2 = cy + sinA * rEnd;
       const mx = cx + cosA * rMid;
       const my = cy + sinA * rMid;
-      const alpha = w.active ? 1 : 0.35 + (1 - w.warmup / w.maxWarmup) * 0.45;
+      const alpha = w.active ? 1 : 0.4 + (1 - w.warmup / w.maxWarmup) * 0.45;
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.lineCap = "round";
+      ctx.lineCap = "butt";
+
+      // Armored gunmetal backing rail
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = w.active ? 13 : 7;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // Primary energy rail
       ctx.strokeStyle = col.hex;
-      ctx.lineWidth = w.active ? 11 : 5;
+      ctx.lineWidth = w.active ? 8 : 4;
       if (w.colorType === 1) {
-        // Outer / ▲ MAGENTA wall: distinct dashed pattern
         ctx.setLineDash([12, 8]);
       } else {
-        // Inner / ◆ CYAN wall: crisp solid rail
         ctx.setLineDash([]);
       }
       ctx.beginPath();
@@ -8261,8 +9493,7 @@
 
       if (w.active) {
         ctx.strokeStyle = col.core;
-        ctx.shadowBlur = 0;
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 2.6;
         if (w.colorType === 1) ctx.setLineDash([10, 8]);
         ctx.beginPath();
         ctx.moveTo(x1, y1);
@@ -8271,15 +9502,41 @@
         ctx.setLineDash([]);
       }
 
-      // High-contrast non-color shape badge (◆ for Inner/Cyan, ▲ for Outer/Magenta)
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#070b14";
-      ctx.strokeStyle = col.core;
-      ctx.lineWidth = 2;
+      // Machined metallic anchor clamps on innerRadius & outerRadius
+      for (const ar of [innerRadius, outerRadius]) {
+        ctx.save();
+        ctx.translate(cx + cosA * ar, cy + sinA * ar);
+        ctx.rotate(w.angle);
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(-5, -9, 10, 18);
+        ctx.strokeRect(-5, -9, 10, 18);
+        ctx.fillStyle = col.core;
+        ctx.fillRect(-2, -3, 4, 6);
+        ctx.restore();
+      }
+
+      // Riveted metallic center medallion around shape glyph
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(mx, my, 11, 0, TWO_PI);
+      ctx.arc(mx, my, 12.5, 0, TWO_PI);
       ctx.fill();
       ctx.stroke();
+      ctx.strokeStyle = col.core;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(mx, my, 9.6, 0, TWO_PI);
+      ctx.stroke();
+      ctx.fillStyle = "#cbd5e1";
+      for (let b = 0; b < 4; b++) {
+        const ba = b * Math.PI * 0.5 + w.angle;
+        ctx.beginPath();
+        ctx.arc(mx + Math.cos(ba) * 12.5, my + Math.sin(ba) * 12.5, 1.3, 0, TWO_PI);
+        ctx.fill();
+      }
 
       ctx.fillStyle = col.core;
       ctx.font = "900 12px system-ui, sans-serif";
@@ -8531,36 +9788,59 @@
       ctx.restore();
     }
 
-    // Spiked Proximity Mines (with arming telegraph)
+    // Armored Octagonal Proximity Mines (with contact horns & tactical arming diode)
     for (const m of mines) {
       const mx = cx + Math.cos(m.angle) * laneRadius(m.lane);
       const my = cy + Math.sin(m.angle) * laneRadius(m.lane);
       const arming = m.armTimer > 0;
-      const mr = playerSize * (0.72 + Math.sin(m.pulse) * 0.1);
+      const mr = playerSize * (0.78 + Math.sin(m.pulse) * 0.08);
       ctx.save();
       ctx.translate(mx, my);
-      if (arming) ctx.globalAlpha = 0.42;
-      ctx.rotate(bgTime * 1.5 + m.angle);
-      ctx.strokeStyle = arming ? "#fde047" : "#fb7185";
-      ctx.lineWidth = 2.4;
+      if (arming) ctx.globalAlpha = 0.52;
+      ctx.rotate(bgTime * 1.4 + m.angle);
+      // 6 beveled metallic contact horns
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = arming ? "#fde047" : "#94a3b8";
+      ctx.lineWidth = 1.2;
       for (let k = 0; k < 6; k++) {
-        const ka = (k * Math.PI) / 3;
+        ctx.save();
+        ctx.rotate((k * Math.PI) / 3);
         ctx.beginPath();
-        ctx.moveTo(Math.cos(ka) * mr * 0.7, Math.sin(ka) * mr * 0.7);
-        ctx.lineTo(Math.cos(ka) * mr * 1.55, Math.sin(ka) * mr * 1.55);
+        ctx.moveTo(mr * 0.65, -2.2);
+        ctx.lineTo(mr * 1.55, -1.0);
+        ctx.lineTo(mr * 1.55, 1.0);
+        ctx.lineTo(mr * 0.65, 2.2);
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
+        ctx.restore();
       }
-      ctx.fillStyle = "#1e1b2e";
-      ctx.strokeStyle = arming ? "#fbbf24" : "#f43f5e";
+      // Octagonal armored dark-steel casing
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#64748b";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(0, 0, mr, 0, TWO_PI);
+      for (let s = 0; s < 8; s++) {
+        const sa = (s * TWO_PI) / 8 + Math.PI / 8;
+        const px = Math.cos(sa) * mr;
+        const py = Math.sin(sa) * mr;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      const blink = Math.sin(m.pulse * 2.2) > 0;
+      // Inner steel bevel ring
+      ctx.strokeStyle = arming ? "#fbbf24" : "#94a3b8";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, mr * 0.62, 0, TWO_PI);
+      ctx.stroke();
+      // Pulsing tactical arming LED
+      const blink = Math.sin(m.pulse * 2.4) > 0;
       ctx.fillStyle = blink ? "#ffe4e6" : arming ? "#fde047" : "#f43f5e";
       ctx.beginPath();
-      ctx.arc(0, 0, mr * 0.42, 0, TWO_PI);
+      ctx.arc(0, 0, mr * 0.36, 0, TWO_PI);
       ctx.fill();
       ctx.restore();
     }
@@ -8701,28 +9981,43 @@
       ctx.restore();
     }
 
-    // Draw Orbit & Phantom Blades
+    // Draw Orbit, Phantom, Hopper & Splitter Blades (Retro-Industrial Plasma Rail-Blades)
     for (const h of hazards) {
       const r = laneRadius(h.lane);
       const startA = h.angle - h.arcSpan / 2;
       const endA = h.angle + h.arcSpan / 2;
       ctx.save();
-      ctx.lineCap = "round";
+      ctx.lineCap = "butt";
       if (!h.active) {
         const prog = 1 - h.warmup / h.maxWarmup;
         ctx.beginPath();
         ctx.arc(cx, cy, r, startA, endA);
-        ctx.lineWidth = 4 + prog * 6;
-        ctx.strokeStyle = `rgba(251, 113, 133, ${0.18 + prog * 0.38})`;
+        ctx.lineWidth = 3 + prog * 5;
+        ctx.strokeStyle = `rgba(251, 113, 133, ${0.2 + prog * 0.4})`;
         ctx.setLineDash([6, 6]);
         ctx.stroke();
+        ctx.setLineDash([]);
+        // Small target bracket ticks at ends
+        ctx.strokeStyle = `rgba(203, 213, 225, ${0.35 + prog * 0.45})`;
+        ctx.lineWidth = 1.6;
+        for (const ea of [startA, endA]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ea) * (r - 6), cy + Math.sin(ea) * (r - 6));
+          ctx.lineTo(cx + Math.cos(ea) * (r + 6), cy + Math.sin(ea) * (r + 6));
+          ctx.stroke();
+        }
       } else if (h.phasedOut) {
+        // Crisp CRT holographic wireframe dashed outline
         ctx.beginPath();
-        ctx.arc(cx, cy, r, startA, endA);
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = "rgba(232, 121, 249, 0.32)";
-        ctx.setLineDash([4, 6]);
+        ctx.arc(cx, cy, r - 4, startA, endA);
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = "rgba(232, 121, 249, 0.42)";
+        ctx.setLineDash([4, 5]);
         ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 4, startA, endA);
+        ctx.stroke();
+        ctx.setLineDash([]);
       } else {
         const titanRed = isTitanBattle() && overdriveTimer <= 0 && !h.isPhantom;
         const hCol = titanRed
@@ -8731,26 +10026,107 @@
           ? "#f59e0b"
           : h.isPhantom
           ? "#e879f9"
+          : h.isHopper
+          ? (h.hopWarn && Math.floor(bgTime * 16) % 2 === 0 ? "#fde047" : "#fb923c")
+          : h.isSplitter
+          ? "#f472b6"
           : sector.hazard;
         const hGlow = titanRed
-          ? "rgba(225, 29, 72, 0.35)"
+          ? "rgba(225, 29, 72, 0.32)"
           : overdriveTimer > 0
-          ? "rgba(251, 191, 36, 0.35)"
+          ? "rgba(251, 191, 36, 0.3)"
           : h.isPhantom
-          ? "rgba(192, 38, 211, 0.35)"
-          : `rgba(${sector.hazardRgb || "244, 63, 94"}, 0.35)`;
-        const baseW = Math.max(10, playerSize * 1.05);
+          ? "rgba(192, 38, 211, 0.32)"
+          : h.isHopper
+          ? "rgba(251, 146, 60, 0.34)"
+          : h.isSplitter
+          ? "rgba(244, 114, 182, 0.34)"
+          : `rgba(${sector.hazardRgb || "244, 63, 94"}, 0.32)`;
+        const baseW = Math.max(10, playerSize * 1.06);
+
+        // Layer 1: Outer plasma glow halo
         ctx.beginPath();
         ctx.arc(cx, cy, r, startA, endA);
-        ctx.lineWidth = baseW + 8;
+        ctx.lineWidth = baseW + 6;
         ctx.strokeStyle = hGlow;
         ctx.stroke();
-        ctx.lineWidth = baseW;
+
+        // Layer 2: Dark gunmetal armored backing
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startA, endA);
+        ctx.lineWidth = baseW + 2;
+        ctx.strokeStyle = "#0f172a";
+        ctx.stroke();
+
+        // Layer 3: Recessed glowing plasma channel
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startA, endA);
+        ctx.lineWidth = baseW * 0.58;
         ctx.strokeStyle = hCol;
         ctx.stroke();
 
+        // Layer 4: Crisp specular filament core
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, startA, endA);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = titanRed ? "#ffe4e6" : sector.hazardCore;
+        ctx.stroke();
+
+        // Perpendicular steel end-cap emitter clamps at startA and endA
+        const capHalf = baseW * 0.62;
+        for (const ea of [startA, endA]) {
+          ctx.save();
+          ctx.translate(cx + Math.cos(ea) * r, cy + Math.sin(ea) * r);
+          ctx.rotate(ea);
+          ctx.fillStyle = "#334155";
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(-capHalf, -3, capHalf * 2, 6);
+          ctx.strokeRect(-capHalf, -3, capHalf * 2, 6);
+          ctx.restore();
+        }
+
+        // Hopper directional chevron toward opposite ring during hop warning
+        if (h.isHopper && h.hopWarn) {
+          const dir = h.lane === 0 ? 1 : -1;
+          const mx = cx + Math.cos(h.angle) * (r + dir * (baseW * 0.95));
+          const my = cy + Math.sin(h.angle) * (r + dir * (baseW * 0.95));
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(h.angle + (dir > 0 ? 0 : Math.PI));
+          ctx.fillStyle = "#fde047";
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(6, 0); ctx.lineTo(-3, -5); ctx.lineTo(-3, 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Splitter central fracture-seam notch with twin metallic collar rivets
+        if (h.isSplitter) {
+          ctx.save();
+          ctx.translate(cx + Math.cos(h.angle) * r, cy + Math.sin(h.angle) * r);
+          ctx.rotate(h.angle);
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(-capHalf - 1, -2.5, (capHalf + 1) * 2, 5);
+          ctx.strokeStyle = "#f9a8d4";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-capHalf, 0);
+          ctx.lineTo(capHalf, 0);
+          ctx.stroke();
+          ctx.fillStyle = "#cbd5e1";
+          ctx.beginPath();
+          ctx.arc(-capHalf * 0.65, -3.5, 1.4, 0, TWO_PI);
+          ctx.arc(capHalf * 0.65, 3.5, 1.4, 0, TWO_PI);
+          ctx.fill();
+          ctx.restore();
+        }
+
         if (titanRed) {
-          ctx.shadowBlur = 0;
           ctx.fillStyle = "#ffe4e6";
           const teeth = Math.max(3, Math.round(h.arcSpan / 0.16));
           for (let t = 0; t < teeth; t++) {
@@ -8769,16 +10145,11 @@
             ctx.fill();
           }
         }
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, startA, endA);
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = titanRed ? "#ffe4e6" : sector.hazardCore;
-        ctx.shadowBlur = 0;
-        ctx.stroke();
       }
       ctx.restore();
     }
+
+    renderOrbitalHazards();
 
     // Draw Timed Mirror Echo Clone with diegetic countdown halo (blinks in final 2 seconds)
     if (state === "PLAYING" && echoTimer > 0) {
@@ -9257,52 +10628,224 @@
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         ctx.lineCap = "round";
-        // Layer 1: Massive outer plasma bloom
-        ctx.strokeStyle = victoryAnim.color;
-        ctx.shadowColor = victoryAnim.color;
-        ctx.shadowBlur = 38;
-        ctx.lineWidth = (28 + bp * 18) * pulse;
-        ctx.globalAlpha = 0.58;
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(cx, cy);
-        ctx.stroke();
-        // Layer 2: Blazing gold hyper-beam sheath
-        ctx.strokeStyle = "#fde047";
-        ctx.shadowColor = "#fde047";
-        ctx.shadowBlur = 22;
-        ctx.lineWidth = (15 + bp * 10) * pulse;
-        ctx.globalAlpha = 0.94;
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(cx, cy);
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-        // Layer 3: Blinding white-hot laser core
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = (7 + bp * 5) * pulse;
-        ctx.globalAlpha = 1;
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(cx, cy);
-        ctx.stroke();
-
-        // Spiraling Double-Helix Energy Ribbons around the laser beam
-        for (const phaseSign of [-1, 1]) {
-          ctx.strokeStyle = phaseSign > 0 ? "#ffffff" : victoryAnim.color;
-          ctx.lineWidth = 2.8;
-          ctx.globalAlpha = 0.88;
-          ctx.beginPath();
-          const segs = 26;
-          for (let s = 0; s <= segs; s++) {
-            const u = s / segs;
-            const wave = Math.sin(u * 16 - t * 32) * (15 + bp * 8) * phaseSign * Math.sin(u * Math.PI);
-            const bx = sx + dx * u + nx * wave;
-            const by = sy + dy * u + ny * wave;
-            if (s === 0) ctx.moveTo(bx, by);
-            else ctx.lineTo(bx, by);
-          }
+        const vSkin = victoryAnim.skin || equippedSkin || "default";
+        if (vSkin === "comet") {
+          // COMET: Solar Meteor Barrage — blazing molten core + 3 sweeping flame ribbons + racing embers
+          ctx.strokeStyle = "#fb923c";
+          ctx.shadowColor = "#f97316";
+          ctx.shadowBlur = 34;
+          ctx.lineWidth = (30 + bp * 18) * pulse;
+          ctx.globalAlpha = 0.62;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = (14 + bp * 9) * pulse;
+          ctx.globalAlpha = 0.96;
           ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = (6 + bp * 4) * pulse;
+          ctx.globalAlpha = 1;
+          ctx.stroke();
+          for (let k = 0; k < 3; k++) {
+            ctx.strokeStyle = k === 0 ? "#ffffff" : k === 1 ? "#fde047" : "#fb923c";
+            ctx.lineWidth = k === 0 ? 2.4 : 3.2;
+            ctx.globalAlpha = 0.85;
+            ctx.beginPath();
+            for (let s = 0; s <= 24; s++) {
+              const u = s / 24;
+              const wave = Math.sin(u * 12 - t * 38 + k * 2.1) * (16 + bp * 9) * Math.sin(u * Math.PI);
+              const bx = sx + dx * u + nx * wave;
+              const by = sy + dy * u + ny * wave;
+              if (s === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+            }
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#fef08a";
+          for (let e = 0; e < 7; e++) {
+            const u = (e / 7 + t * 3.1) % 1;
+            const ex = sx + dx * u + nx * Math.sin(u * 18 + e) * 14;
+            const ey = sy + dy * u + ny * Math.sin(u * 18 + e) * 14;
+            ctx.beginPath(); ctx.arc(ex, ey, 3.6 + (1 - u) * 2.5, 0, TWO_PI); ctx.fill();
+          }
+        } else if (vSkin === "ring") {
+          // HALO: Orbital Accelerator Tunnel — sleek teal beam + 6 elliptical rings pulsing down the corridor
+          ctx.strokeStyle = "#2dd4bf";
+          ctx.shadowColor = "#14b8a6";
+          ctx.shadowBlur = 30;
+          ctx.lineWidth = (22 + bp * 12) * pulse;
+          ctx.globalAlpha = 0.56;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#ccfbf1";
+          ctx.lineWidth = (9 + bp * 6) * pulse;
+          ctx.globalAlpha = 0.96;
+          ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 4 * pulse;
+          ctx.globalAlpha = 1;
+          ctx.stroke();
+          for (let k = 0; k < 6; k++) {
+            const u = (k / 6 + t * 2.6) % 1;
+            const rx = sx + dx * u;
+            const ry = sy + dy * u;
+            const rMaj = (20 + bp * 12) * (0.72 + Math.sin(u * Math.PI) * 0.55);
+            ctx.save();
+            ctx.translate(rx, ry);
+            ctx.rotate(aimAngle);
+            ctx.strokeStyle = k % 2 === 0 ? "#2dd4bf" : "#ffffff";
+            ctx.globalAlpha = 0.9 * Math.sin(u * Math.PI);
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rMaj * 0.34, rMaj, 0, 0, TWO_PI);
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else if (vSkin === "star") {
+          // NOVA: Supernova Starburst Lance — golden-white lance + rotating 8-point flares + orbiting star beads
+          ctx.strokeStyle = "#fde047";
+          ctx.shadowColor = "#facc15";
+          ctx.shadowBlur = 36;
+          ctx.lineWidth = (26 + bp * 16) * pulse;
+          ctx.globalAlpha = 0.62;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = (12 + bp * 8) * pulse;
+          ctx.globalAlpha = 0.96;
+          ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = (6 + bp * 4) * pulse;
+          ctx.globalAlpha = 1;
+          ctx.stroke();
+          for (let f = 0; f < 2; f++) {
+            const fx = f === 0 ? sx : cx;
+            const fy = f === 0 ? sy : cy;
+            const fRad = (f === 0 ? 28 : 48 + bp * 26) * pulse;
+            ctx.save();
+            ctx.translate(fx, fy);
+            ctx.rotate(t * (f === 0 ? 5.2 : -4.0));
+            ctx.fillStyle = "#fef08a";
+            ctx.globalAlpha = 0.9;
+            ctx.beginPath();
+            for (let p = 0; p < 16; p++) {
+              const ang = (p * Math.PI) / 8;
+              const rad = p % 2 === 0 ? fRad : fRad * 0.28;
+              if (p === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+              else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillStyle = "#ffffff";
+          for (let b = 0; b < 2; b++) {
+            const u = (b * 0.5 + t * 2.9) % 1;
+            const off = Math.sin(u * 14 - t * 24 + b * Math.PI) * (18 + bp * 8);
+            ctx.beginPath();
+            ctx.arc(sx + dx * u + nx * off, sy + dy * u + ny * off, 5.2, 0, TWO_PI);
+            ctx.fill();
+          }
+        } else if (vSkin === "prism") {
+          // PRISM: Chromatic Spectrum Splitter — 3 intertwined spectral refraction beams + white prism core
+          const prismCols = ["#22d3ee", "#f472b6", `hsl(${(hueShift + 60) % 360}, 95%, 68%)`];
+          for (let k = 0; k < 3; k++) {
+            ctx.strokeStyle = prismCols[k];
+            ctx.lineWidth = (9 + bp * 5) * pulse;
+            ctx.globalAlpha = 0.78;
+            ctx.beginPath();
+            for (let s = 0; s <= 26; s++) {
+              const u = s / 26;
+              const phase = k * ((TWO_PI) / 3);
+              const wave = Math.sin(u * 14 - t * 30 + phase) * (17 + bp * 10) * Math.sin(u * Math.PI);
+              const bx = sx + dx * u + nx * wave;
+              const by = sy + dy * u + ny * wave;
+              if (s === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+            }
+            ctx.stroke();
+          }
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = (7 + bp * 4) * pulse;
+          ctx.globalAlpha = 1;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+        } else if (vSkin === "hex") {
+          // HEX: Emerald Rail-Matrix Beam — neon emerald/cyan beam + 4 spinning hexagonal lock-gates
+          ctx.strokeStyle = "#4ade80";
+          ctx.shadowColor = "#22c55e";
+          ctx.shadowBlur = 32;
+          ctx.lineWidth = (24 + bp * 14) * pulse;
+          ctx.globalAlpha = 0.58;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#22d3ee";
+          ctx.lineWidth = (11 + bp * 7) * pulse;
+          ctx.globalAlpha = 0.94;
+          ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 4.5 * pulse;
+          ctx.globalAlpha = 1;
+          ctx.stroke();
+          const gateStops = [0.2, 0.42, 0.64, 0.84];
+          for (let g = 0; g < gateStops.length; g++) {
+            const u = gateStops[g];
+            const gx = sx + dx * u;
+            const gy = sy + dy * u;
+            const gr = (18 + bp * 10) * (1 + Math.sin(t * 20 + g) * 0.08);
+            ctx.save();
+            ctx.translate(gx, gy);
+            ctx.rotate(t * (g % 2 === 0 ? 4.2 : -4.2));
+            ctx.strokeStyle = g % 2 === 0 ? "#4ade80" : "#22d3ee";
+            ctx.lineWidth = 2.6;
+            ctx.globalAlpha = 0.9;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = (k * TWO_PI) / 6;
+              if (k === 0) ctx.moveTo(Math.cos(a) * gr, Math.sin(a) * gr);
+              else ctx.lineTo(Math.cos(a) * gr, Math.sin(a) * gr);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.strokeStyle = "#bbf7d0";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([12, 10]);
+          ctx.lineDashOffset = -t * 160;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          // DEFAULT (Pulse): Hyper-Laser Cannon + Spiraling Double Helix
+          ctx.strokeStyle = victoryAnim.color;
+          ctx.shadowColor = victoryAnim.color;
+          ctx.shadowBlur = 38;
+          ctx.lineWidth = (28 + bp * 18) * pulse;
+          ctx.globalAlpha = 0.58;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.strokeStyle = "#fde047";
+          ctx.shadowColor = "#fde047";
+          ctx.shadowBlur = 22;
+          ctx.lineWidth = (15 + bp * 10) * pulse;
+          ctx.globalAlpha = 0.94;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = (7 + bp * 5) * pulse;
+          ctx.globalAlpha = 1;
+          ctx.stroke();
+          for (const phaseSign of [-1, 1]) {
+            ctx.strokeStyle = phaseSign > 0 ? "#ffffff" : victoryAnim.color;
+            ctx.lineWidth = 2.8;
+            ctx.globalAlpha = 0.88;
+            ctx.beginPath();
+            const segs = 26;
+            for (let s = 0; s <= segs; s++) {
+              const u = s / segs;
+              const wave = Math.sin(u * 16 - t * 32) * (15 + bp * 8) * phaseSign * Math.sin(u * Math.PI);
+              const bx = sx + dx * u + nx * wave;
+              const by = sy + dy * u + ny * wave;
+              if (s === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+            }
+            ctx.stroke();
+          }
         }
 
         // Focused circular plasma muzzle lens right in front of the orb
@@ -9593,13 +11136,18 @@
   window.addEventListener("pagehide", flushProgressionIfDirty);
 
   startBtn.addEventListener("click", () => {
-    if (currentMode === "campaign") {
-      initAudio();
-      openCampaignMap();
-    } else {
-      startGame();
-    }
+    currentMode = selectedMenuMode;
+    startGame();
   });
+  const openModeLevelsBtn = document.getElementById("openModeLevelsBtn");
+  if (openModeLevelsBtn) {
+    openModeLevelsBtn.addEventListener("click", () => {
+      initAudio();
+      currentMode = "campaign";
+      campaignPlayMode = selectedMenuMode;
+      openCampaignMap();
+    });
+  }
   restartBtn.addEventListener("click", startGame);
   reviveBtn.addEventListener("click", reviveRun);
   changeModeBtn.addEventListener("click", returnToMenu);
@@ -9773,7 +11321,7 @@
 
   syncToggleButtons();
   syncMenuClutter();
-  selectMode("campaign");
+  selectMode("classic");
   resize();
   player.radius = laneRadius(1);
   player.twinRadius = laneRadius(0);

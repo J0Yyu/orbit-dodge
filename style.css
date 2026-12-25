@@ -1730,7 +1730,7 @@ kbd {
 /* --- Campaign Mode Selector (Prominent Icon Tabs above Level Grid) --- */
 .campaign-mode-selector {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
   margin: 0 0 12px;
   padding: 6px;
@@ -1976,7 +1976,9 @@ button:focus-visible,
 #startOverlay[data-active-mode="chroma"] .scene-chroma,
 #startOverlay[data-active-mode="dual"] .scene-dual,
 #startOverlay[data-active-mode="hunter"] .scene-hunter,
+#startOverlay[data-active-mode="rail"] .scene-rail,
 #campaignOverlay[data-active-cmode="classic"] .scene-classic,
+#campaignOverlay[data-active-cmode="rail"] .scene-rail,
 #campaignOverlay[data-active-cmode="titan"] .scene-titan,
 #campaignOverlay[data-active-cmode="chroma"] .scene-chroma,
 #campaignOverlay[data-active-cmode="dual"] .scene-dual,
@@ -1992,7 +1994,9 @@ button:focus-visible,
 #startOverlay[data-active-mode="chroma"] .scene-chroma *,
 #startOverlay[data-active-mode="dual"] .scene-dual *,
 #startOverlay[data-active-mode="hunter"] .scene-hunter *,
+#startOverlay[data-active-mode="rail"] .scene-rail *,
 #campaignOverlay[data-active-cmode="classic"] .scene-classic *,
+#campaignOverlay[data-active-cmode="rail"] .scene-rail *,
 #campaignOverlay[data-active-cmode="titan"] .scene-titan *,
 #campaignOverlay[data-active-cmode="chroma"] .scene-chroma *,
 #campaignOverlay[data-active-cmode="dual"] .scene-dual *,
@@ -2099,6 +2103,16 @@ button:focus-visible,
   color: #031a0e;
   box-shadow: 0 8px 24px rgba(74, 222, 128, 0.36);
 }
+#startOverlay[data-active-mode="rail"] { --mode-accent: #fbbf24; --mode-accent-2: #22d3ee; --mode-rgb: 251, 191, 36; --mode-ink: #140e02; }
+#startOverlay[data-active-mode="rail"] .card,
+#campaignOverlay[data-active-cmode="rail"] .card {
+  border-color: rgba(251, 191, 36, 0.56);
+  background: linear-gradient(180deg, rgba(16, 20, 38, 0.96), rgba(8, 13, 28, 0.98));
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.3), 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 44px rgba(251, 191, 36, 0.24);
+}
+#campaignOverlay[data-active-cmode="rail"] .eyebrow { color: #fbbf24; }
+#startOverlay[data-active-mode="rail"] .em-rail { display: block; }
+
 #campaignOverlay[data-active-cmode="hunter"] .eyebrow { color: #4ade80; }
 
 /* ============================================================
@@ -2340,6 +2354,67 @@ button:focus-visible,
   box-shadow: 0 10px 28px rgba(var(--mode-rgb), 0.36);
 }
 
+.hero-cta-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+#startOverlay .hero-cta-row .hero-play-btn {
+  margin-top: 0;
+  padding: 13px 12px;
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+#startOverlay .hero-levels-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 0;
+  padding: 13px 10px;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  border-radius: 15px;
+  border: 1.5px solid rgba(var(--mode-rgb), 0.58);
+  background: rgba(var(--mode-rgb), 0.14);
+  color: var(--mode-accent);
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+#startOverlay .hero-levels-btn:hover {
+  background: rgba(var(--mode-rgb), 0.24);
+  border-color: var(--mode-accent);
+  transform: translateY(-1px);
+}
+
+#startOverlay .hero-levels-btn:active {
+  transform: scale(0.95);
+}
+
+.levels-prog-pill {
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(6, 12, 26, 0.72);
+  border: 1px solid rgba(var(--mode-rgb), 0.36);
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 390px) {
+  .hero-cta-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Compact Carousel Dots / Mode Jump Rail */
 #startOverlay .carousel-dots {
   display: flex;
@@ -2352,7 +2427,7 @@ button:focus-visible,
   background: rgba(7, 13, 28, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.1);
   width: 100%;
-  max-width: 390px;
+  max-width: 430px;
 }
 
 #startOverlay .carousel-dots .mode-chip {
@@ -2362,7 +2437,7 @@ button:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 6px 6px;
+  padding: 6px 4px;
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
