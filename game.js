@@ -4074,8 +4074,8 @@
       halfLen,
       laneOffset,
       playerX: -halfLen * 0.68,
-      coreX: halfLen * 0.84,
-      coreR: Math.max(24, Math.min(40, minDim * 0.062)),
+      coreX: halfLen * 0.86,
+      coreR: Math.max(38, Math.min(62, minDim * 0.095)),
     };
   }
 
@@ -4106,7 +4106,7 @@
     railHazards.push({
       kind,
       lane,
-      x: m.coreX - m.coreR * 0.4,
+      x: m.coreX - m.coreR * 0.55,
       len: kind === "mine" ? 26 : kind === "bolt" ? 42 : 52 + Math.random() * 14,
       speedMult: kind === "bolt" ? 1.45 : kind === "mine" ? 0.82 : 1.0,
       phaseTimer: Math.random() * 2,
@@ -4130,7 +4130,7 @@
     const isSuper = !railOrbs.some((o) => o.isSuper) && Math.random() < 0.08;
     railOrbs.push({
       lane,
-      x: m.coreX - m.coreR * 0.4,
+      x: m.coreX - m.coreR * 0.55,
       y: lane === 0 ? -m.laneOffset : m.laneOffset,
       pulse: Math.random() * TWO_PI,
       isSuper,
@@ -5169,18 +5169,11 @@
     railBeams = [];
     railOrbs = [];
     railTrail = [];
+    railAngle = 0;
+    railTargetAngle = 0;
     railShiftCooldown = 0;
     railShiftWarnTimer = 0;
     railMidLevelShifted = false;
-    if (playMode === "rail") {
-      railAngle = activeLvl && activeLvl.id >= 6 && Math.floor((activeLvl.id - 1) / 5) % 2 === 1 ? -Math.PI / 2 : 0;
-      railTargetAngle = railAngle;
-      railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
-      railShiftTimer = getNextRailShiftInterval(activeLvl);
-      railHazardTimer = 1.25;
-      railBeamTimer = 6.2;
-      railOrbTimer = 0.8;
-    }
     bossOrbs = [];
     chromaWalls = [];
     drones = [];
@@ -5225,6 +5218,11 @@
     hazards = [];
     solarFlares = [];
     pulseWaves = [];
+    orbitalHazards = [];
+    railHazards = [];
+    railBeams = [];
+    railShiftWarnTimer = 0;
+    railShiftCooldown = 0.9;
     chromaWalls = [];
     mines = [];
     if (getActivePlayMode() === "hunter") hunterFuel = 12.0;
@@ -5312,15 +5310,6 @@
     railShiftCooldown = 0;
     railShiftWarnTimer = 0;
     railMidLevelShifted = false;
-    if (playMode === "rail") {
-      railAngle = activeLvl && activeLvl.id >= 6 && Math.floor((activeLvl.id - 1) / 5) % 2 === 1 ? -Math.PI / 2 : 0;
-      railTargetAngle = railAngle;
-      railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
-      railShiftTimer = getNextRailShiftInterval(activeLvl);
-      railHazardTimer = 1.25;
-      railBeamTimer = 6.2;
-      railOrbTimer = 0.8;
-    }
     bossOrbs = [];
     grazeArcs = [];
     chromaWalls = [];
@@ -5345,10 +5334,16 @@
     const mRail = playMode === "rail" ? getRailMetrics() : null;
     const vCoreWorld = mRail ? railToWorld(mRail.coreX, 0) : { x: cx, y: cy };
     const vAnchorWorld = mRail ? railToWorld(mRail.playerX, railPlayerY) : { x: cx + Math.cos(player.angle) * player.radius, y: cy + Math.sin(player.angle) * player.radius };
+    const vRailCenter = mRail ? railToWorld(mRail.playerX, 0) : null;
+    victoryAnim.isRail = playMode === "rail";
     victoryAnim.coreX = vCoreWorld.x;
     victoryAnim.coreY = vCoreWorld.y;
     victoryAnim.anchorX = vAnchorWorld.x;
     victoryAnim.anchorY = vAnchorWorld.y;
+    victoryAnim.railCenterX = vRailCenter ? vRailCenter.x : vAnchorWorld.x;
+    victoryAnim.railCenterY = vRailCenter ? vRailCenter.y : vAnchorWorld.y;
+    victoryAnim.railDirX = Math.cos(railAngle);
+    victoryAnim.railDirY = Math.sin(railAngle);
     victoryAnim.px = victoryAnim.anchorX;
     victoryAnim.py = victoryAnim.anchorY;
     victoryAnim.lift = 0;
@@ -5441,6 +5436,7 @@
   }
 
   function triggerGameOver() {
+    if (state === "GAME_OVER" || state === "VICTORY_ANIM" || state === "VICTORY") return;
     state = "GAME_OVER";
     hideTutorialBanner();
     markFirstRunCompleted();
@@ -5452,8 +5448,15 @@
     shakeIntensity = 13;
 
     const sector = SECTORS[currentSectorIndex];
-    const px = cx + Math.cos(player.angle) * player.radius;
-    const py = cy + Math.sin(player.angle) * player.radius;
+    const deathPos =
+      getActivePlayMode() === "rail"
+        ? railToWorld(getRailMetrics().playerX, railPlayerY)
+        : {
+            x: cx + Math.cos(player.angle) * player.radius,
+            y: cy + Math.sin(player.angle) * player.radius,
+          };
+    const px = deathPos.x;
+    const py = deathPos.y;
     spawnParticles(px, py, sector.accent, 26, 250);
     spawnParticles(px, py, sector.hazard, 20, 210);
     spawnRingWave(px, py, 95, sector.hazard, 3);
@@ -6811,27 +6814,36 @@
       const beamEnd = victoryAnim.duration * 0.62;
       const maxScreenR = Math.hypot(width, height) * 1.25;
       const safeMargin = Math.max(46, playerSize * 3.4);
+      const vtx = victoryAnim.isRail ? victoryAnim.coreX : cx;
+      const vty = victoryAnim.isRail ? victoryAnim.coreY : cy;
 
       if (t < jumpEnd) {
         const p = t / jumpEnd;
         const ease = 1 - Math.pow(1 - p, 3);
-        const arcBoost = Math.sin(p * Math.PI) * 28;
-        victoryAnim.lift = ease * 88 + arcBoost;
-        const outShift = ease * 44;
-        const dirX = Math.cos(victoryAnim.angle);
-        const dirY = Math.sin(victoryAnim.angle);
-        const targetX = victoryAnim.anchorX + dirX * outShift;
-        const targetY = victoryAnim.anchorY + dirY * outShift - victoryAnim.lift;
-        victoryAnim.px = Math.max(safeMargin, Math.min(width - safeMargin, targetX));
-        victoryAnim.py = Math.max(safeMargin, Math.min(height - safeMargin, targetY));
-        victoryAnim.scale = 1 + ease * 1.65 + Math.sin(p * Math.PI) * 0.25;
+        if (victoryAnim.isRail) {
+          victoryAnim.lift = 0;
+          victoryAnim.px = victoryAnim.anchorX + (victoryAnim.railCenterX - victoryAnim.anchorX) * ease;
+          victoryAnim.py = victoryAnim.anchorY + (victoryAnim.railCenterY - victoryAnim.anchorY) * ease;
+          victoryAnim.scale = 1 + ease * 0.95 + Math.sin(p * Math.PI) * 0.14;
+        } else {
+          const arcBoost = Math.sin(p * Math.PI) * 28;
+          victoryAnim.lift = ease * 88 + arcBoost;
+          const outShift = ease * 44;
+          const dirX = Math.cos(victoryAnim.angle);
+          const dirY = Math.sin(victoryAnim.angle);
+          const targetX = victoryAnim.anchorX + dirX * outShift;
+          const targetY = victoryAnim.anchorY + dirY * outShift - victoryAnim.lift;
+          victoryAnim.px = Math.max(safeMargin, Math.min(width - safeMargin, targetX));
+          victoryAnim.py = Math.max(safeMargin, Math.min(height - safeMargin, targetY));
+          victoryAnim.scale = 1 + ease * 1.65 + Math.sin(p * Math.PI) * 0.25;
+        }
         victoryAnim.crackProg = 0;
         victoryAnim.splitGap = 0;
         cameraZoom = 1 + ease * 0.12;
         coreRot += rawDt * (1.4 + p * 3.4);
         victoryAnim.leapTrail.push({ x: victoryAnim.px, y: victoryAnim.py });
         if (victoryAnim.leapTrail.length > 26) victoryAnim.leapTrail.shift();
-        if (Math.random() < 0.78) {
+        if (Math.random() < 0.78 && particles.length < MAX_PARTICLES) {
           const a = Math.random() * TWO_PI;
           const dist = playerSize * (4.4 - p * 2.1);
           particles.push({
@@ -6849,7 +6861,7 @@
         const bp = (t - jumpEnd) / (beamEnd - jumpEnd);
         victoryAnim.crackProg = Math.min(1, bp);
         victoryAnim.splitGap = Math.pow(bp, 1.5) * 13;
-        victoryAnim.scale = 2.65 + Math.sin(t * 58) * 0.12;
+        victoryAnim.scale = (victoryAnim.isRail ? 1.95 : 2.65) + Math.sin(t * 58) * 0.12;
         coreRot += rawDt * (6.5 + bp * 9.0);
         corePulse = 1.25 + bp * 1.45;
         cameraZoom = 1.12 + bp * 0.06;
@@ -6860,11 +6872,11 @@
           playVictoryLaserSound();
           vibrate([45, 20, 55]);
           spawnRingWave(victoryAnim.px, victoryAnim.py, playerSize * 6.0, "#fde047", 4.0);
-          spawnRingWave(cx, cy, innerRadius * 0.95, victoryAnim.color, 3.6);
+          spawnRingWave(vtx, vty, innerRadius * 0.95, victoryAnim.color, 3.6);
         }
         if (Math.random() < 0.95) {
-          spawnParticles(cx, cy, "#fde047", 5, 260 + bp * 150);
-          spawnParticles(cx, cy, victoryAnim.color, 4, 230 + bp * 110);
+          spawnParticles(vtx, vty, "#fde047", 5, 260 + bp * 150);
+          spawnParticles(vtx, vty, victoryAnim.color, 4, 230 + bp * 110);
         }
       } else {
         if (!victoryAnim.exploded) {
@@ -6883,12 +6895,12 @@
           hitStopTimer = 0.06;
           playVictoryCoreDestroySound();
           vibrate([65, 30, 80, 30, 125]);
-          spawnRingWave(cx, cy, maxScreenR, "#ffffff", 8.5);
-          spawnRingWave(cx, cy, outerRadius * 2.6, "#fde047", 6.0);
-          spawnRingWave(cx, cy, outerRadius * 1.9, victoryAnim.color, 4.5);
-          spawnParticles(cx, cy, "#ffffff", 54, 450);
-          spawnParticles(cx, cy, "#fde047", 60, 390);
-          spawnParticles(cx, cy, victoryAnim.color, 48, 340);
+          spawnRingWave(vtx, vty, maxScreenR, "#ffffff", 8.5);
+          spawnRingWave(vtx, vty, outerRadius * 2.6, "#fde047", 6.0);
+          spawnRingWave(vtx, vty, outerRadius * 1.9, victoryAnim.color, 4.5);
+          spawnParticles(vtx, vty, "#ffffff", 54, 450);
+          spawnParticles(vtx, vty, "#fde047", 60, 390);
+          spawnParticles(vtx, vty, victoryAnim.color, 48, 340);
           // Spawn 14 tumbling cracked core shards blasting outward
           const shardCount = 14;
           victoryAnim.shards = [];
@@ -6897,8 +6909,8 @@
             const spd = 190 + Math.random() * 290;
             const sz = Math.max(8, innerRadius * (0.1 + Math.random() * 0.11));
             victoryAnim.shards.push({
-              x: cx + Math.cos(ang) * 10,
-              y: cy + Math.sin(ang) * 10,
+              x: vtx + Math.cos(ang) * 10,
+              y: vty + Math.sin(ang) * 10,
               vx: Math.cos(ang) * spd,
               vy: Math.sin(ang) * spd,
               rot: Math.random() * TWO_PI,
@@ -6917,7 +6929,7 @@
           sh.vy *= 0.975;
           sh.rot += sh.vrot * rawDt;
           sh.life = Math.max(0, sh.life - rawDt);
-          if (sh.life > 0.15 && Math.random() < 0.38) {
+          if (sh.life > 0.15 && Math.random() < 0.38 && particles.length < MAX_PARTICLES) {
             particles.push({
               x: sh.x,
               y: sh.y,
@@ -6931,31 +6943,53 @@
           }
         }
         const diveP = Math.min(1, (t - beamEnd) / Math.max(0.01, victoryAnim.duration - beamEnd));
-        const easeDive = diveP < 0.5 ? 2 * diveP * diveP : 1 - Math.pow(-2 * diveP + 2, 2) / 2;
-        victoryAnim.px = victoryAnim.diveStartX + (cx - victoryAnim.diveStartX) * easeDive;
-        victoryAnim.py = victoryAnim.diveStartY + (cy - victoryAnim.diveStartY) * easeDive;
-        victoryAnim.scale = 2.65 - easeDive * 1.45;
-        victoryAnim.lift = 88 * (1 - easeDive);
+        if (victoryAnim.isRail) {
+          // Rocket straight through the exploded Singularity Core and blast completely off-screen!
+          const exitDist = Math.max(width, height) * 0.95;
+          const exitX = vtx + victoryAnim.railDirX * exitDist;
+          const exitY = vty + victoryAnim.railDirY * exitDist;
+          const easeExit = Math.pow(diveP, 2.05);
+          victoryAnim.px = victoryAnim.diveStartX + (exitX - victoryAnim.diveStartX) * easeExit;
+          victoryAnim.py = victoryAnim.diveStartY + (exitY - victoryAnim.diveStartY) * easeExit;
+          victoryAnim.scale = 1.95 + Math.sin(diveP * Math.PI) * 0.55;
+          victoryAnim.lift = 0;
+          const pastCore =
+            (victoryAnim.px - vtx) * victoryAnim.railDirX +
+            (victoryAnim.py - vty) * victoryAnim.railDirY;
+          if (pastCore >= 0 && !victoryAnim.centerArrived) {
+            victoryAnim.centerArrived = true;
+            spawnRingWave(vtx, vty, innerRadius * 1.45, victoryAnim.color, 4.2);
+            spawnRingWave(vtx, vty, innerRadius * 0.9, "#fde047", 3.0);
+            spawnParticles(vtx, vty, "#fde047", 26, 260);
+            playTone(220, 0.24, "sine", 0.09, 415, 0);
+          }
+        } else {
+          const easeDive = diveP < 0.5 ? 2 * diveP * diveP : 1 - Math.pow(-2 * diveP + 2, 2) / 2;
+          victoryAnim.px = victoryAnim.diveStartX + (cx - victoryAnim.diveStartX) * easeDive;
+          victoryAnim.py = victoryAnim.diveStartY + (cy - victoryAnim.diveStartY) * easeDive;
+          victoryAnim.scale = 2.65 - easeDive * 1.45;
+          victoryAnim.lift = 88 * (1 - easeDive);
+          if (diveP >= 0.88 && !victoryAnim.centerArrived) {
+            victoryAnim.centerArrived = true;
+            spawnRingWave(cx, cy, innerRadius * 1.15, victoryAnim.color, 3.5);
+            spawnRingWave(cx, cy, innerRadius * 0.72, "#fde047", 2.5);
+            spawnParticles(cx, cy, "#fde047", 22, 200);
+            playTone(220, 0.22, "sine", 0.09, 392, 0);
+          }
+        }
         victoryAnim.diveTrail.push({ x: victoryAnim.px, y: victoryAnim.py });
-        if (victoryAnim.diveTrail.length > 24) victoryAnim.diveTrail.shift();
-        if (diveP < 0.9 && Math.random() < 0.65) {
+        if (victoryAnim.diveTrail.length > 26) victoryAnim.diveTrail.shift();
+        if (diveP < 0.92 && Math.random() < 0.72 && particles.length < MAX_PARTICLES) {
           particles.push({
             x: victoryAnim.px + (Math.random() - 0.5) * 10,
             y: victoryAnim.py + (Math.random() - 0.5) * 10,
             vx: (Math.random() - 0.5) * 45,
             vy: (Math.random() - 0.5) * 45,
-            size: 2.4,
+            size: victoryAnim.isRail ? 3.0 : 2.4,
             color: Math.random() < 0.5 ? "#fde047" : victoryAnim.color,
             life: 0.28,
             maxLife: 0.28,
           });
-        }
-        if (diveP >= 0.88 && !victoryAnim.centerArrived) {
-          victoryAnim.centerArrived = true;
-          spawnRingWave(cx, cy, innerRadius * 1.15, victoryAnim.color, 3.5);
-          spawnRingWave(cx, cy, innerRadius * 0.72, "#fde047", 2.5);
-          spawnParticles(cx, cy, "#fde047", 22, 200);
-          playTone(220, 0.22, "sine", 0.09, 392, 0);
         }
         cameraZoom += (1 - cameraZoom) * Math.min(1, rawDt * 5.2);
       }
@@ -8601,10 +8635,11 @@
     }
 
     // --- HYPER RAIL Dedicated 2-Line Straight-Track Renderer ---
-    if (getActivePlayMode() === "rail" && (state === "PLAYING" || state === "PAUSED" || state === "GAMEOVER")) {
+    const isRailScene = getActivePlayMode() === "rail" && state !== "MENU";
+    if (isRailScene) {
       const m = getRailMetrics();
       const startX = -m.halfLen;
-      const endX = m.coreX - m.coreR * 0.6;
+      const endX = m.coreX - m.coreR * 0.72;
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(railAngle);
@@ -8830,6 +8865,14 @@
           ctx.lineTo(bendX, my);
           ctx.lineTo(0, my * 0.42);
           ctx.stroke();
+          // Traveling energy pulse racing along manifold into the rail
+          const pT = (bgTime * (shifting ? 3.2 : 1.7) + l * 0.5) % 1;
+          const pxPulse = pT < 0.42 ? (bendX - 18) + (18 * pT) / 0.42 : bendX * (1 - (pT - 0.42) / 0.58);
+          const pyPulse = pT < 0.42 ? my : my + (my * 0.42 - my) * ((pT - 0.42) / 0.58);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(pxPulse, pyPulse, 2.8, 0, TWO_PI);
+          ctx.fill();
           // Machined flange clamp at rail junction
           ctx.fillStyle = "#334155";
           ctx.strokeStyle = "#cbd5e1";
@@ -8904,10 +8947,35 @@
         }
         ctx.restore();
 
-        // Counter-rotating inner dashed CRT calibration reticle + 12 tick marks
+        // 6 rhythmic internal energy pistons pumping radially inward
+        ctx.save();
+        for (let p = 0; p < 6; p++) {
+          const pa = (p * TWO_PI) / 6 + bgTime * 0.28 * gyroSpeed;
+          const pump = 0.5 + 0.5 * Math.sin(bgTime * 5.2 * gyroSpeed + p * 1.05);
+          const pr = cr * (0.62 + pump * 0.22);
+          ctx.save();
+          ctx.rotate(pa);
+          ctx.fillStyle = "#334155";
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1;
+          ctx.fillRect(pr - 3.5, -2.5, 7, 5);
+          ctx.strokeRect(pr - 3.5, -2.5, 7, 5);
+          ctx.fillStyle = shifting ? "#fde047" : "#22d3ee";
+          ctx.fillRect(pr - 1.2, -1.2, 2.4, 2.4);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Counter-rotating inner dashed CRT calibration reticle + sweeping radar wedge + 12 ticks
         ctx.save();
         ctx.rotate(-bgTime * 1.15 * gyroSpeed);
-        ctx.strokeStyle = shifting ? "rgba(253, 224, 71, 0.75)" : "rgba(56, 189, 248, 0.65)";
+        ctx.fillStyle = shifting ? "rgba(253, 224, 71, 0.14)" : "rgba(56, 189, 248, 0.14)";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, cr * 0.57, 0, 0.85);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = shifting ? "rgba(253, 224, 71, 0.78)" : "rgba(56, 189, 248, 0.68)";
         ctx.lineWidth = 1.4;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -8923,6 +8991,43 @@
           ctx.moveTo(Math.cos(ta) * rIn, Math.sin(ta) * rIn);
           ctx.lineTo(Math.cos(ta) * (cr * 0.6), Math.sin(ta) * (cr * 0.6));
           ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3 flickering internal plasma micro-arcs between inner gyro ring and eye
+        ctx.save();
+        ctx.strokeStyle = shifting ? "#fde047" : "#67e8f9";
+        ctx.lineWidth = 1.3;
+        for (let a = 0; a < 3; a++) {
+          const baseA = a * (TWO_PI / 3) + bgTime * 2.1 * gyroSpeed;
+          const midA = baseA + Math.sin(bgTime * 34 + a * 2.7) * 0.24;
+          ctx.globalAlpha = 0.4 + 0.5 * (0.5 + 0.5 * Math.sin(bgTime * 28 + a * 1.9));
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(baseA) * (cr * 0.34), Math.sin(baseA) * (cr * 0.34));
+          ctx.lineTo(Math.cos(midA) * (cr * 0.47), Math.sin(midA) * (cr * 0.47));
+          ctx.lineTo(Math.cos(baseA + 0.08) * (cr * 0.58), Math.sin(baseA + 0.08) * (cr * 0.58));
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 6 animated mechanical iris shutter blades opening/closing with audio & shift state
+        const irisOpen = Math.min(1, 0.25 + audioBass * 0.45 + beatPulse * 0.22 + shiftPulse * 0.35);
+        ctx.save();
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.0;
+        for (let b = 0; b < 6; b++) {
+          ctx.save();
+          ctx.rotate((b * TWO_PI) / 6 + bgTime * 0.45);
+          ctx.beginPath();
+          ctx.moveTo(cr * (0.28 + irisOpen * 0.14), -4.5);
+          ctx.lineTo(cr * 0.46, -2.5);
+          ctx.lineTo(cr * 0.46, 5.5);
+          ctx.lineTo(cr * (0.28 + irisOpen * 0.14), 3.0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
         }
         ctx.restore();
 
@@ -8975,9 +9080,20 @@
       }
 
       ctx.restore();
-      ctx.restore();
-      return;
-    }
+
+      // Render ring waves inside Hyper Rail mode (particles/floaters/victoryAnim are shared below)
+      for (const w of ringWaves) {
+        const alpha = Math.max(0, w.life / w.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.7;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, w.radius, 0, TWO_PI);
+        ctx.lineWidth = w.lineWidth;
+        ctx.strokeStyle = w.color;
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
 
     // Single-Ring Twin Sweeping Laser Beams:
     //   - Inner ring (lane 0): fires outward from the core and stops cleanly at innerRadius.
@@ -10634,16 +10750,22 @@
         drawPlayerShape(introAnim.orbX, introAnim.orbY, introSkinCol, sector.playerCore, introAnim.orbAlpha, aimAng, introAnim.orbScale);
       }
     }
+    } // end else (non-rail arena)
 
-    // --- Level Complete Finisher: 3D Orbit Leap + Massive Core-Cracking Hyper-Laser -> Center Dive ---
+    // --- Level Complete Finisher: 3D Orbit Leap + Massive Core-Cracking Hyper-Laser -> Center Dive / Rail Exit ---
     if (state === "VICTORY_ANIM" && victoryAnim.active) {
       const t = victoryAnim.t;
       const jumpEnd = victoryAnim.duration * 0.27;
       const beamEnd = victoryAnim.duration * 0.62;
+      const vtx = victoryAnim.isRail ? victoryAnim.coreX : cx;
+      const vty = victoryAnim.isRail ? victoryAnim.coreY : cy;
+      const vCoreR = victoryAnim.isRail
+        ? getRailMetrics().coreR
+        : innerRadius * 0.34 + corePulse * 6 + beatPulse * 4.2 + audioBass * 3.5;
       const aimAngle =
         t < beamEnd
-          ? Math.atan2(cy - victoryAnim.py, cx - victoryAnim.px)
-          : Math.atan2(cy - victoryAnim.diveStartY, cx - victoryAnim.diveStartX);
+          ? Math.atan2(vty - victoryAnim.py, vtx - victoryAnim.px)
+          : Math.atan2(vty - victoryAnim.diveStartY, vtx - victoryAnim.diveStartX);
 
       // 3D Perspective Shadow, Launch Ripple & Luminous Parabolic Leap Ribbon on the orbit track
       if (victoryAnim.lift > 2) {
@@ -10717,11 +10839,11 @@
       if (t >= jumpEnd && !victoryAnim.exploded && victoryAnim.crackProg > 0.02) {
         const cp = victoryAnim.crackProg;
         ctx.save();
-        ctx.translate(cx, cy);
+        ctx.translate(vtx, vty);
         ctx.globalCompositeOperation = "lighter";
         // Swelling incandescent core overload aura
-        const overloadR = coreR * (1.6 + cp * 1.9);
-        const overloadGrad = ctx.createRadialGradient(0, 0, coreR * 0.15, 0, 0, overloadR);
+        const overloadR = vCoreR * (1.6 + cp * 1.9);
+        const overloadGrad = ctx.createRadialGradient(0, 0, vCoreR * 0.15, 0, 0, overloadR);
         overloadGrad.addColorStop(0, `rgba(255, 255, 255, ${0.4 + cp * 0.58})`);
         overloadGrad.addColorStop(0.45, `rgba(253, 224, 71, ${0.25 + cp * 0.52})`);
         overloadGrad.addColorStop(0.8, `rgba(249, 115, 22, ${cp * 0.32})`);
@@ -10735,7 +10857,7 @@
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         for (const f of victoryAnim.faults) {
-          const len = coreR * f.lenScale * (0.35 + cp * 0.95);
+          const len = vCoreR * f.lenScale * (0.35 + cp * 0.95);
           const x1 = Math.cos(f.angle) * len * 0.42;
           const y1 = Math.sin(f.angle) * len * 0.42;
           const x2 = Math.cos(f.angle + f.bend1) * len * 0.76;
@@ -10773,7 +10895,7 @@
 
           // Rounded pressurized plasma vent jet erupting out of the crack
           if (cp > 0.22) {
-            const jetLen = coreR * (0.45 + (cp - 0.22) * 2.1);
+            const jetLen = vCoreR * (0.45 + (cp - 0.22) * 2.1);
             const jx = Math.cos(f.angle + f.bend2) * (len + jetLen);
             const jy = Math.sin(f.angle + f.bend2) * (len + jetLen);
             const jetGrad = ctx.createLinearGradient(x3, y3, jx, jy);
@@ -10831,8 +10953,8 @@
         const muzzleOffset = playerSize * victoryAnim.scale * 1.18;
         const sx = victoryAnim.px + Math.cos(aimAngle) * muzzleOffset;
         const sy = victoryAnim.py + Math.sin(aimAngle) * muzzleOffset;
-        const dx = cx - sx;
-        const dy = cy - sy;
+        const dx = vtx - sx;
+        const dy = vty - sy;
         const bLen = Math.max(1, Math.hypot(dx, dy));
         const nx = -dy / bLen;
         const ny = dx / bLen;
@@ -10848,7 +10970,7 @@
           ctx.shadowBlur = 34;
           ctx.lineWidth = (30 + bp * 18) * pulse;
           ctx.globalAlpha = 0.62;
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(vtx, vty); ctx.stroke();
           ctx.shadowBlur = 0;
           ctx.strokeStyle = "#fde047";
           ctx.lineWidth = (14 + bp * 9) * pulse;
@@ -10886,7 +11008,7 @@
           ctx.shadowBlur = 30;
           ctx.lineWidth = (22 + bp * 12) * pulse;
           ctx.globalAlpha = 0.56;
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(vtx, vty); ctx.stroke();
           ctx.shadowBlur = 0;
           ctx.strokeStyle = "#ccfbf1";
           ctx.lineWidth = (9 + bp * 6) * pulse;
@@ -10919,7 +11041,7 @@
           ctx.shadowBlur = 36;
           ctx.lineWidth = (26 + bp * 16) * pulse;
           ctx.globalAlpha = 0.62;
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(vtx, vty); ctx.stroke();
           ctx.shadowBlur = 0;
           ctx.strokeStyle = "#fef08a";
           ctx.lineWidth = (12 + bp * 8) * pulse;
@@ -10930,8 +11052,8 @@
           ctx.globalAlpha = 1;
           ctx.stroke();
           for (let f = 0; f < 2; f++) {
-            const fx = f === 0 ? sx : cx;
-            const fy = f === 0 ? sy : cy;
+            const fx = f === 0 ? sx : vtx;
+            const fy = f === 0 ? sy : vty;
             const fRad = (f === 0 ? 28 : 48 + bp * 26) * pulse;
             ctx.save();
             ctx.translate(fx, fy);
@@ -10978,7 +11100,7 @@
           ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = (7 + bp * 4) * pulse;
           ctx.globalAlpha = 1;
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(vtx, vty); ctx.stroke();
         } else if (vSkin === "hex") {
           // HEX: Emerald Rail-Matrix Beam — neon emerald/cyan beam + 4 spinning hexagonal lock-gates
           ctx.strokeStyle = "#4ade80";
@@ -10986,7 +11108,7 @@
           ctx.shadowBlur = 32;
           ctx.lineWidth = (24 + bp * 14) * pulse;
           ctx.globalAlpha = 0.58;
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(vtx, vty); ctx.stroke();
           ctx.shadowBlur = 0;
           ctx.strokeStyle = "#22d3ee";
           ctx.lineWidth = (11 + bp * 7) * pulse;
@@ -11022,7 +11144,7 @@
           ctx.lineWidth = 2;
           ctx.setLineDash([12, 10]);
           ctx.lineDashOffset = -t * 160;
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(vtx, vty); ctx.stroke();
           ctx.setLineDash([]);
         } else {
           // DEFAULT (Pulse): Hyper-Laser Cannon + Spiraling Double Helix
@@ -11031,7 +11153,7 @@
           ctx.shadowBlur = 38;
           ctx.lineWidth = (28 + bp * 18) * pulse;
           ctx.globalAlpha = 0.58;
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(vtx, vty); ctx.stroke();
           ctx.strokeStyle = "#fde047";
           ctx.shadowColor = "#fde047";
           ctx.shadowBlur = 22;
@@ -11074,14 +11196,14 @@
 
         // Blazing core impact corona
         const impactR = (42 + bp * 60) * pulse;
-        const flare = ctx.createRadialGradient(cx, cy, 4, cx, cy, impactR);
+        const flare = ctx.createRadialGradient(vtx, vty, 4, vtx, vty, impactR);
         flare.addColorStop(0, "#ffffff");
         flare.addColorStop(0.4, "rgba(253, 224, 71, 0.94)");
         flare.addColorStop(0.75, "rgba(249, 115, 22, 0.45)");
         flare.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = flare;
         ctx.beginPath();
-        ctx.arc(cx, cy, impactR, 0, TWO_PI);
+        ctx.arc(vtx, vty, impactR, 0, TWO_PI);
         ctx.fill();
         ctx.restore();
       }
