@@ -4042,11 +4042,27 @@
   let railAngle = 0;
   let railTargetAngle = 0;
   let railShiftCooldown = 0;
+  let railShiftTimer = 14.0;
+  let railShiftWarnTimer = 0;
   let railHazardTimer = 1.25;
   let railBeamTimer = 6.0;
   let railOrbTimer = 0.8;
   let railScrollOffset = 0;
   let railMidLevelShifted = false;
+
+  function getNextRailShiftInterval(activeLvl) {
+    const base = activeLvl
+      ? Math.max(5.5, 15.0 - (activeLvl.id - 1) * 0.28)
+      : Math.max(5.5, 14.5 - Math.max(0, modeLevel - 1) * 1.15);
+    return base * (0.72 + Math.random() * 0.56);
+  }
+
+  function triggerRailShift(reasonLabel) {
+    if (railShiftWarnTimer > 0) return;
+    railShiftWarnTimer = 1.05;
+    playSoftTone(165, 0.22, 0.08, 220);
+    showToast("⟳ SHIFT INCOMING", reasonLabel || "BRACE FOR 90° ROTATION");
+  }
 
   function getRailMetrics() {
     const minDim = Math.min(width, height);
@@ -4626,11 +4642,13 @@
     railOrbs = [];
     railTrail = [];
     railShiftCooldown = 0;
+    railShiftWarnTimer = 0;
     railMidLevelShifted = false;
     if (playMode === "rail") {
       railAngle = activeLvl && activeLvl.id >= 6 && Math.floor((activeLvl.id - 1) / 5) % 2 === 1 ? -Math.PI / 2 : 0;
       railTargetAngle = railAngle;
       railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
+      railShiftTimer = getNextRailShiftInterval(activeLvl);
       railHazardTimer = 1.25;
       railBeamTimer = 6.2;
       railOrbTimer = 0.8;
@@ -5152,11 +5170,13 @@
     railOrbs = [];
     railTrail = [];
     railShiftCooldown = 0;
+    railShiftWarnTimer = 0;
     railMidLevelShifted = false;
     if (playMode === "rail") {
       railAngle = activeLvl && activeLvl.id >= 6 && Math.floor((activeLvl.id - 1) / 5) % 2 === 1 ? -Math.PI / 2 : 0;
       railTargetAngle = railAngle;
       railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
+      railShiftTimer = getNextRailShiftInterval(activeLvl);
       railHazardTimer = 1.25;
       railBeamTimer = 6.2;
       railOrbTimer = 0.8;
@@ -5290,11 +5310,13 @@
     railOrbs = [];
     railTrail = [];
     railShiftCooldown = 0;
+    railShiftWarnTimer = 0;
     railMidLevelShifted = false;
     if (playMode === "rail") {
       railAngle = activeLvl && activeLvl.id >= 6 && Math.floor((activeLvl.id - 1) / 5) % 2 === 1 ? -Math.PI / 2 : 0;
       railTargetAngle = railAngle;
       railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
+      railShiftTimer = getNextRailShiftInterval(activeLvl);
       railHazardTimer = 1.25;
       railBeamTimer = 6.2;
       railOrbTimer = 0.8;
@@ -7172,26 +7194,40 @@
       if (inSafePractice) return;
       const m = getRailMetrics();
       const hTier = getUnlockedHazardTier(activeLvl);
-      railAngle += (railTargetAngle - railAngle) * Math.min(1, rawDt * 4.0);
+      railAngle += (railTargetAngle - railAngle) * Math.min(1, rawDt * 4.2);
       if (railShiftCooldown > 0) railShiftCooldown = Math.max(0, railShiftCooldown - rawDt);
 
-      // Gravity shift triggers: Free Run odd milestones M3, M5, M7... / Campaign L6+ at 50%
+      // Pre-shift gyro telegraph countdown -> execute 90° gravity flip
+      if (railShiftWarnTimer > 0) {
+        railShiftWarnTimer = Math.max(0, railShiftWarnTimer - rawDt);
+        if (railShiftWarnTimer === 0) {
+          railTargetAngle = railTargetAngle === 0 ? -Math.PI / 2 : 0;
+          railShiftCooldown = 1.15;
+          railShiftTimer = getNextRailShiftInterval(activeLvl);
+          showToast("⟳ GRAVITY SHIFT!", railTargetAngle === 0 ? "HORIZONTAL RAILS" : "VERTICAL RAILS");
+          playSoftTone(190, 0.28, 0.11, 130);
+        }
+      }
+
+      // Milestone triggers: Free Run every milestone (M2+) / Campaign L2+ at 50% progress
       if (!activeLvl && Math.floor(elapsed / 25) + 1 > modeLevel) {
         const nextLvl = modeLevel + 1;
         const hName = RAIL_HAZARD_NAMES[Math.min(RAIL_HAZARD_NAMES.length - 1, nextLvl - 1)];
         advanceModeLevel(nextLvl <= 6 ? `${hName} ACTIVE · +5 ✦` : `GRAVITY SHIFT · +5 ✦`);
-        if (nextLvl % 2 === 1) {
-          railTargetAngle = railTargetAngle === 0 ? -Math.PI / 2 : 0;
-          railShiftCooldown = 1.25;
-          showToast("⟳ GRAVITY SHIFT!", railTargetAngle === 0 ? "HORIZONTAL RAILS" : "VERTICAL RAILS");
-          playSoftTone(190, 0.28, 0.11, 130);
+        if (nextLvl >= 2) {
+          triggerRailShift("MILESTONE GRAVITY FLIP");
         }
-      } else if (activeLvl && activeLvl.id >= 6 && !railMidLevelShifted && campCfg && campaignOrbProgress >= Math.ceil(campCfg.target * 0.5)) {
+      } else if (activeLvl && activeLvl.id >= 2 && !railMidLevelShifted && campCfg && campaignOrbProgress >= Math.ceil(campCfg.target * 0.5)) {
         railMidLevelShifted = true;
-        railTargetAngle = railTargetAngle === 0 ? -Math.PI / 2 : 0;
-        railShiftCooldown = 1.15;
-        showToast("⟳ GRAVITY SHIFT!", railTargetAngle === 0 ? "HORIZONTAL RAILS" : "VERTICAL RAILS");
-        playSoftTone(190, 0.28, 0.11, 130);
+        triggerRailShift("MID-LEVEL GRAVITY FLIP");
+      }
+
+      // Dynamic randomized timer trigger (accelerates with higher milestones & levels)
+      if (railShiftWarnTimer <= 0 && railShiftCooldown <= 0) {
+        railShiftTimer -= dt;
+        if (railShiftTimer <= 0) {
+          triggerRailShift();
+        }
       }
 
       const railSpeed = (campCfg ? campCfg.speed : 265 + Math.log1p(Math.max(0, score) / 48) * 145) * (overdriveTimer > 0 ? 1.15 : 1) * (dailyTrialActive ? 1.22 : 1);
@@ -8565,7 +8601,7 @@
     }
 
     // --- HYPER RAIL Dedicated 2-Line Straight-Track Renderer ---
-    if (getActivePlayMode() === "rail" && (state === "PLAYING" || state === "PAUSED")) {
+    if (getActivePlayMode() === "rail" && (state === "PLAYING" || state === "PAUSED" || state === "GAMEOVER")) {
       const m = getRailMetrics();
       const startX = -m.halfLen;
       const endX = m.coreX - m.coreR * 0.6;
@@ -8725,20 +8761,196 @@
         ctx.beginPath(); ctx.arc(o.x, o.y, or * 0.45, 0, TWO_PI); ctx.fill();
       }
 
-      // Hyper Rail Core at the right end (unless destroyed by Victory finisher!)
+      // Hyper Rail Core: Retro-Industrial Singularity Engine (unless destroyed by Victory finisher!)
       if (!coreExploded) {
+        const cr = m.coreR;
+        const shifting = railShiftWarnTimer > 0;
+        const shiftPulse = shifting ? 0.5 + 0.5 * Math.sin(bgTime * 22) : 0;
+        const gyroSpeed = shifting ? 4.2 : 1.0;
+
         ctx.save();
         ctx.translate(m.coreX, 0);
-        const cg = getGlowSprite("251, 191, 36");
-        ctx.globalAlpha = 0.55 + audioBass * 0.25;
-        ctx.drawImage(cg, -m.coreR * 2.1, -m.coreR * 2.1, m.coreR * 4.2, m.coreR * 4.2);
+
+        // Ambient glow sprite behind engine (zero shadowBlur)
+        const cg = getGlowSprite(shifting ? "251, 146, 60" : "56, 189, 248");
+        ctx.globalAlpha = 0.34 + audioBass * 0.2 + shiftPulse * 0.22;
+        ctx.drawImage(cg, -cr * 2.5, -cr * 2.5, cr * 5.0, cr * 5.0);
         ctx.globalAlpha = 1;
+
+        // Pre-shift CRT warning ring around the engine
+        if (shifting) {
+          const prog = 1 - Math.max(0, railShiftWarnTimer / 1.05);
+          ctx.save();
+          ctx.rotate(bgTime * 4.5);
+          ctx.strokeStyle = shiftPulse > 0.45 ? "#fde047" : "#fb923c";
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, cr * (1.42 + (1 - prog) * 0.22), 0, TWO_PI);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // Twin plasma intake manifolds connecting directly to both rails
+        for (let l = 0; l < 2; l++) {
+          const my = l === 0 ? -m.laneOffset : m.laneOffset;
+          const mCol = l === 0 ? "#22d3ee" : "#fbbf24";
+          const bendX = -cr * 0.65;
+          // Dark gunmetal conduit arm
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 11;
+          ctx.lineCap = "butt";
+          ctx.beginPath();
+          ctx.moveTo(bendX - 18, my);
+          ctx.lineTo(bendX, my);
+          ctx.lineTo(0, my * 0.42);
+          ctx.stroke();
+          // Steel bevel outer edge
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 8.5;
+          ctx.beginPath();
+          ctx.moveTo(bendX - 18, my);
+          ctx.lineTo(bendX, my);
+          ctx.lineTo(0, my * 0.42);
+          ctx.stroke();
+          // Recessed inner channel
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 5.2;
+          ctx.beginPath();
+          ctx.moveTo(bendX - 18, my);
+          ctx.lineTo(bendX, my);
+          ctx.lineTo(0, my * 0.42);
+          ctx.stroke();
+          // Glowing plasma feed line
+          ctx.strokeStyle = shifting ? "#fde047" : mCol;
+          ctx.lineWidth = 2.2 + audioBass * 0.8;
+          ctx.beginPath();
+          ctx.moveTo(bendX - 18, my);
+          ctx.lineTo(bendX, my);
+          ctx.lineTo(0, my * 0.42);
+          ctx.stroke();
+          // Machined flange clamp at rail junction
+          ctx.fillStyle = "#334155";
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(bendX - 20, my - 7.5, 7, 15);
+          ctx.strokeRect(bendX - 20, my - 7.5, 7, 15);
+        }
+
+        // 8 radial armored heat-sink fins
+        ctx.save();
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.3;
+        for (let f = 0; f < 8; f++) {
+          ctx.save();
+          ctx.rotate((f * TWO_PI) / 8 + Math.PI / 8);
+          ctx.beginPath();
+          ctx.moveTo(cr * 0.82, -4.5);
+          ctx.lineTo(cr * 1.26, -2.6);
+          ctx.lineTo(cr * 1.26, 2.6);
+          ctx.lineTo(cr * 0.82, 4.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Outer octagonal armored turbine housing
         ctx.fillStyle = "#0f172a";
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(0, 0, m.coreR, 0, TWO_PI); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath(); ctx.arc(0, 0, m.coreR * (0.45 + audioBass * 0.12), 0, TWO_PI); ctx.fill();
+        ctx.strokeStyle = shifting ? "#fbbf24" : "#64748b";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let s = 0; s < 8; s++) {
+          const sa = (s * TWO_PI) / 8 + Math.PI / 8;
+          const px = Math.cos(sa) * (cr * 1.04);
+          const py = Math.sin(sa) * (cr * 1.04);
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Corner housing rivets
+        ctx.fillStyle = "#cbd5e1";
+        for (let s = 0; s < 8; s++) {
+          const sa = (s * TWO_PI) / 8 + Math.PI / 8;
+          ctx.beginPath();
+          ctx.arc(Math.cos(sa) * (cr * 0.92), Math.sin(sa) * (cr * 0.92), 1.4, 0, TWO_PI);
+          ctx.fill();
+        }
+
+        // Counter-rotating outer segmented armored gyro ring
+        ctx.save();
+        ctx.rotate(bgTime * 0.85 * gyroSpeed);
+        ctx.strokeStyle = shifting ? "#fde047" : "#94a3b8";
+        ctx.lineWidth = 3.2;
+        for (let g = 0; g < 4; g++) {
+          const a0 = g * Math.PI * 0.5 + 0.16;
+          ctx.beginPath();
+          ctx.arc(0, 0, cr * 0.8, a0, a0 + Math.PI * 0.5 - 0.32);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = shifting ? "#fb923c" : "#22d3ee";
+        ctx.lineWidth = 1.4;
+        for (let g = 0; g < 4; g++) {
+          const a0 = g * Math.PI * 0.5 + 0.24;
+          ctx.beginPath();
+          ctx.arc(0, 0, cr * 0.72, a0, a0 + Math.PI * 0.5 - 0.48);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Counter-rotating inner dashed CRT calibration reticle + 12 tick marks
+        ctx.save();
+        ctx.rotate(-bgTime * 1.15 * gyroSpeed);
+        ctx.strokeStyle = shifting ? "rgba(253, 224, 71, 0.75)" : "rgba(56, 189, 248, 0.65)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, cr * 0.58, 0, TWO_PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.1;
+        for (let t = 0; t < 12; t++) {
+          const ta = (t * TWO_PI) / 12;
+          const rIn = t % 3 === 0 ? cr * 0.46 : cr * 0.52;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ta) * rIn, Math.sin(ta) * rIn);
+          ctx.lineTo(Math.cos(ta) * (cr * 0.6), Math.sin(ta) * (cr * 0.6));
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Audio-reactive singularity eye (dark aperture -> plasma iris -> specular pinpoint)
+        const pulseScale = 1 + audioBass * 0.16 + beatPulse * 0.1 + shiftPulse * 0.08;
+        ctx.fillStyle = "#020617";
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, cr * 0.42, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = shifting ? "#fb923c" : "#0ea5e9";
+        ctx.beginPath();
+        ctx.arc(0, 0, cr * 0.31 * pulseScale, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.fillStyle = shifting ? "#fde047" : "#67e8f9";
+        ctx.beginPath();
+        ctx.arc(0, 0, cr * 0.2 * pulseScale, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(0, 0, cr * 0.085, 0, TWO_PI);
+        ctx.fill();
+
         ctx.restore();
       }
 
