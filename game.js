@@ -1559,8 +1559,12 @@
       modeId = MODE_ORDER.includes(campaignPlayMode) ? campaignPlayMode : "classic";
     }
     if (!MODES[modeId]) return;
+    const prevMode = selectedMenuMode;
     selectedMenuMode = modeId;
     currentMode = modeId;
+    if (prevMode && prevMode !== modeId && audioCtx && audioCtx.state === "running") {
+      pickRandomTrack(false, true);
+    }
     campaignPlayMode = modeId;
     if (startOverlay) startOverlay.dataset.activeMode = modeId;
     const m = MODES[modeId];
@@ -1968,6 +1972,10 @@
   let lastTargetGain = -1;
   let lastTargetCutoff = -1;
   let lastDelayTime = -1;
+  let musicAudioEl = null;
+  let musicAudioSource = null;
+  let musicAudioGain = null;
+  let currentAudioSrc = "";
 
   function midiToFreq(m) {
     return 440 * Math.pow(2, (m - 69) / 12);
@@ -1992,7 +2000,7 @@
       musicMaster = audioCtx.createGain();
       musicMaster.gain.value = musicEnabled ? 0.28 : 0;
 
-      // Real-time FFT analyser across all 7 soundtracks for cosmic biome reactivity
+      // Real-time FFT analyser across all soundtracks for cosmic biome reactivity
       musicAnalyser = audioCtx.createAnalyser();
       musicAnalyser.fftSize = 128;
       musicAnalyser.smoothingTimeConstant = 0.76;
@@ -2021,6 +2029,35 @@
       musicMaster.connect(musicAnalyser);
       musicAnalyser.connect(audioCtx.destination);
 
+      // Streamed MP3 audio player routed through musicFilter -> musicMaster -> musicAnalyser
+      try {
+        musicAudioEl = new Audio();
+        musicAudioEl.crossOrigin = "anonymous";
+        musicAudioEl.preload = "auto";
+        musicAudioEl.loop = false;
+        musicAudioGain = audioCtx.createGain();
+        musicAudioGain.gain.value = 0.55;
+        musicAudioSource = audioCtx.createMediaElementSource(musicAudioEl);
+        musicAudioSource.connect(musicAudioGain);
+        musicAudioGain.connect(musicFilter);
+        musicAudioEl.addEventListener("ended", () => {
+          if (trackTransitioning) return;
+          pickRandomTrack(state === "PLAYING", true);
+          trackRotateTimer = getNextTrackRotateInterval();
+        });
+        musicAudioEl.addEventListener("error", () => {
+          // Fall back to a procedural synth track if an MP3 cannot be loaded
+          const fallbackIdx = MUSIC_TRACKS.findIndex((t) => t.engine !== "audio");
+          if (fallbackIdx >= 0 && activeTrackIndex !== fallbackIdx) {
+            currentAudioSrc = "";
+            activeTrackIndex = fallbackIdx;
+            musicStep = 0;
+          }
+        });
+      } catch {
+        musicAudioEl = null;
+      }
+
       const len = Math.floor(audioCtx.sampleRate * 0.14);
       noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
       const data = noiseBuffer.getChannelData(0);
@@ -2041,8 +2078,11 @@
         if (audioCtx) {
           musicNextTime = audioCtx.currentTime + 0.05;
           lastTargetGain = -1;
+          syncAudioTrack(false);
         }
       }).catch(() => {});
+    } else {
+      syncAudioTrack(false);
     }
   }
 
@@ -2620,46 +2660,8 @@
   const CLASSIC_BASS_PATTERN = [0, 0, 0, 0, 3, 3, 5, 5, 0, 0, 7, 7, 5, 5, 3, 2];
   const CLASSIC_ARP_PATTERN = [0, 2, 4, 6, 4, 2, 5, 4, 0, 2, 4, 7, 6, 4, 3, 2];
 
-  // 18-Track Original Soundtrack (12 Electronic Classics + 6 Distinguished World/Cinematic/Waltz Originals!)
+  // 16-Track Original Soundtrack (3 Procedural Synth Originals + 13 Compressed MP3 Soundtracks)
   const MUSIC_TRACKS = [
-    {
-      name: "CLASSIC SYNTHWAVE",
-      engine: "classic",
-      bpm: 124,
-    },
-    {
-      name: "ASTRAL DRIFT",
-      engine: "lush",
-      bpm: 116,
-      chords: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 67]],
-      bass: [45, 41, 36, 43],
-      melodyA: [76, null, 72, null, 71, 72, 76, null, 79, null, 76, null, 74, null, 72, null,
-                76, null, 72, null, 71, 72, 74, null, 72, null, 69, null, 67, null, null, null],
-      melodyB: [81, null, 79, null, 76, null, 74, 76, 79, null, 76, null, 72, null, 74, null,
-                76, null, 79, null, 81, 79, 76, null, 74, null, 71, null, 72, null, null, null],
-    },
-    {
-      name: "SOLARIS",
-      engine: "lush",
-      bpm: 122,
-      chords: [[52, 55, 59, 62], [48, 52, 55, 59], [55, 59, 62, 66], [50, 54, 57, 62]],
-      bass: [40, 36, 43, 38],
-      melodyA: [71, null, 74, null, 76, null, 79, null, 78, null, 76, null, 74, null, 71, null,
-                72, null, 76, null, 79, null, 83, null, 81, null, 78, null, 74, null, null, null],
-      melodyB: [83, null, 79, 78, 76, null, 74, null, 79, null, 76, null, 74, 72, 71, null,
-                74, null, 78, null, 81, null, 79, 78, 76, null, 74, null, 76, null, null, null],
-    },
-    {
-      name: "NEON PURSUIT",
-      engine: "lush",
-      bpm: 128,
-      chords: [[50, 53, 57, 60], [46, 50, 53, 57], [53, 57, 60, 64], [48, 52, 55, 60]],
-      bass: [38, 34, 41, 36],
-      melodyA: [74, null, 77, null, 81, 79, 77, null, 74, null, 72, null, 74, null, null, null,
-                70, null, 74, null, 77, 76, 74, null, 72, null, 69, null, 72, null, null, null],
-      melodyB: [81, null, 81, 79, 77, null, 74, null, 77, null, 79, null, 81, null, 84, null,
-                81, null, 77, null, 76, 74, 72, null, 74, null, 76, null, 74, null, null, null],
-    },
     {
       name: "TITAN REQUIEM",
       engine: "lush",
@@ -2670,50 +2672,6 @@
                 75, null, 79, null, 80, null, 79, 75, 74, null, 71, null, 74, null, null, null],
       melodyB: [84, null, 82, 80, 79, null, 75, null, 80, null, 79, null, 75, null, 74, null,
                 79, null, 75, null, 74, 72, 71, null, 72, null, 74, null, 75, null, null, null],
-    },
-    {
-      name: "CELESTIAL PIANO",
-      engine: "celestial",
-      bpm: 114,
-      chords: [[54, 57, 61, 66], [50, 54, 57, 62], [57, 61, 64, 69], [52, 56, 59, 64]],
-      bass: [42, 38, 45, 40],
-      melodyA: [73, null, 76, null, 78, null, 81, null, 78, null, 76, null, 73, null, null, null,
-                74, null, 76, null, 81, null, 80, null, 76, null, 73, null, 71, null, null, null],
-      melodyB: [85, null, 81, null, 78, null, 81, 80, 78, null, 76, null, 73, null, 76, null,
-                81, null, 85, null, 88, 85, 81, null, 80, null, 76, null, 78, null, null, null],
-    },
-    {
-      name: "HYPERION PULSE",
-      engine: "anthem",
-      bpm: 128,
-      chords: [[55, 58, 62, 67], [51, 55, 58, 63], [58, 62, 65, 70], [53, 57, 60, 65]],
-      bass: [43, 39, 46, 41],
-      melodyA: [79, null, 82, null, 86, null, 84, 82, 79, null, 77, null, 79, null, null, null,
-                75, null, 79, null, 82, null, 81, 79, 77, null, 74, null, 77, null, null, null],
-      melodyB: [86, null, 84, 82, 86, null, 89, null, 86, null, 82, null, 79, null, 82, null,
-                84, null, 82, 79, 82, null, 86, null, 84, null, 81, null, 79, null, null, null],
-    },
-    {
-      name: "CYBER DNB",
-      engine: "dnb",
-      bpm: 164,
-      chords: [[57, 60, 64, 69], [53, 57, 60, 65], [50, 53, 57, 62], [52, 55, 59, 64]],
-      bass: [45, 41, 38, 40],
-      melodyA: [81, null, 79, null, 76, null, 79, 81, 84, null, 81, null, 79, null, 76, null,
-                77, null, 76, null, 74, null, 76, 77, 79, null, 76, null, 72, null, null, null],
-      melodyB: [88, null, 84, null, 81, null, 84, 86, 88, null, 86, 84, 81, null, 79, null,
-                81, null, 79, null, 77, null, 79, 81, 76, null, 79, null, 81, null, null, null],
-    },
-    {
-      name: "NEON PHONK",
-      engine: "phonk",
-      bpm: 136,
-      chords: [[48, 51, 55, 58], [48, 51, 55, 58], [44, 48, 51, 55], [43, 47, 50, 55]],
-      bass: [36, 36, 32, 31],
-      melodyA: [72, 72, 75, null, 79, null, 75, 74, 72, null, 75, 74, 72, null, 70, null,
-                68, 68, 72, null, 75, null, 72, 70, 67, null, 71, 70, 67, null, null, null],
-      melodyB: [79, 79, 75, 74, 72, null, 75, 79, 80, null, 79, 75, 74, null, 72, null,
-                75, 75, 72, 70, 68, null, 72, 75, 74, null, 71, 72, 74, null, null, null],
     },
     {
       name: "VOID TRANCE",
@@ -2727,40 +2685,6 @@
                 85, null, 81, null, 78, null, 81, 83, 80, null, 76, null, 78, null, null, null],
     },
     {
-      name: "STARLIGHT CHILL",
-      engine: "lofi",
-      bpm: 104,
-      chords: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]],
-      bass: [41, 40, 38, 36],
-      melodyA: [76, null, null, 72, 74, null, 76, null, 79, null, null, 76, 74, null, null, null,
-                72, null, 74, null, 76, null, 72, null, 69, null, 71, null, 72, null, null, null],
-      melodyB: [81, null, null, 79, 76, null, 74, null, 76, null, 79, null, 81, null, null, null,
-                79, null, 76, null, 74, null, 72, null, 74, null, 71, null, 72, null, null, null],
-    },
-    {
-      name: "ARCADE OVERDRIVE",
-      engine: "chiptune",
-      bpm: 144,
-      chords: [[52, 55, 59, 64], [48, 52, 55, 60], [50, 54, 57, 62], [47, 50, 54, 59]],
-      bass: [40, 36, 38, 35],
-      melodyA: [76, 79, 83, null, 83, 81, 79, 76, 79, null, 83, null, 88, null, 86, null,
-                84, 83, 81, null, 79, 76, 74, 76, 79, null, 78, null, 76, null, null, null],
-      melodyB: [88, null, 86, 84, 83, 79, 83, 86, 88, null, 91, null, 88, null, 86, null,
-                84, 81, 84, 86, 83, 79, 81, 83, 78, null, 81, 79, 76, null, null, null],
-    },
-    {
-      name: "SAKURA NEBULA",
-      engine: "koto",
-      bpm: 108,
-      // Japanese Hirajoshi Pentatonic (D - E - F - A - Bb)
-      chords: [[50, 57, 62, 65], [46, 53, 58, 62], [53, 57, 62, 64], [45, 52, 57, 61]],
-      bass: [38, 34, 41, 33],
-      melodyA: [74, null, 76, 77, 81, null, 82, null, 81, null, 77, null, 76, null, 74, null,
-                70, null, 74, 76, 77, null, 81, null, 76, null, 74, null, 69, null, null, null],
-      melodyB: [86, null, 82, null, 81, null, 77, 81, 82, null, 81, null, 77, null, 76, null,
-                77, null, 81, null, 86, null, 82, 81, 76, null, 74, null, 74, null, null, null],
-    },
-    {
       name: "DUNE MIRAGE",
       engine: "arabesque",
       bpm: 118,
@@ -2772,102 +2696,53 @@
       melodyB: [83, null, 81, 80, 77, null, 80, 81, 83, null, 84, 83, 81, null, 80, null,
                 81, null, 80, 77, 76, null, 77, 80, 77, null, 76, 74, 76, null, null, null],
     },
-    {
-      name: "GLASS WALTZ",
-      engine: "waltz",
-      bpm: 132,
-      // True 3/4 Waltz (12 steps per bar, 24-step A/B melodies!) in dreamy C Lydian / Major-7th
-      chords: [[48, 55, 60, 64], [53, 57, 60, 64], [50, 57, 62, 66], [55, 59, 62, 67]],
-      bass: [36, 41, 38, 43],
-      melodyA: [79, null, 76, 72, 74, null, 76, null, 79, 81, 79, null,
-                78, null, 74, 76, 78, null, 79, null, 74, 71, 72, null],
-      melodyB: [84, null, 83, 79, 76, null, 81, null, 79, 76, 74, null,
-                78, null, 81, 83, 81, null, 79, null, 76, 74, 72, null],
-    },
-    {
-      name: "DEEP OCEANIC",
-      engine: "marimba",
-      bpm: 112,
-      // Sunlit F Lydian Major-9th (F - G - A - B - C - D - E)
-      chords: [[53, 57, 60, 64], [55, 59, 62, 66], [57, 60, 64, 67], [52, 55, 59, 64]],
-      bass: [41, 43, 45, 40],
-      melodyA: [77, null, 81, 79, 76, null, 79, null, 83, null, 81, 79, 76, null, null, null,
-                79, null, 81, 83, 84, null, 81, null, 79, null, 76, 74, 76, null, null, null],
-      melodyB: [84, null, 83, 81, 79, null, 81, 83, 86, null, 84, 81, 79, null, 76, null,
-                81, null, 79, 76, 77, null, 79, 81, 79, null, 76, null, 77, null, null, null],
-    },
-    {
-      name: "CYBER SYMPHONY",
-      engine: "orchestral",
-      bpm: 126,
-      // Epic Cinematic D Minor Heroic Brass & Choir
-      chords: [[50, 53, 57, 62], [46, 50, 53, 58], [48, 52, 55, 60], [45, 50, 53, 57]],
-      bass: [38, 34, 36, 33],
-      melodyA: [74, null, null, 77, 81, null, 79, null, 77, null, 74, null, 76, null, null, null,
-                70, null, 74, null, 77, null, 76, 74, 72, null, 76, null, 74, null, null, null],
-      melodyB: [86, null, 84, null, 81, null, 82, null, 81, null, 77, null, 79, null, null, null,
-                82, null, 81, 79, 77, null, 79, 81, 79, null, 76, null, 74, null, null, null],
-    },
-    {
-      name: "SOLAR FLAMENCO",
-      engine: "guitar",
-      bpm: 120,
-      // Andalusian Cadence (Am - G - F - E7)
-      chords: [[57, 60, 64, 69], [55, 59, 62, 67], [53, 57, 60, 65], [52, 56, 59, 64]],
-      bass: [45, 43, 41, 40],
-      melodyA: [76, 77, 76, 74, 72, null, 76, null, 74, 76, 74, 72, 71, null, 74, null,
-                72, 74, 72, 71, 69, null, 72, null, 71, null, 74, 72, 71, 68, 71, null],
-      melodyB: [81, null, 79, 77, 76, null, 77, 76, 79, null, 77, 76, 74, null, 76, 74,
-                77, null, 76, 74, 72, null, 74, 72, 76, 74, 72, 71, 76, null, null, null],
-    },
-    {
-      name: "ECLIPSE SANCTUARY",
-      engine: "celestial",
-      bpm: 102,
-      // Mysterious F# Dorian / Minor-9th (F#m9 - Dmaj7 - Bm9 - C#m7)
-      chords: [[54, 57, 61, 68], [50, 54, 57, 61], [47, 50, 54, 61], [49, 52, 56, 59]],
-      bass: [42, 38, 35, 37],
-      melodyA: [73, null, null, 76, 78, null, null, 80, 78, null, 76, null, 73, null, null, null,
-                74, null, null, 76, 78, null, 81, null, 80, null, 76, null, 73, null, null, null],
-      melodyB: [85, null, 83, null, 80, null, 78, null, 80, null, 76, null, 78, null, null, null,
-                81, null, 80, null, 78, null, 74, null, 76, null, 73, null, 71, null, null, null],
-    },
-    {
-      name: "VELVET HORIZON",
-      engine: "waltz",
-      bpm: 118,
-      // Haunting 3/4 Cosmic Nocturne (Am9 - Fmaj7 - Dm9 - Em7)
-      chords: [[45, 52, 59, 64], [41, 48, 52, 57], [50, 53, 57, 64], [40, 47, 50, 55]],
-      bass: [33, 29, 38, 28],
-      melodyA: [76, null, 74, 72, null, 71, 72, null, 76, 79, null, 76,
-                74, null, 72, 69, null, 71, 72, null, 71, 69, null, null],
-      melodyB: [81, null, 79, 76, null, 74, 76, null, 79, 83, null, 81,
-                79, null, 76, 74, null, 72, 74, null, 71, 69, null, null],
-    },
-    {
-      name: "ASTRAL WHISPER",
-      engine: "koto",
-      bpm: 98,
-      // Ethereal B Minor Pentatonic twilight atmosphere
-      chords: [[47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61], [42, 49, 54, 57]],
-      bass: [35, 31, 33, 30],
-      melodyA: [74, null, null, 76, 78, null, 74, null, 71, null, 74, null, 76, null, null, null,
-                78, null, null, 81, 78, null, 76, null, 74, null, 71, null, 69, null, null, null],
-      melodyB: [83, null, 81, null, 78, null, 76, null, 78, null, 81, null, 83, null, null, null,
-                81, null, 78, null, 76, null, 74, null, 76, null, 73, null, 71, null, null, null],
-    },
+    { name: "CHROME PURSUIT", engine: "audio", src: "./audio/Chrome_Pursuit.mp3" },
+    { name: "COLOSSUS AT THE GATE", engine: "audio", src: "./audio/Colossus_at_the_Gate.mp3" },
+    { name: "GRAVITY'S GENTLE PULL", engine: "audio", src: "./audio/Gravity_s_Gentle_Pull.mp3" },
+    { name: "GRAVITY WELL", engine: "audio", src: "./audio/Gravity_Well.mp3" },
+    { name: "MIDNIGHT HYPERDRIVE", engine: "audio", src: "./audio/Midnight_Hyperdrive.mp3" },
+    { name: "MIDNIGHT TAQSIM", engine: "audio", src: "./audio/Midnight_Taqsim.mp3" },
+    { name: "SAFFRON AND GLASS", engine: "audio", src: "./audio/Saffron_and_Glass.mp3" },
+    { name: "SEVEN GATES OF GLASS", engine: "audio", src: "./audio/Seven_Gates_of_Glass.mp3" },
+    { name: "TERMINAL RAIN", engine: "audio", src: "./audio/Terminal_Rain.mp3" },
+    { name: "TWO MOONS APART", engine: "audio", src: "./audio/Two_Moons_Apart.mp3" },
+    { name: "A THRONE OF COLD BRASS", engine: "audio", src: "./audio/A_Throne_of_Cold_Brass.mp3" },
+    { name: "CELESTIAL PIANO", engine: "audio", src: "./audio/Celestial_Piano.mp3" },
+    { name: "SOLAR FLAMENCO", engine: "audio", src: "./audio/Solar_Flamenco.mp3" },
   ];
 
   let activeTrackIndex = Math.floor(Math.random() * MUSIC_TRACKS.length);
   let recentTrackIndices = [activeTrackIndex];
-  let trackRotateTimer = 44;
+  let trackRotateTimer = 105;
   let trackTransitioning = false;
   let trackTransitionTimer = null;
   let trackFadeInUntil = 0;
 
+  function syncAudioTrack(forceRestart = false) {
+    if (!musicAudioEl) return;
+    const track = MUSIC_TRACKS[activeTrackIndex] || MUSIC_TRACKS[0];
+    if (track.engine !== "audio") {
+      if (!musicAudioEl.paused) musicAudioEl.pause();
+      currentAudioSrc = "";
+      return;
+    }
+    if (!musicEnabled || state === "PAUSED" || !audioCtx || audioCtx.state !== "running") {
+      if (!musicAudioEl.paused) musicAudioEl.pause();
+      return;
+    }
+    if (currentAudioSrc !== track.src || forceRestart) {
+      currentAudioSrc = track.src;
+      musicAudioEl.src = track.src;
+      musicAudioEl.currentTime = 0;
+    }
+    if (musicAudioEl.paused) {
+      musicAudioEl.play().catch(() => {});
+    }
+  }
+
   function getNextTrackRotateInterval() {
-    // Rotate every 42–52 seconds (+10s longer per track) for rich musical evolution
-    return 42 + Math.random() * 10;
+    // Procedural synth tracks play a full ~95–115s run before rotating; MP3 tracks play 100% full until 'ended'
+    return 95 + Math.random() * 20;
   }
 
   function pickRandomTrack(announce = false, isLiveSwitch = false) {
@@ -2909,6 +2784,7 @@
           trackFadeInUntil = tNow + 0.9;
           lastTargetGain = -1;
         }
+        syncAudioTrack(true);
         if (announce && musicEnabled) {
           showToast("♪ NEXT TRACK", MUSIC_TRACKS[activeTrackIndex].name);
         }
@@ -2923,6 +2799,7 @@
     trackTransitioning = false;
     activeTrackIndex = next;
     musicStep = 0;
+    syncAudioTrack(true);
 
     if (announce && musicEnabled) {
       showToast(isLiveSwitch ? "♪ NEXT TRACK" : "♪ NOW PLAYING", MUSIC_TRACKS[activeTrackIndex].name);
@@ -2938,23 +2815,26 @@
 
     const track = MUSIC_TRACKS[activeTrackIndex] || MUSIC_TRACKS[0];
     const eng = track.engine;
+    const isAudio = eng === "audio";
     const isClassic = eng === "classic";
     const targetGain = !musicEnabled
       ? 0
       : state === "PLAYING"
-      ? isClassic || eng === "chiptune" ? 0.25 : 0.3
+      ? isAudio ? 0.42 : (isClassic || eng === "chiptune" ? 0.25 : 0.3)
       : state === "MENU"
-      ? isClassic ? 0.1 : 0.16
+      ? isAudio ? 0.24 : (isClassic ? 0.1 : 0.16)
       : state === "PAUSED" || state === "GAME_OVER"
-      ? 0.08
+      ? isAudio ? 0.1 : 0.08
       : 0.06;
     const targetCutoff =
       state === "PAUSED" || state === "GAME_OVER"
-        ? 560
+        ? isAudio ? 680 : 560
         : state !== "PLAYING"
-        ? isClassic ? 880 : 1550
+        ? isAudio ? 2600 : (isClassic ? 880 : 1550)
         : slowmoTimer > 0
-        ? 480
+        ? isAudio ? 650 : 480
+        : isAudio
+        ? 18000
         : overdriveTimer > 0 || bossActive || isTitanBattle()
         ? 5200
         : eng === "lofi"
@@ -2972,7 +2852,9 @@
       lastTargetCutoff = targetCutoff;
     }
 
-    if (!musicEnabled || state === "PAUSED") {
+    syncAudioTrack(false);
+
+    if (!musicEnabled || state === "PAUSED" || isAudio) {
       musicNextTime = now + 0.06;
       return;
     }
@@ -4044,6 +3926,11 @@
   let railShiftCooldown = 0;
   let railShiftTimer = 14.0;
   let railShiftWarnTimer = 0;
+  let railSpinSpeed = 0;
+  let railSpinTimer = 0;
+  let railCam3D = 0;
+  let railCam3DTarget = 0;
+  let railCam3DTimer = 0;
   let railHazardTimer = 1.25;
   let railBeamTimer = 6.0;
   let railOrbTimer = 0.8;
@@ -4061,17 +3948,19 @@
     if (railShiftWarnTimer > 0) return;
     railShiftWarnTimer = 1.05;
     playSoftTone(165, 0.22, 0.08, 220);
-    showToast("⟳ SHIFT INCOMING", reasonLabel || "BRACE FOR 90° ROTATION");
+    showToast("⟳ SHIFT INCOMING", reasonLabel || "BRACE FOR ROTATION");
   }
 
   function getRailMetrics() {
     const minDim = Math.min(width, height);
     const trackLen = Math.max(250, Math.min(minDim * 0.84, 580));
     const halfLen = trackLen * 0.5;
-    const laneOffset = Math.max(30, Math.min(54, minDim * 0.088));
+    const laneOffset = Math.max(54, Math.min(92, minDim * 0.145));
+    const edgeExtent = Math.hypot(width, height) * 0.72;
     return {
       trackLen,
       halfLen,
+      edgeExtent,
       laneOffset,
       playerX: -halfLen * 0.68,
       coreX: halfLen * 0.86,
@@ -4079,23 +3968,50 @@
     };
   }
 
-  function railToWorld(lx, ly) {
+  function projectRailPoint(lx, ly, lz = 0, cam3D = railCam3D, m = null) {
     const c = Math.cos(railAngle);
     const s = Math.sin(railAngle);
+    const x2 = cx + lx * c - ly * s;
+    const y2 = cy + lx * s + ly * c;
+    if (cam3D <= 0.001) return { x: x2, y: y2, scale: 1 };
+    const rm = m || getRailMetrics();
+    const e = cam3D * cam3D * (3 - 2 * cam3D);
+    const minDim = Math.min(width, height);
+    const fwd = lx - rm.playerX;
+    const coreSpan = Math.max(1, rm.coreX - rm.playerX);
+    const camBack = minDim * 0.54;
+    const focal = camBack * 1.15;
+    const denom = Math.max(85, camBack + fwd * 0.92);
+    const pScale = Math.max(0.42, Math.min(1.65, focal / denom));
+    const depthF = camBack / denom;
+    const coreDepthF = camBack / (camBack + coreSpan * 0.92);
+    const yLerp = (depthF - coreDepthF) / Math.max(0.05, 1 - coreDepthF);
+    const y3 = height * 0.25 + yLerp * (height * 0.53) - lz * pScale * 0.88;
+    const camXOff = railPlayerY * 0.16;
+    const x3 = cx + (ly - camXOff) * pScale * 1.12;
     return {
-      x: cx + lx * c - ly * s,
-      y: cy + lx * s + ly * c,
+      x: x2 + (x3 - x2) * e,
+      y: y2 + (y3 - y2) * e,
+      scale: 1 + (pScale - 1) * e,
     };
+  }
+
+  function railToWorld(lx, ly, lz = 0) {
+    return projectRailPoint(lx, ly, lz, railCam3D);
   }
 
   function spawnRailHazard(hTier, speed) {
     const m = getRailMetrics();
+    const spawnX = m.coreX - m.coreR * 0.55;
     const lane = Math.random() < 0.5 ? 0 : 1;
     const oppLane = 1 - lane;
     const minGap = Math.max(105, speed * 0.34);
     for (const h of railHazards) {
-      if (h.lane === oppLane && Math.abs(h.x - m.coreX) < minGap) return;
-      if (h.lane === lane && Math.abs(h.x - m.coreX) < 76) return;
+      if (h.lane === oppLane && Math.abs(h.x - spawnX) < minGap) return;
+      if (h.lane === lane && Math.abs(h.x - spawnX) < 76) return;
+    }
+    for (const o of railOrbs) {
+      if (o.lane === lane && Math.abs(o.x - spawnX) < 62) return;
     }
     const pool = ["bar"];
     if (hTier >= 1) pool.push("phantom");
@@ -4106,7 +4022,7 @@
     railHazards.push({
       kind,
       lane,
-      x: m.coreX - m.coreR * 0.55,
+      x: spawnX,
       len: kind === "mine" ? 26 : kind === "bolt" ? 42 : 52 + Math.random() * 14,
       speedMult: kind === "bolt" ? 1.45 : kind === "mine" ? 0.82 : 1.0,
       phaseTimer: Math.random() * 2,
@@ -4124,18 +4040,29 @@
   }
 
   function spawnRailOrb() {
-    if (railOrbs.length >= 4) return;
+    if (railOrbs.length >= 4) return false;
     const m = getRailMetrics();
-    const lane = Math.random() < 0.5 ? 0 : 1;
+    const spawnX = m.coreX - m.coreR * 0.55;
+    const isLaneClear = (l) => {
+      if (railBeams.some((b) => b.lane === l)) return false;
+      for (const h of railHazards) {
+        if (h.lane === l && Math.abs(h.x - spawnX) < h.len * 0.5 + 64) return false;
+      }
+      return true;
+    };
+    const first = Math.random() < 0.5 ? 0 : 1;
+    const lane = isLaneClear(first) ? first : isLaneClear(1 - first) ? 1 - first : -1;
+    if (lane === -1) return false;
     const isSuper = !railOrbs.some((o) => o.isSuper) && Math.random() < 0.08;
     railOrbs.push({
       lane,
-      x: m.coreX - m.coreR * 0.55,
+      x: spawnX,
       y: lane === 0 ? -m.laneOffset : m.laneOffset,
       pulse: Math.random() * TWO_PI,
       isSuper,
       value: isSuper ? 5 : 1,
     });
+    return true;
   }
   let bossOrbs = [];
   let orbs = [];
@@ -4643,8 +4570,13 @@
     railTrail = [];
     railShiftCooldown = 0;
     railShiftWarnTimer = 0;
+    railSpinSpeed = 0;
+    railSpinTimer = 0;
     railMidLevelShifted = false;
     if (playMode === "rail") {
+      railCam3D = 0;
+      railCam3DTarget = 0;
+      railCam3DTimer = 0;
       railAngle = activeLvl && activeLvl.id >= 6 && Math.floor((activeLvl.id - 1) / 5) % 2 === 1 ? -Math.PI / 2 : 0;
       railTargetAngle = railAngle;
       railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
@@ -5145,9 +5077,13 @@
   }
 
   function returnToMenu() {
+    const wasInRun = state !== "MENU";
     clearPendingTimers();
     flushProgressionIfDirty();
     state = "MENU";
+    if (wasInRun) {
+      pickRandomTrack(false, true);
+    }
     coreExploded = false;
     victoryAnim.active = false;
     combo = 0;
@@ -5173,6 +5109,11 @@
     railTargetAngle = 0;
     railShiftCooldown = 0;
     railShiftWarnTimer = 0;
+    railSpinSpeed = 0;
+    railSpinTimer = 0;
+    railCam3D = 0;
+    railCam3DTarget = 0;
+    railCam3DTimer = 0;
     railMidLevelShifted = false;
     bossOrbs = [];
     chromaWalls = [];
@@ -5222,7 +5163,12 @@
     railHazards = [];
     railBeams = [];
     railShiftWarnTimer = 0;
+    railSpinSpeed = 0;
+    railSpinTimer = 0;
     railShiftCooldown = 0.9;
+    railCam3D = 0;
+    railCam3DTarget = 0;
+    railCam3DTimer = 0;
     chromaWalls = [];
     mines = [];
     if (getActivePlayMode() === "hunter") hunterFuel = 12.0;
@@ -5309,6 +5255,10 @@
     railTrail = [];
     railShiftCooldown = 0;
     railShiftWarnTimer = 0;
+    railSpinSpeed = 0;
+    railSpinTimer = 0;
+    railCam3DTarget = railCam3D;
+    railCam3DTimer = 0;
     railMidLevelShifted = false;
     bossOrbs = [];
     grazeArcs = [];
@@ -5342,8 +5292,16 @@
     victoryAnim.anchorY = vAnchorWorld.y;
     victoryAnim.railCenterX = vRailCenter ? vRailCenter.x : vAnchorWorld.x;
     victoryAnim.railCenterY = vRailCenter ? vRailCenter.y : vAnchorWorld.y;
-    victoryAnim.railDirX = Math.cos(railAngle);
-    victoryAnim.railDirY = Math.sin(railAngle);
+    if (mRail && vRailCenter) {
+      const rdx = vCoreWorld.x - vRailCenter.x;
+      const rdy = vCoreWorld.y - vRailCenter.y;
+      const rdLen = Math.max(1, Math.hypot(rdx, rdy));
+      victoryAnim.railDirX = rdx / rdLen;
+      victoryAnim.railDirY = rdy / rdLen;
+    } else {
+      victoryAnim.railDirX = Math.cos(railAngle);
+      victoryAnim.railDirY = Math.sin(railAngle);
+    }
     victoryAnim.px = victoryAnim.anchorX;
     victoryAnim.py = victoryAnim.anchorY;
     victoryAnim.lift = 0;
@@ -7148,10 +7106,12 @@
     const inSafePractice = isTutorialPracticeActive();
     if (!inSafePractice) {
       elapsed += dt;
-      trackRotateTimer -= rawDt;
-      if (trackRotateTimer <= 0) {
-        pickRandomTrack(true, true);
-        trackRotateTimer = getNextTrackRotateInterval();
+      if ((MUSIC_TRACKS[activeTrackIndex] || MUSIC_TRACKS[0]).engine !== "audio") {
+        trackRotateTimer -= rawDt;
+        if (trackRotateTimer <= 0) {
+          pickRandomTrack(true, true);
+          trackRotateTimer = getNextTrackRotateInterval();
+        }
       }
       // Milestone progression for Classic (every 25s) & Dual-Core (every 22s)
       if (currentMode === "classic" && Math.floor(elapsed / 25) + 1 > modeLevel) {
@@ -7228,18 +7188,72 @@
       if (inSafePractice) return;
       const m = getRailMetrics();
       const hTier = getUnlockedHazardTier(activeLvl);
-      railAngle += (railTargetAngle - railAngle) * Math.min(1, rawDt * 4.2);
       if (railShiftCooldown > 0) railShiftCooldown = Math.max(0, railShiftCooldown - rawDt);
 
-      // Pre-shift gyro telegraph countdown -> execute 90° gravity flip
+      // Automatic 2D <-> 3rd-Person Chase Perspective (2.5D) camera transition
+      if (railCam3DTarget === 1) {
+        railTargetAngle = Math.round((railAngle + Math.PI / 2) / TWO_PI) * TWO_PI - Math.PI / 2;
+        railAngle += (railTargetAngle - railAngle) * Math.min(1, rawDt * 4.8);
+        if (Math.abs(railTargetAngle - railAngle) < 0.16) {
+          railCam3D = Math.min(1, railCam3D + rawDt * 1.15);
+        }
+        railCam3DTimer -= dt;
+        if (railCam3DTimer <= 0) {
+          railCam3DTarget = 0;
+          railShiftTimer = getNextRailShiftInterval(activeLvl);
+          showToast("⟳ TOP-DOWN 2D", "CLASSIC RAIL VIEW");
+          playSoftTone(175, 0.24, 0.09, 135);
+        }
+      } else {
+        if (railCam3D > 0) {
+          railCam3D = Math.max(0, railCam3D - rawDt * 1.15);
+        }
+        // Continuous smooth vortex spin vs snapped CW/CCW 90° target interpolation
+        if (railSpinTimer > 0) {
+          railAngle += railSpinSpeed * dt;
+          railTargetAngle = railAngle;
+          railSpinTimer = Math.max(0, railSpinTimer - dt);
+          if (railSpinTimer === 0) {
+            railSpinSpeed = 0;
+            railTargetAngle = Math.round(railAngle / (Math.PI / 2)) * (Math.PI / 2);
+            railShiftTimer = getNextRailShiftInterval(activeLvl);
+            showToast("⟳ AXIS LOCKED", "STABILIZED 90° TRACK");
+            playSoftTone(180, 0.2, 0.08, 140);
+          }
+        } else {
+          railAngle += (railTargetAngle - railAngle) * Math.min(1, rawDt * 4.2);
+        }
+      }
+
+      // Pre-shift gyro telegraph countdown -> execute 3rd-person chase, CW/CCW 90° shift, or Vortex Drift
       if (railShiftWarnTimer > 0) {
         railShiftWarnTimer = Math.max(0, railShiftWarnTimer - rawDt);
         if (railShiftWarnTimer === 0) {
-          railTargetAngle = railTargetAngle === 0 ? -Math.PI / 2 : 0;
-          railShiftCooldown = 1.15;
-          railShiftTimer = getNextRailShiftInterval(activeLvl);
-          showToast("⟳ GRAVITY SHIFT!", railTargetAngle === 0 ? "HORIZONTAL RAILS" : "VERTICAL RAILS");
-          playSoftTone(190, 0.28, 0.11, 130);
+          const canFancy = (!activeLvl && modeLevel >= 2) || (activeLvl && activeLvl.id >= 2);
+          const canSpin = (!activeLvl && modeLevel >= 2) || (activeLvl && activeLvl.id >= 4);
+          const roll = Math.random();
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          if (railCam3DTarget === 0 && canFancy && roll < 0.38) {
+            railTargetAngle = Math.round((railAngle + Math.PI / 2) / TWO_PI) * TWO_PI - Math.PI / 2;
+            railCam3DTarget = 1;
+            railCam3DTimer = 9.5 + Math.random() * 4.0;
+            railShiftCooldown = 1.15;
+            showToast("🎥 3RD-PERSON CHASE!", "HYPER PERSPECTIVE ENGAGED");
+            playSoftTone(150, 0.34, 0.11, 230);
+          } else if (canSpin && roll < 0.68) {
+            railSpinSpeed = dir * (0.28 + Math.min(0.24, difficulty * 0.22));
+            railSpinTimer = 6.5 + Math.random() * 4.5;
+            railShiftCooldown = 0.7;
+            showToast("⟳ VORTEX DRIFT!", dir > 0 ? "CW CONTINUOUS SPIN" : "CCW CONTINUOUS SPIN");
+            playSoftTone(170, 0.32, 0.1, 210);
+          } else {
+            const baseSnap = Math.round(railAngle / (Math.PI / 2)) * (Math.PI / 2);
+            railTargetAngle = baseSnap + dir * (Math.PI / 2);
+            railShiftCooldown = 1.15;
+            railShiftTimer = getNextRailShiftInterval(activeLvl);
+            showToast("⟳ GRAVITY SHIFT!", dir > 0 ? "90° CLOCKWISE" : "90° COUNTER-CW");
+            playSoftTone(190, 0.28, 0.11, 130);
+          }
         }
       }
 
@@ -7248,16 +7262,16 @@
         const nextLvl = modeLevel + 1;
         const hName = RAIL_HAZARD_NAMES[Math.min(RAIL_HAZARD_NAMES.length - 1, nextLvl - 1)];
         advanceModeLevel(nextLvl <= 6 ? `${hName} ACTIVE · +5 ✦` : `GRAVITY SHIFT · +5 ✦`);
-        if (nextLvl >= 2) {
+        if (nextLvl >= 2 && railSpinTimer <= 0 && railCam3DTarget === 0 && railCam3D <= 0.02) {
           triggerRailShift("MILESTONE GRAVITY FLIP");
         }
       } else if (activeLvl && activeLvl.id >= 2 && !railMidLevelShifted && campCfg && campaignOrbProgress >= Math.ceil(campCfg.target * 0.5)) {
         railMidLevelShifted = true;
-        triggerRailShift("MID-LEVEL GRAVITY FLIP");
+        if (railSpinTimer <= 0 && railCam3DTarget === 0 && railCam3D <= 0.02) triggerRailShift("MID-LEVEL GRAVITY FLIP");
       }
 
       // Dynamic randomized timer trigger (accelerates with higher milestones & levels)
-      if (railShiftWarnTimer <= 0 && railShiftCooldown <= 0) {
+      if (railCam3DTarget === 0 && railCam3D <= 0.02 && railSpinTimer <= 0 && railShiftWarnTimer <= 0 && railShiftCooldown <= 0) {
         railShiftTimer -= dt;
         if (railShiftTimer <= 0) {
           triggerRailShift();
@@ -7299,8 +7313,7 @@
 
       railOrbTimer -= dt;
       if (railOrbTimer <= 0) {
-        spawnRailOrb();
-        railOrbTimer = 1.65;
+        railOrbTimer = spawnRailOrb() ? 1.65 : 0.25;
       }
 
       // Rail hazards update + collision
@@ -7339,7 +7352,7 @@
             continue;
           }
         }
-        if (h.x < -m.halfLen - 60) railHazards.splice(i, 1);
+        if (h.x < -m.edgeExtent - 60) railHazards.splice(i, 1);
       }
 
       // Single-rail beam surge update + collision
@@ -7383,7 +7396,7 @@
           hudDirty = true;
           continue;
         }
-        if (o.x < -m.halfLen - 50) railOrbs.splice(i, 1);
+        if (o.x < -m.edgeExtent - 50) railOrbs.splice(i, 1);
       }
 
       if (hudDirty) {
@@ -8634,178 +8647,13 @@
       ctx.fillRect(0, 0, width, height);
     }
 
-    // --- HYPER RAIL Dedicated 2-Line Straight-Track Renderer ---
+    // --- HYPER RAIL Dedicated 2-Line Straight-Track Renderer (2D + Smooth 2.5D Chase Camera) ---
     const isRailScene = getActivePlayMode() === "rail" && state !== "MENU";
     if (isRailScene) {
       const m = getRailMetrics();
-      const startX = -m.halfLen;
+      const startX = -m.edgeExtent;
       const endX = m.coreX - m.coreR * 0.72;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(railAngle);
-
-      // Subtle glowing rail lanes + moving speed ticks
-      for (let l = 0; l < 2; l++) {
-        const ly = l === 0 ? -m.laneOffset : m.laneOffset;
-        const isActive = player.lane === l;
-        ctx.beginPath();
-        ctx.moveTo(startX, ly);
-        ctx.lineTo(endX, ly);
-        ctx.lineWidth = isActive ? 10 : 6;
-        ctx.strokeStyle = isActive ? (l === 0 ? "rgba(34, 211, 238, 0.25)" : "rgba(251, 191, 36, 0.25)") : "rgba(2, 6, 23, 0.5)";
-        ctx.stroke();
-        ctx.lineWidth = isActive ? 3.8 : 2.2;
-        ctx.strokeStyle = isActive ? (l === 0 ? "#22d3ee" : "#fbbf24") : "rgba(186, 230, 253, 0.35)";
-        ctx.stroke();
-      }
-      // Speed ticks rushing from core toward player
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.18)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      for (let tx = endX - railScrollOffset; tx > startX; tx -= 48) {
-        ctx.moveTo(tx, -m.laneOffset - 10); ctx.lineTo(tx, -m.laneOffset - 4);
-        ctx.moveTo(tx, m.laneOffset + 4); ctx.lineTo(tx, m.laneOffset + 10);
-      }
-      ctx.stroke();
-
-      // Single-rail beam surges
-      for (const b of railBeams) {
-        const by = b.lane === 0 ? -m.laneOffset : m.laneOffset;
-        ctx.beginPath(); ctx.moveTo(startX, by); ctx.lineTo(endX, by);
-        if (!b.active) {
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = "rgba(244, 63, 94, 0.65)";
-          ctx.setLineDash([10, 8]);
-          ctx.lineDashOffset = bgTime * 50;
-          ctx.stroke();
-          ctx.setLineDash([]);
-        } else {
-          const fade = Math.max(0, b.duration / b.maxDuration);
-          ctx.lineWidth = 14 * fade; ctx.strokeStyle = `rgba(244, 63, 94, ${0.42 * fade})`; ctx.stroke();
-          ctx.lineWidth = 6 * fade; ctx.strokeStyle = "#f43f5e"; ctx.stroke();
-          ctx.lineWidth = 2.2 * fade; ctx.strokeStyle = "#ffe4e6"; ctx.stroke();
-        }
-      }
-
-      // Incoming Rail Hazards (retro-industrial armored bars, phantom, hopper, mine, tungsten bolt)
-      for (const h of railHazards) {
-        const hy = h.lane === 0 ? -m.laneOffset : m.laneOffset;
-        const hw = h.len;
-        const hh = h.kind === "mine" ? 20 : h.kind === "bolt" ? 10 : 15;
-        const pCol = h.kind === "phantom" ? "#c084fc" : h.kind === "hopper" ? (h.hopWarn ? "#fde047" : "#fb923c") : h.kind === "bolt" ? "#fde047" : "#f43f5e";
-        ctx.save();
-        if (h.phasedOut) {
-          ctx.globalAlpha = 0.42;
-          ctx.strokeStyle = "rgba(216, 180, 254, 0.7)";
-          ctx.lineWidth = 1.6;
-          ctx.setLineDash([4, 4]);
-          ctx.strokeRect(h.x - hw * 0.5, hy - hh * 0.5, hw, hh);
-          ctx.setLineDash([]);
-        } else if (h.kind === "mine") {
-          ctx.translate(h.x, hy);
-          ctx.rotate(bgTime * 1.4 + h.x * 0.02);
-          // 6 beveled metallic contact horns
-          ctx.strokeStyle = "#94a3b8";
-          ctx.lineWidth = 3;
-          for (let k = 0; k < 6; k++) {
-            const ka = (k * Math.PI) / 3;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(ka) * 8, Math.sin(ka) * 8);
-            ctx.lineTo(Math.cos(ka) * 14.5, Math.sin(ka) * 14.5);
-            ctx.stroke();
-          }
-          // Octagonal dark-steel chassis
-          ctx.fillStyle = "#0f172a";
-          ctx.strokeStyle = "#64748b";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          for (let s = 0; s < 8; s++) {
-            const sa = (s * TWO_PI) / 8 + Math.PI / 8;
-            const px = Math.cos(sa) * 10.5;
-            const py = Math.sin(sa) * 10.5;
-            if (s === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          // Pulsing tactical arming diode
-          ctx.fillStyle = Math.sin(bgTime * 10) > 0 ? "#ffe4e6" : "#f43f5e";
-          ctx.beginPath();
-          ctx.arc(0, 0, 3.6, 0, TWO_PI);
-          ctx.fill();
-        } else if (h.kind === "bolt") {
-          // Kinetic tungsten meteor bolt with wake streaks
-          ctx.strokeStyle = "rgba(251, 146, 60, 0.55)";
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.moveTo(h.x + hw * 0.35, hy - 3.5); ctx.lineTo(h.x + hw * 0.85, hy - 4.5);
-          ctx.moveTo(h.x + hw * 0.35, hy + 3.5); ctx.lineTo(h.x + hw * 0.85, hy + 4.5);
-          ctx.stroke();
-          ctx.fillStyle = "#1e293b";
-          ctx.strokeStyle = "#94a3b8";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(h.x - hw * 0.58, hy);
-          ctx.lineTo(h.x + hw * 0.25, hy - 6.5);
-          ctx.lineTo(h.x + hw * 0.5, hy);
-          ctx.lineTo(h.x + hw * 0.25, hy + 6.5);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          // Superheated molten tip
-          ctx.fillStyle = "#fde047";
-          ctx.beginPath();
-          ctx.moveTo(h.x - hw * 0.58, hy);
-          ctx.lineTo(h.x - hw * 0.2, hy - 3.2);
-          ctx.lineTo(h.x - hw * 0.2, hy + 3.2);
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          // Armored gunmetal rail bar with recessed plasma strip & steel end-cap clamps
-          ctx.fillStyle = "#0f172a";
-          ctx.strokeStyle = "#64748b";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.roundRect(h.x - hw * 0.5, hy - hh * 0.5, hw, hh, 3);
-          ctx.fill();
-          ctx.stroke();
-          // Recessed glowing plasma strip
-          ctx.fillStyle = pCol;
-          ctx.fillRect(h.x - hw * 0.5 + 6, hy - 3.2, Math.max(4, hw - 12), 6.4);
-          ctx.fillStyle = "#ffe4e6";
-          ctx.fillRect(h.x - hw * 0.5 + 7, hy - 1.0, Math.max(2, hw - 14), 2.0);
-          // Steel end-cap clamps with rivets
-          ctx.fillStyle = "#334155";
-          ctx.strokeStyle = "#cbd5e1";
-          ctx.lineWidth = 1.2;
-          ctx.fillRect(h.x - hw * 0.5, hy - hh * 0.5 - 1.5, 6, hh + 3);
-          ctx.strokeRect(h.x - hw * 0.5, hy - hh * 0.5 - 1.5, 6, hh + 3);
-          ctx.fillRect(h.x + hw * 0.5 - 6, hy - hh * 0.5 - 1.5, 6, hh + 3);
-          ctx.strokeRect(h.x + hw * 0.5 - 6, hy - hh * 0.5 - 1.5, 6, hh + 3);
-        }
-        ctx.restore();
-      }
-
-      // Incoming Gold & 5x Super Orbs
-      for (const o of railOrbs) {
-        const or = playerSize * (o.isSuper ? 1.25 : 0.78);
-        ctx.fillStyle = o.isSuper ? "#fde047" : "#fbbf24";
-        ctx.beginPath(); ctx.arc(o.x, o.y, or, 0, TWO_PI); ctx.fill();
-        ctx.fillStyle = "#fef9c3";
-        ctx.beginPath(); ctx.arc(o.x, o.y, or * 0.45, 0, TWO_PI); ctx.fill();
-      }
-
-      // Hyper Rail Core: Retro-Industrial Singularity Engine (unless destroyed by Victory finisher!)
-      if (!coreExploded) {
-        const cr = m.coreR;
-        const shifting = railShiftWarnTimer > 0;
-        const shiftPulse = shifting ? 0.5 + 0.5 * Math.sin(bgTime * 22) : 0;
-        const gyroSpeed = shifting ? 4.2 : 1.0;
-
-        ctx.save();
-        ctx.translate(m.coreX, 0);
-
+      const drawSingularityCoreBody = (cr, shifting, shiftPulse, gyroSpeed) => {
         // Ambient glow sprite behind engine (zero shadowBlur)
         const cg = getGlowSprite(shifting ? "251, 146, 60" : "56, 189, 248");
         ctx.globalAlpha = 0.34 + audioBass * 0.2 + shiftPulse * 0.22;
@@ -8825,60 +8673,6 @@
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.restore();
-        }
-
-        // Twin plasma intake manifolds connecting directly to both rails
-        for (let l = 0; l < 2; l++) {
-          const my = l === 0 ? -m.laneOffset : m.laneOffset;
-          const mCol = l === 0 ? "#22d3ee" : "#fbbf24";
-          const bendX = -cr * 0.65;
-          // Dark gunmetal conduit arm
-          ctx.strokeStyle = "#0f172a";
-          ctx.lineWidth = 11;
-          ctx.lineCap = "butt";
-          ctx.beginPath();
-          ctx.moveTo(bendX - 18, my);
-          ctx.lineTo(bendX, my);
-          ctx.lineTo(0, my * 0.42);
-          ctx.stroke();
-          // Steel bevel outer edge
-          ctx.strokeStyle = "#64748b";
-          ctx.lineWidth = 8.5;
-          ctx.beginPath();
-          ctx.moveTo(bendX - 18, my);
-          ctx.lineTo(bendX, my);
-          ctx.lineTo(0, my * 0.42);
-          ctx.stroke();
-          // Recessed inner channel
-          ctx.strokeStyle = "#0f172a";
-          ctx.lineWidth = 5.2;
-          ctx.beginPath();
-          ctx.moveTo(bendX - 18, my);
-          ctx.lineTo(bendX, my);
-          ctx.lineTo(0, my * 0.42);
-          ctx.stroke();
-          // Glowing plasma feed line
-          ctx.strokeStyle = shifting ? "#fde047" : mCol;
-          ctx.lineWidth = 2.2 + audioBass * 0.8;
-          ctx.beginPath();
-          ctx.moveTo(bendX - 18, my);
-          ctx.lineTo(bendX, my);
-          ctx.lineTo(0, my * 0.42);
-          ctx.stroke();
-          // Traveling energy pulse racing along manifold into the rail
-          const pT = (bgTime * (shifting ? 3.2 : 1.7) + l * 0.5) % 1;
-          const pxPulse = pT < 0.42 ? (bendX - 18) + (18 * pT) / 0.42 : bendX * (1 - (pT - 0.42) / 0.58);
-          const pyPulse = pT < 0.42 ? my : my + (my * 0.42 - my) * ((pT - 0.42) / 0.58);
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(pxPulse, pyPulse, 2.8, 0, TWO_PI);
-          ctx.fill();
-          // Machined flange clamp at rail junction
-          ctx.fillStyle = "#334155";
-          ctx.strokeStyle = "#cbd5e1";
-          ctx.lineWidth = 1.2;
-          ctx.fillRect(bendX - 20, my - 7.5, 7, 15);
-          ctx.strokeRect(bendX - 20, my - 7.5, 7, 15);
         }
 
         // 8 radial armored heat-sink fins
@@ -9055,31 +8849,536 @@
         ctx.beginPath();
         ctx.arc(0, 0, cr * 0.085, 0, TWO_PI);
         ctx.fill();
+      };
+
+      if (railCam3D > 0.002) {
+        // --- 2.5D Elevated 3rd-Person Chase Perspective Renderer ---
+        const e = railCam3D * railCam3D * (3 - 2 * railCam3D);
+        const minVisX = Math.max(startX, m.playerX - 180);
+        const shifting = railShiftWarnTimer > 0;
+        const shiftPulse = shifting ? 0.5 + 0.5 * Math.sin(bgTime * 22) : 0;
+        const gyroSpeed = shifting ? 4.2 : 1.0;
+
+        ctx.save();
+        // Perspective highway deck between the two rails
+        const dlNear = projectRailPoint(minVisX, -m.laneOffset, 0, railCam3D, m);
+        const drNear = projectRailPoint(minVisX, m.laneOffset, 0, railCam3D, m);
+        const drFar = projectRailPoint(endX, m.laneOffset, 0, railCam3D, m);
+        const dlFar = projectRailPoint(endX, -m.laneOffset, 0, railCam3D, m);
+        ctx.fillStyle = `rgba(10, 18, 38, ${0.42 * e})`;
+        ctx.beginPath();
+        ctx.moveTo(dlNear.x, dlNear.y);
+        ctx.lineTo(drNear.x, drNear.y);
+        ctx.lineTo(drFar.x, drFar.y);
+        ctx.lineTo(dlFar.x, dlFar.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Perspective speed cross-ties rushing from core toward camera
+        ctx.strokeStyle = `rgba(148, 163, 184, ${0.18 + 0.08 * e})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let tx = endX - railScrollOffset; tx > minVisX; tx -= 48) {
+          const pL = projectRailPoint(tx, -m.laneOffset, 0, railCam3D, m);
+          const pR = projectRailPoint(tx, m.laneOffset, 0, railCam3D, m);
+          ctx.moveTo(pL.x, pL.y);
+          ctx.lineTo(pR.x, pR.y);
+        }
+        ctx.stroke();
+
+        // Perspective glowing rails (left cyan, right amber)
+        const railSegs = 14;
+        for (let l = 0; l < 2; l++) {
+          const ly = l === 0 ? -m.laneOffset : m.laneOffset;
+          const isActive = player.lane === l;
+          const rCol = isActive ? (l === 0 ? "#22d3ee" : "#fbbf24") : "rgba(186, 230, 253, 0.45)";
+          const rGlow = isActive ? (l === 0 ? "rgba(34, 211, 238, 0.25)" : "rgba(251, 191, 36, 0.25)") : "rgba(2, 6, 23, 0.48)";
+          for (let s = 0; s < railSegs; s++) {
+            const x0 = minVisX + ((endX - minVisX) * s) / railSegs;
+            const x1 = minVisX + ((endX - minVisX) * (s + 1)) / railSegs;
+            const p0 = projectRailPoint(x0, ly, 0, railCam3D, m);
+            const p1 = projectRailPoint(x1, ly, 0, railCam3D, m);
+            const avgS = (p0.scale + p1.scale) * 0.5;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.lineWidth = (isActive ? 11 : 6.5) * avgS;
+            ctx.strokeStyle = rGlow;
+            ctx.stroke();
+            ctx.lineWidth = (isActive ? 4.2 : 2.4) * avgS;
+            ctx.strokeStyle = rCol;
+            ctx.stroke();
+          }
+        }
+
+        // Single-rail beam surges in perspective
+        for (const b of railBeams) {
+          const by = b.lane === 0 ? -m.laneOffset : m.laneOffset;
+          const pNear = projectRailPoint(minVisX, by, 0, railCam3D, m);
+          const pFar = projectRailPoint(endX, by, 0, railCam3D, m);
+          ctx.beginPath();
+          ctx.moveTo(pNear.x, pNear.y);
+          ctx.lineTo(pFar.x, pFar.y);
+          if (!b.active) {
+            ctx.lineWidth = 3.2;
+            ctx.strokeStyle = "rgba(244, 63, 94, 0.72)";
+            ctx.setLineDash([10, 8]);
+            ctx.lineDashOffset = bgTime * 50;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            const fade = Math.max(0, b.duration / b.maxDuration);
+            ctx.lineWidth = 15 * fade; ctx.strokeStyle = `rgba(244, 63, 94, ${0.44 * fade})`; ctx.stroke();
+            ctx.lineWidth = 6.5 * fade; ctx.strokeStyle = "#f43f5e"; ctx.stroke();
+            ctx.lineWidth = 2.4 * fade; ctx.strokeStyle = "#ffe4e6"; ctx.stroke();
+          }
+        }
+
+        // Singularity Engine Core + twin plasma intake manifolds at the horizon
+        if (!coreExploded) {
+          const coreP = projectRailPoint(m.coreX, 0, 0, railCam3D, m);
+          const drawCoreR = m.coreR * Math.max(0.72, coreP.scale * 1.28);
+          for (let l = 0; l < 2; l++) {
+            const my = l === 0 ? -m.laneOffset : m.laneOffset;
+            const mCol = l === 0 ? "#22d3ee" : "#fbbf24";
+            const railEndP = projectRailPoint(endX, my, 0, railCam3D, m);
+            const entryX = coreP.x + (l === 0 ? -1 : 1) * drawCoreR * 0.42;
+            const entryY = coreP.y + drawCoreR * 0.14;
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 10 * coreP.scale;
+            ctx.beginPath(); ctx.moveTo(railEndP.x, railEndP.y); ctx.lineTo(entryX, entryY); ctx.stroke();
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 7.2 * coreP.scale;
+            ctx.stroke();
+            ctx.strokeStyle = shifting ? "#fde047" : mCol;
+            ctx.lineWidth = 2.4 * coreP.scale;
+            ctx.stroke();
+            const pT = (bgTime * (shifting ? 3.2 : 1.7) + l * 0.5) % 1;
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(entryX + (railEndP.x - entryX) * pT, entryY + (railEndP.y - entryY) * pT, 2.8 * coreP.scale, 0, TWO_PI);
+            ctx.fill();
+          }
+          ctx.save();
+          ctx.translate(coreP.x, coreP.y);
+          drawSingularityCoreBody(drawCoreR, shifting, shiftPulse, gyroSpeed);
+          ctx.restore();
+        }
+
+        // Depth-sorted hazards (far -> near) with 3D extruded barrier walls for clear readability
+        const sortedHazards = railHazards.slice().sort((a, b) => b.x - a.x);
+        for (const h of sortedHazards) {
+          if (h.x < minVisX) continue;
+          const hy = h.lane === 0 ? -m.laneOffset : m.laneOffset;
+          const hw = h.len;
+          const pCol = h.kind === "phantom" ? "#c084fc" : h.kind === "hopper" ? (h.hopWarn ? "#fde047" : "#fb923c") : h.kind === "bolt" ? "#fde047" : "#f43f5e";
+          const xNear = Math.max(minVisX, h.x - hw * 0.5);
+          const xFar = h.x + hw * 0.5;
+          const pNear = projectRailPoint(xNear, hy, 0, railCam3D, m);
+          const pFar = projectRailPoint(xFar, hy, 0, railCam3D, m);
+          const pMid = projectRailPoint(h.x, hy, h.kind === "mine" ? 12 * e : h.kind === "bolt" ? 10 * e : 0, railCam3D, m);
+
+          ctx.save();
+          if (h.phasedOut) {
+            ctx.globalAlpha = 0.42;
+            const halfW = 14 * pMid.scale;
+            const wallH = 26 * e * pMid.scale;
+            ctx.strokeStyle = "rgba(216, 180, 254, 0.72)";
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([4, 4]);
+            ctx.strokeRect(pNear.x - halfW, pNear.y - wallH, halfW * 2, wallH + 6 * pMid.scale);
+            ctx.setLineDash([]);
+          } else if (h.kind === "mine") {
+            const pFloor = projectRailPoint(h.x, hy, 0, railCam3D, m);
+            ctx.fillStyle = "rgba(244, 63, 94, 0.28)";
+            ctx.beginPath();
+            ctx.ellipse(pFloor.x, pFloor.y, 13 * pFloor.scale, 6 * pFloor.scale, 0, 0, TWO_PI);
+            ctx.fill();
+            ctx.translate(pMid.x, pMid.y);
+            ctx.scale(pMid.scale, pMid.scale);
+            ctx.rotate(bgTime * 1.4 + h.x * 0.02);
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 3;
+            for (let k = 0; k < 6; k++) {
+              const ka = (k * Math.PI) / 3;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(ka) * 8, Math.sin(ka) * 8);
+              ctx.lineTo(Math.cos(ka) * 15, Math.sin(ka) * 15);
+              ctx.stroke();
+            }
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let s = 0; s < 8; s++) {
+              const sa = (s * TWO_PI) / 8 + Math.PI / 8;
+              const px = Math.cos(sa) * 11;
+              const py = Math.sin(sa) * 11;
+              if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = Math.sin(bgTime * 10) > 0 ? "#ffe4e6" : "#f43f5e";
+            ctx.beginPath();
+            ctx.arc(0, 0, 3.8, 0, TWO_PI);
+            ctx.fill();
+          } else if (h.kind === "bolt") {
+            const pTail = projectRailPoint(xFar + 18, hy, 10 * e, railCam3D, m);
+            ctx.strokeStyle = "rgba(251, 146, 60, 0.58)";
+            ctx.lineWidth = 2.2 * pMid.scale;
+            ctx.beginPath(); ctx.moveTo(pMid.x, pMid.y); ctx.lineTo(pTail.x, pTail.y); ctx.stroke();
+            ctx.translate(pMid.x, pMid.y);
+            ctx.scale(pMid.scale, pMid.scale);
+            ctx.fillStyle = "#1e293b";
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(0, 12); ctx.lineTo(-9, -4); ctx.lineTo(0, -10); ctx.lineTo(9, -4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath();
+            ctx.moveTo(0, 11); ctx.lineTo(-4.5, 1); ctx.lineTo(4.5, 1);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            // Glowing warning stripe along the rail floor beneath barrier
+            ctx.strokeStyle = pCol;
+            ctx.globalAlpha = 0.45;
+            ctx.lineWidth = Math.max(4, 14 * pNear.scale);
+            ctx.beginPath();
+            ctx.moveTo(pNear.x, pNear.y);
+            ctx.lineTo(pFar.x, pFar.y);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            // 3D Extruded Armored Barrier Wall (solves foreshortening cleanly!)
+            const halfW = 19 * pNear.scale;
+            const wallH = Math.max(10, 30 * e * pNear.scale);
+            const fx = pNear.x - halfW;
+            const fy = pNear.y - wallH;
+            const fw = halfW * 2;
+            const fh = wallH + 5 * pNear.scale;
+            // Side depth cap back to pFar
+            const fHalfW = 19 * pFar.scale;
+            const fWallH = Math.max(8, 30 * e * pFar.scale);
+            ctx.fillStyle = "#1e293b";
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(fx, fy);
+            ctx.lineTo(pFar.x - fHalfW, pFar.y - fWallH);
+            ctx.lineTo(pFar.x + fHalfW, pFar.y - fWallH);
+            ctx.lineTo(fx + fw, fy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            // Front armored gunmetal wall face
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(fx, fy, fw, fh, 3);
+            ctx.fill();
+            ctx.stroke();
+            // Glowing recessed plasma panel
+            const pad = Math.max(3, 4.5 * pNear.scale);
+            ctx.fillStyle = pCol;
+            ctx.fillRect(fx + pad, fy + pad * 1.1, Math.max(4, fw - pad * 2), Math.max(4, fh - pad * 2.2));
+            ctx.fillStyle = "#ffe4e6";
+            ctx.fillRect(fx + pad * 1.5, fy + fh * 0.42, Math.max(3, fw - pad * 3), Math.max(2, 3 * pNear.scale));
+            // Steel top cap bar
+            ctx.fillStyle = "#334155";
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.1;
+            ctx.fillRect(fx - 2, fy - 2, fw + 4, Math.max(3.5, 5 * pNear.scale));
+            ctx.strokeRect(fx - 2, fy - 2, fw + 4, Math.max(3.5, 5 * pNear.scale));
+          }
+          ctx.restore();
+        }
+
+        // Golden & 5x Super Orbs elevated above rails with contact reflection
+        for (const o of railOrbs) {
+          if (o.x < minVisX) continue;
+          const oFloor = projectRailPoint(o.x, o.y, 0, railCam3D, m);
+          const oTop = projectRailPoint(o.x, o.y, 12 * e, railCam3D, m);
+          const or = playerSize * (o.isSuper ? 1.25 : 0.8) * oTop.scale;
+          ctx.fillStyle = "rgba(251, 191, 36, 0.3)";
+          ctx.beginPath();
+          ctx.ellipse(oFloor.x, oFloor.y, or * 0.9, or * 0.42, 0, 0, TWO_PI);
+          ctx.fill();
+          ctx.fillStyle = o.isSuper ? "#fde047" : "#fbbf24";
+          ctx.beginPath(); ctx.arc(oTop.x, oTop.y, or, 0, TWO_PI); ctx.fill();
+          ctx.fillStyle = "#fef9c3";
+          ctx.beginPath(); ctx.arc(oTop.x, oTop.y, or * 0.45, 0, TWO_PI); ctx.fill();
+        }
+
+        // Player plasma trail streaming behind in perspective
+        if (state === "PLAYING" && railTrail.length > 1) {
+          ctx.lineCap = "round";
+          const pCol = getSkinColor(sector);
+          for (let i = 1; i < railTrail.length; i++) {
+            const prev = projectRailPoint(railTrail[i - 1].x, railTrail[i - 1].y, 6 * e, railCam3D, m);
+            const curr = projectRailPoint(railTrail[i].x, railTrail[i].y, 6 * e, railCam3D, m);
+            const u = i / railTrail.length;
+            ctx.globalAlpha = railTrail[i].alpha * u * 0.55;
+            ctx.strokeStyle = pCol;
+            ctx.lineWidth = Math.max(1.5, playerSize * 1.3 * u * curr.scale);
+            ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(curr.x, curr.y); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Player equipped Orb Skin in foreground chase view with contact glow & bank tilt
+        if (state === "PLAYING" || state === "PAUSED") {
+          const pFloor = projectRailPoint(m.playerX, railPlayerY, 0, railCam3D, m);
+          const pPos = projectRailPoint(m.playerX, railPlayerY, 8 * e, railCam3D, m);
+          const targetYNow = player.lane === 0 ? -m.laneOffset : m.laneOffset;
+          const bankTilt = Math.max(-0.35, Math.min(0.35, ((targetYNow - railPlayerY) / Math.max(1, m.laneOffset)) * 0.45)) * e;
+          const pCol = getSkinColor(sector);
+          ctx.fillStyle = "rgba(34, 211, 238, 0.32)";
+          ctx.beginPath();
+          ctx.ellipse(pFloor.x, pFloor.y, playerSize * 1.25 * pFloor.scale, playerSize * 0.48 * pFloor.scale, 0, 0, TWO_PI);
+          ctx.fill();
+          drawPlayerShape(pPos.x, pPos.y, pCol, sector.playerCore, 1, railAngle - Math.PI / 2 + bankTilt, pPos.scale);
+        }
+        ctx.restore();
+      } else {
+        // --- Fast Pure 2D Top-Down Renderer ---
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(railAngle);
+
+        // Subtle glowing rail lanes + moving speed ticks
+        for (let l = 0; l < 2; l++) {
+          const ly = l === 0 ? -m.laneOffset : m.laneOffset;
+          const isActive = player.lane === l;
+          ctx.beginPath();
+          ctx.moveTo(startX, ly);
+          ctx.lineTo(endX, ly);
+          ctx.lineWidth = isActive ? 10 : 6;
+          ctx.strokeStyle = isActive ? (l === 0 ? "rgba(34, 211, 238, 0.25)" : "rgba(251, 191, 36, 0.25)") : "rgba(2, 6, 23, 0.5)";
+          ctx.stroke();
+          ctx.lineWidth = isActive ? 3.8 : 2.2;
+          ctx.strokeStyle = isActive ? (l === 0 ? "#22d3ee" : "#fbbf24") : "rgba(186, 230, 253, 0.35)";
+          ctx.stroke();
+        }
+        // Speed ticks rushing from core toward player
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.18)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let tx = endX - railScrollOffset; tx > startX; tx -= 48) {
+          ctx.moveTo(tx, -m.laneOffset - 10); ctx.lineTo(tx, -m.laneOffset - 4);
+          ctx.moveTo(tx, m.laneOffset + 4); ctx.lineTo(tx, m.laneOffset + 10);
+        }
+        ctx.stroke();
+
+        // Single-rail beam surges
+        for (const b of railBeams) {
+          const by = b.lane === 0 ? -m.laneOffset : m.laneOffset;
+          ctx.beginPath(); ctx.moveTo(startX, by); ctx.lineTo(endX, by);
+          if (!b.active) {
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "rgba(244, 63, 94, 0.65)";
+            ctx.setLineDash([10, 8]);
+            ctx.lineDashOffset = bgTime * 50;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            const fade = Math.max(0, b.duration / b.maxDuration);
+            ctx.lineWidth = 14 * fade; ctx.strokeStyle = `rgba(244, 63, 94, ${0.42 * fade})`; ctx.stroke();
+            ctx.lineWidth = 6 * fade; ctx.strokeStyle = "#f43f5e"; ctx.stroke();
+            ctx.lineWidth = 2.2 * fade; ctx.strokeStyle = "#ffe4e6"; ctx.stroke();
+          }
+        }
+
+        // Incoming Rail Hazards (retro-industrial armored bars, phantom, hopper, mine, tungsten bolt)
+        for (const h of railHazards) {
+          const hy = h.lane === 0 ? -m.laneOffset : m.laneOffset;
+          const hw = h.len;
+          const hh = h.kind === "mine" ? 20 : h.kind === "bolt" ? 10 : 15;
+          const pCol = h.kind === "phantom" ? "#c084fc" : h.kind === "hopper" ? (h.hopWarn ? "#fde047" : "#fb923c") : h.kind === "bolt" ? "#fde047" : "#f43f5e";
+          ctx.save();
+          if (h.phasedOut) {
+            ctx.globalAlpha = 0.42;
+            ctx.strokeStyle = "rgba(216, 180, 254, 0.7)";
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([4, 4]);
+            ctx.strokeRect(h.x - hw * 0.5, hy - hh * 0.5, hw, hh);
+            ctx.setLineDash([]);
+          } else if (h.kind === "mine") {
+            ctx.translate(h.x, hy);
+            ctx.rotate(bgTime * 1.4 + h.x * 0.02);
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 3;
+            for (let k = 0; k < 6; k++) {
+              const ka = (k * Math.PI) / 3;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(ka) * 8, Math.sin(ka) * 8);
+              ctx.lineTo(Math.cos(ka) * 14.5, Math.sin(ka) * 14.5);
+              ctx.stroke();
+            }
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let s = 0; s < 8; s++) {
+              const sa = (s * TWO_PI) / 8 + Math.PI / 8;
+              const px = Math.cos(sa) * 10.5;
+              const py = Math.sin(sa) * 10.5;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = Math.sin(bgTime * 10) > 0 ? "#ffe4e6" : "#f43f5e";
+            ctx.beginPath();
+            ctx.arc(0, 0, 3.6, 0, TWO_PI);
+            ctx.fill();
+          } else if (h.kind === "bolt") {
+            ctx.strokeStyle = "rgba(251, 146, 60, 0.55)";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(h.x + hw * 0.35, hy - 3.5); ctx.lineTo(h.x + hw * 0.85, hy - 4.5);
+            ctx.moveTo(h.x + hw * 0.35, hy + 3.5); ctx.lineTo(h.x + hw * 0.85, hy + 4.5);
+            ctx.stroke();
+            ctx.fillStyle = "#1e293b";
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(h.x - hw * 0.58, hy);
+            ctx.lineTo(h.x + hw * 0.25, hy - 6.5);
+            ctx.lineTo(h.x + hw * 0.5, hy);
+            ctx.lineTo(h.x + hw * 0.25, hy + 6.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath();
+            ctx.moveTo(h.x - hw * 0.58, hy);
+            ctx.lineTo(h.x - hw * 0.2, hy - 3.2);
+            ctx.lineTo(h.x - hw * 0.2, hy + 3.2);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(h.x - hw * 0.5, hy - hh * 0.5, hw, hh, 3);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = pCol;
+            ctx.fillRect(h.x - hw * 0.5 + 6, hy - 3.2, Math.max(4, hw - 12), 6.4);
+            ctx.fillStyle = "#ffe4e6";
+            ctx.fillRect(h.x - hw * 0.5 + 7, hy - 1.0, Math.max(2, hw - 14), 2.0);
+            ctx.fillStyle = "#334155";
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.2;
+            ctx.fillRect(h.x - hw * 0.5, hy - hh * 0.5 - 1.5, 6, hh + 3);
+            ctx.strokeRect(h.x - hw * 0.5, hy - hh * 0.5 - 1.5, 6, hh + 3);
+            ctx.fillRect(h.x + hw * 0.5 - 6, hy - hh * 0.5 - 1.5, 6, hh + 3);
+            ctx.strokeRect(h.x + hw * 0.5 - 6, hy - hh * 0.5 - 1.5, 6, hh + 3);
+          }
+          ctx.restore();
+        }
+
+        // Incoming Gold & 5x Super Orbs
+        for (const o of railOrbs) {
+          const or = playerSize * (o.isSuper ? 1.25 : 0.78);
+          ctx.fillStyle = o.isSuper ? "#fde047" : "#fbbf24";
+          ctx.beginPath(); ctx.arc(o.x, o.y, or, 0, TWO_PI); ctx.fill();
+          ctx.fillStyle = "#fef9c3";
+          ctx.beginPath(); ctx.arc(o.x, o.y, or * 0.45, 0, TWO_PI); ctx.fill();
+        }
+
+        // Hyper Rail Core: Retro-Industrial Singularity Engine (unless destroyed by Victory finisher!)
+        if (!coreExploded) {
+          const cr = m.coreR;
+          const shifting = railShiftWarnTimer > 0;
+          const shiftPulse = shifting ? 0.5 + 0.5 * Math.sin(bgTime * 22) : 0;
+          const gyroSpeed = shifting ? 4.2 : 1.0;
+
+          ctx.save();
+          ctx.translate(m.coreX, 0);
+
+          // Twin plasma intake manifolds connecting directly to both rails
+          for (let l = 0; l < 2; l++) {
+            const my = l === 0 ? -m.laneOffset : m.laneOffset;
+            const mCol = l === 0 ? "#22d3ee" : "#fbbf24";
+            const bendX = -cr * 0.65;
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 11;
+            ctx.lineCap = "butt";
+            ctx.beginPath();
+            ctx.moveTo(bendX - 18, my);
+            ctx.lineTo(bendX, my);
+            ctx.lineTo(0, my * 0.42);
+            ctx.stroke();
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 8.5;
+            ctx.beginPath();
+            ctx.moveTo(bendX - 18, my);
+            ctx.lineTo(bendX, my);
+            ctx.lineTo(0, my * 0.42);
+            ctx.stroke();
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 5.2;
+            ctx.beginPath();
+            ctx.moveTo(bendX - 18, my);
+            ctx.lineTo(bendX, my);
+            ctx.lineTo(0, my * 0.42);
+            ctx.stroke();
+            ctx.strokeStyle = shifting ? "#fde047" : mCol;
+            ctx.lineWidth = 2.2 + audioBass * 0.8;
+            ctx.beginPath();
+            ctx.moveTo(bendX - 18, my);
+            ctx.lineTo(bendX, my);
+            ctx.lineTo(0, my * 0.42);
+            ctx.stroke();
+            const pT = (bgTime * (shifting ? 3.2 : 1.7) + l * 0.5) % 1;
+            const pxPulse = pT < 0.42 ? (bendX - 18) + (18 * pT) / 0.42 : bendX * (1 - (pT - 0.42) / 0.58);
+            const pyPulse = pT < 0.42 ? my : my + (my * 0.42 - my) * ((pT - 0.42) / 0.58);
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(pxPulse, pyPulse, 2.8, 0, TWO_PI);
+            ctx.fill();
+            ctx.fillStyle = "#334155";
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.2;
+            ctx.fillRect(bendX - 20, my - 7.5, 7, 15);
+            ctx.strokeRect(bendX - 20, my - 7.5, 7, 15);
+          }
+
+          drawSingularityCoreBody(cr, shifting, shiftPulse, gyroSpeed);
+          ctx.restore();
+        }
+
+        // Player plasma trail on rail
+        if (state === "PLAYING" && railTrail.length > 1) {
+          ctx.lineCap = "round";
+          const pCol = getSkinColor(sector);
+          for (let i = 1; i < railTrail.length; i++) {
+            const prev = railTrail[i - 1], curr = railTrail[i];
+            const u = i / railTrail.length;
+            ctx.globalAlpha = curr.alpha * u * 0.55;
+            ctx.strokeStyle = pCol;
+            ctx.lineWidth = Math.max(1.5, playerSize * 1.3 * u);
+            ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(curr.x, curr.y); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Player equipped Orb Skin facing straight into the Core
+        if (state === "PLAYING" || state === "PAUSED") {
+          drawPlayerShape(m.playerX, railPlayerY, getSkinColor(sector), sector.playerCore, 1, railAngle - Math.PI / 2, 1);
+        }
 
         ctx.restore();
       }
-
-      // Player plasma trail on rail
-      if (state === "PLAYING" && railTrail.length > 1) {
-        ctx.lineCap = "round";
-        const pCol = getSkinColor(sector);
-        for (let i = 1; i < railTrail.length; i++) {
-          const prev = railTrail[i - 1], curr = railTrail[i];
-          const u = i / railTrail.length;
-          ctx.globalAlpha = curr.alpha * u * 0.55;
-          ctx.strokeStyle = pCol;
-          ctx.lineWidth = Math.max(1.5, playerSize * 1.3 * u);
-          ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(curr.x, curr.y); ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-      }
-
-      // Player equipped Orb Skin facing straight into the Core
-      if (state === "PLAYING" || state === "PAUSED") {
-        drawPlayerShape(m.playerX, railPlayerY, getSkinColor(sector), sector.playerCore, 1, railAngle - Math.PI / 2, 1);
-      }
-
-      ctx.restore();
 
       // Render ring waves inside Hyper Rail mode (particles/floaters/victoryAnim are shared below)
       for (const w of ringWaves) {
