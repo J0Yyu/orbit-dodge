@@ -3931,6 +3931,45 @@
   let railCam3D = 0;
   let railCam3DTarget = 0;
   let railCam3DTimer = 0;
+  let railShiftsSince3D = 0;
+  let orbitCam3D = 0;
+  let orbitCam3DTarget = 0;
+  let orbitCam3DTimer = 0;
+  let orbitCamTimer = 9.0;
+  let orbitCamAngle = 0;
+
+  function getOrbitCamParams() {
+    const e = orbitCam3D * orbitCam3D * (3 - 2 * orbitCam3D);
+    const scaleX = 1 + e * 0.32;
+    const scaleY = scaleX * (1 - e * 0.42);
+    const shiftY = -e * Math.min(width, height) * 0.12;
+    const rot = orbitCamAngle;
+    const upX = -Math.sin(rot);
+    const upY = -Math.cos(rot);
+    return { e, scaleX, scaleY, shiftY, rot, upX, upY };
+  }
+
+  function applyOrbitCamTransform() {
+    const oc = getOrbitCamParams();
+    ctx.translate(cx, cy + oc.shiftY);
+    ctx.scale(oc.scaleX, oc.scaleY);
+    ctx.rotate(oc.rot);
+    ctx.translate(-cx, -cy);
+  }
+
+  function orbitWorldToScreen(x, y) {
+    const oc = getOrbitCamParams();
+    const dx = x - cx;
+    const dy = y - cy;
+    const c = Math.cos(oc.rot);
+    const s = Math.sin(oc.rot);
+    const rx = dx * c - dy * s;
+    const ry = dx * s + dy * c;
+    return {
+      x: cx + rx * oc.scaleX,
+      y: cy + oc.shiftY + ry * oc.scaleY,
+    };
+  }
   let railHazardTimer = 1.25;
   let railBeamTimer = 6.0;
   let railOrbTimer = 0.8;
@@ -3953,18 +3992,38 @@
 
   function getRailMetrics() {
     const minDim = Math.min(width, height);
-    const trackLen = Math.max(250, Math.min(minDim * 0.84, 580));
-    const halfLen = trackLen * 0.5;
     const laneOffset = Math.max(54, Math.min(92, minDim * 0.145));
+    const coreR = Math.max(38, Math.min(62, minDim * 0.095));
     const edgeExtent = Math.hypot(width, height) * 0.72;
+
+    // Angle-aware safe viewport raycast so Player & Core always sit at opposite screen ends
+    const sidePad = Math.min(48, width * 0.08);
+    const topPad = Math.min(92, height * 0.14);
+    const botPad = Math.min(54, height * 0.09);
+    const rayLimit = (rx, ry) => {
+      let t = Infinity;
+      if (rx > 1e-4) t = Math.min(t, (width - sidePad - cx) / rx);
+      else if (rx < -1e-4) t = Math.min(t, (sidePad - cx) / rx);
+      if (ry > 1e-4) t = Math.min(t, (height - botPad - cy) / ry);
+      else if (ry < -1e-4) t = Math.min(t, (topPad - cy) / ry);
+      return Math.max(120, t);
+    };
+    const dx = Math.cos(railAngle);
+    const dy = Math.sin(railAngle);
+    const posMax = rayLimit(dx, dy);
+    const negMax = rayLimit(-dx, -dy);
+    const coreX = Math.max(110, Math.min(420, posMax - coreR * 0.72));
+    const playerX = -Math.max(115, Math.min(420, negMax - 24));
+    const trackLen = coreX - playerX;
+    const halfLen = trackLen * 0.5;
     return {
       trackLen,
       halfLen,
       edgeExtent,
       laneOffset,
-      playerX: -halfLen * 0.68,
-      coreX: halfLen * 0.86,
-      coreR: Math.max(38, Math.min(62, minDim * 0.095)),
+      playerX,
+      coreX,
+      coreR,
     };
   }
 
@@ -4577,10 +4636,11 @@
       railCam3D = 0;
       railCam3DTarget = 0;
       railCam3DTimer = 0;
+      railShiftsSince3D = 0;
       railAngle = activeLvl && activeLvl.id >= 6 && Math.floor((activeLvl.id - 1) / 5) % 2 === 1 ? -Math.PI / 2 : 0;
       railTargetAngle = railAngle;
       railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
-      railShiftTimer = getNextRailShiftInterval(activeLvl);
+      railShiftTimer = 7.5 + Math.random() * 2.5;
       railHazardTimer = 1.25;
       railBeamTimer = 6.2;
       railOrbTimer = 0.8;
@@ -5114,6 +5174,12 @@
     railCam3D = 0;
     railCam3DTarget = 0;
     railCam3DTimer = 0;
+    railShiftsSince3D = 0;
+    orbitCam3D = 0;
+    orbitCam3DTarget = 0;
+    orbitCam3DTimer = 0;
+    orbitCamAngle = 0;
+    orbitCamTimer = 8.0 + Math.random() * 3.0;
     railMidLevelShifted = false;
     bossOrbs = [];
     chromaWalls = [];
@@ -5169,6 +5235,12 @@
     railCam3D = 0;
     railCam3DTarget = 0;
     railCam3DTimer = 0;
+    railShiftsSince3D = 0;
+    orbitCam3D = 0;
+    orbitCam3DTarget = 0;
+    orbitCam3DTimer = 0;
+    orbitCamAngle = 0;
+    orbitCamTimer = 8.0 + Math.random() * 3.0;
     chromaWalls = [];
     mines = [];
     if (getActivePlayMode() === "hunter") hunterFuel = 12.0;
@@ -5259,6 +5331,10 @@
     railSpinTimer = 0;
     railCam3DTarget = railCam3D;
     railCam3DTimer = 0;
+    orbitCam3D = 0;
+    orbitCam3DTarget = 0;
+    orbitCam3DTimer = 0;
+    orbitCamAngle = 0;
     railMidLevelShifted = false;
     bossOrbs = [];
     grazeArcs = [];
@@ -7175,6 +7251,35 @@
       for (const t of player.twinTrail) t.alpha *= 0.89;
     }
 
+    if (playMode !== "rail" && !inSafePractice) {
+      if (orbitCam3DTarget === 1) {
+        orbitCam3D = Math.min(1, orbitCam3D + rawDt * (reducedMotion ? 0.85 : 1.05));
+        const targetRot = Math.PI / 2 - player.angle;
+        orbitCamAngle += signedAngleDelta(orbitCamAngle, targetRot) * Math.min(1, rawDt * (orbitCam3D > 0.7 ? 14 : 6.5));
+        orbitCam3DTimer -= dt;
+        if (orbitCam3DTimer <= 0) {
+          orbitCam3DTarget = 0;
+          orbitCamTimer = 9.0 + Math.random() * 4.0;
+          showToast("⟳ TOP-DOWN 2D", "ORBITAL OVERVIEW");
+          playSoftTone(175, 0.24, 0.09, 135);
+        }
+      } else {
+        if (orbitCam3D > 0) {
+          orbitCam3D = Math.max(0, orbitCam3D - rawDt * (reducedMotion ? 0.85 : 1.05));
+          orbitCamAngle += signedAngleDelta(orbitCamAngle, 0) * Math.min(1, rawDt * 4.8);
+          if (orbitCam3D === 0) orbitCamAngle = 0;
+        } else {
+          orbitCamTimer -= dt;
+          if (orbitCamTimer <= 0) {
+            orbitCam3DTarget = 1;
+            orbitCam3DTimer = 20.0 + Math.random() * 6.0;
+            showToast("🎥 3RD-PERSON ORBIT!", "CHASE CAMERA ENGAGED");
+            playSoftTone(150, 0.34, 0.11, 230);
+          }
+        }
+      }
+    }
+
     // ==================== MODE: CHROMA SHATTER (Polarity Flow) ====================
     if (!inSafePractice && getUnlockedHazardTier(activeLvl) >= 5 && (playMode === "classic" || playMode === "titan" || playMode === "dual" || playMode === "chroma" || playMode === "hunter")) {
       tierHazardTimer -= dt;
@@ -7194,8 +7299,8 @@
       if (railCam3DTarget === 1) {
         railTargetAngle = Math.round((railAngle + Math.PI / 2) / TWO_PI) * TWO_PI - Math.PI / 2;
         railAngle += (railTargetAngle - railAngle) * Math.min(1, rawDt * 4.8);
-        if (Math.abs(railTargetAngle - railAngle) < 0.16) {
-          railCam3D = Math.min(1, railCam3D + rawDt * 1.15);
+        if (Math.abs(railTargetAngle - railAngle) < 0.35) {
+          railCam3D = Math.min(1, railCam3D + rawDt * 1.25);
         }
         railCam3DTimer -= dt;
         if (railCam3DTimer <= 0) {
@@ -7229,24 +7334,26 @@
       if (railShiftWarnTimer > 0) {
         railShiftWarnTimer = Math.max(0, railShiftWarnTimer - rawDt);
         if (railShiftWarnTimer === 0) {
-          const canFancy = (!activeLvl && modeLevel >= 2) || (activeLvl && activeLvl.id >= 2);
           const canSpin = (!activeLvl && modeLevel >= 2) || (activeLvl && activeLvl.id >= 4);
           const roll = Math.random();
           const dir = Math.random() < 0.5 ? 1 : -1;
-          if (railCam3DTarget === 0 && canFancy && roll < 0.38) {
+          if (railCam3DTarget === 0 && (railShiftsSince3D >= 1 || roll < 0.52)) {
+            railShiftsSince3D = 0;
             railTargetAngle = Math.round((railAngle + Math.PI / 2) / TWO_PI) * TWO_PI - Math.PI / 2;
             railCam3DTarget = 1;
-            railCam3DTimer = 9.5 + Math.random() * 4.0;
+            railCam3DTimer = 19.0 + Math.random() * 5.0;
             railShiftCooldown = 1.15;
             showToast("🎥 3RD-PERSON CHASE!", "HYPER PERSPECTIVE ENGAGED");
             playSoftTone(150, 0.34, 0.11, 230);
-          } else if (canSpin && roll < 0.68) {
+          } else if (canSpin && roll < 0.78) {
+            railShiftsSince3D++;
             railSpinSpeed = dir * (0.28 + Math.min(0.24, difficulty * 0.22));
             railSpinTimer = 6.5 + Math.random() * 4.5;
             railShiftCooldown = 0.7;
             showToast("⟳ VORTEX DRIFT!", dir > 0 ? "CW CONTINUOUS SPIN" : "CCW CONTINUOUS SPIN");
             playSoftTone(170, 0.32, 0.1, 210);
           } else {
+            railShiftsSince3D++;
             const baseSnap = Math.round(railAngle / (Math.PI / 2)) * (Math.PI / 2);
             railTargetAngle = baseSnap + dir * (Math.PI / 2);
             railShiftCooldown = 1.15;
@@ -7257,7 +7364,7 @@
         }
       }
 
-      // Milestone triggers: Free Run every milestone (M2+) / Campaign L2+ at 50% progress
+      // Milestone triggers: Free Run every milestone (M2+) / Campaign L1+ at 45% progress
       if (!activeLvl && Math.floor(elapsed / 25) + 1 > modeLevel) {
         const nextLvl = modeLevel + 1;
         const hName = RAIL_HAZARD_NAMES[Math.min(RAIL_HAZARD_NAMES.length - 1, nextLvl - 1)];
@@ -7265,9 +7372,9 @@
         if (nextLvl >= 2 && railSpinTimer <= 0 && railCam3DTarget === 0 && railCam3D <= 0.02) {
           triggerRailShift("MILESTONE GRAVITY FLIP");
         }
-      } else if (activeLvl && activeLvl.id >= 2 && !railMidLevelShifted && campCfg && campaignOrbProgress >= Math.ceil(campCfg.target * 0.5)) {
+      } else if (activeLvl && activeLvl.id >= 1 && !railMidLevelShifted && campCfg && campaignOrbProgress >= Math.ceil(campCfg.target * 0.45)) {
         railMidLevelShifted = true;
-        if (railSpinTimer <= 0 && railCam3DTarget === 0 && railCam3D <= 0.02) triggerRailShift("MID-LEVEL GRAVITY FLIP");
+        if (railSpinTimer <= 0 && railCam3DTarget === 0 && railCam3D <= 0.02) triggerRailShift("PERSPECTIVE SHIFT");
       }
 
       // Dynamic randomized timer trigger (accelerates with higher milestones & levels)
@@ -8378,47 +8485,105 @@
   // --- Render Loop ---
   function drawRing(radius, active, sector) {
     ctx.save();
-    // Subtle dark rail backing so both playable orbits pop cleanly off any background
+    // 0. 3D Ring Slab Underside when tilted into 3rd-person chase view
+    if (orbitCam3D > 0.01 && state !== "MENU" && state !== "VICTORY_ANIM" && state !== "VICTORY") {
+      const oc = getOrbitCamParams();
+      const ox = -oc.upX * 9 * oc.e;
+      const oy = -oc.upY * 9 * oc.e;
+      ctx.beginPath();
+      ctx.arc(cx + ox, cy + oy, radius, 0, TWO_PI);
+      ctx.lineWidth = active ? 10 : 7;
+      ctx.strokeStyle = "#020617";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + ox, cy + oy, radius, 0, TWO_PI);
+      ctx.lineWidth = active ? 3.2 : 2;
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.42)";
+      ctx.stroke();
+    }
+    // 1. Machined dark gunmetal rail bed
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, TWO_PI);
-    ctx.lineWidth = active ? 8 : 5.5;
-    ctx.strokeStyle = "rgba(2, 6, 23, 0.52)";
+    ctx.lineWidth = active ? 10.5 : 7.5;
+    ctx.strokeStyle = "#0b1120";
+    ctx.stroke();
+
+    // 2. Twin brushed-steel outer & inner edge bevels
+    const bevelOff = active ? 4.4 : 3.2;
+    ctx.strokeStyle = active ? "rgba(148, 163, 184, 0.55)" : "rgba(100, 116, 139, 0.34)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius - bevelOff, 0, TWO_PI);
+    ctx.moveTo(cx + radius + bevelOff, cy);
+    ctx.arc(cx, cy, radius + bevelOff, 0, TWO_PI);
+    ctx.stroke();
+
+    // 3. 24 etched radial sleeper / calibration ticks (single batched path)
+    ctx.strokeStyle = active ? `rgba(${sector.accentRgb}, 0.34)` : "rgba(148, 163, 184, 0.18)";
+    ctx.lineWidth = 1.2;
+    const tIn = radius - bevelOff - 1.5;
+    const tOut = radius + bevelOff + 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const a = (i * TWO_PI) / 24;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      ctx.moveTo(cx + ca * tIn, cy + sa * tIn);
+      ctx.lineTo(cx + ca * tOut, cy + sa * tOut);
+    }
     ctx.stroke();
 
     if (active) {
-      // Vivid additive outer neon bloom for the active playable orbit
+      // 4. Vivid additive outer plasma bloom
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, TWO_PI);
-      ctx.lineWidth = 11;
+      ctx.lineWidth = 13;
       ctx.strokeStyle =
         overdriveTimer > 0
           ? `hsla(${hueShift}, 95%, 65%, 0.3)`
-          : `rgba(${sector.accentRgb}, ${0.22 + audioBass * 0.14})`;
+          : `rgba(${sector.accentRgb}, ${0.24 + audioBass * 0.16})`;
       ctx.stroke();
       ctx.restore();
     }
 
-    // Primary high-contrast playable orbit rail
+    // 5. Primary recessed glowing plasma conduit
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, TWO_PI);
-    ctx.lineWidth = active ? 4.2 : 2.8;
+    ctx.lineWidth = active ? 4.4 : 2.6;
     ctx.strokeStyle =
       overdriveTimer > 0 && active
         ? `hsla(${hueShift}, 95%, 70%, 0.94)`
         : active
-        ? `rgba(${sector.accentRgb}, 0.92)`
-        : "rgba(186, 230, 253, 0.42)";
+        ? `rgba(${sector.accentRgb}, 0.94)`
+        : "rgba(186, 230, 253, 0.38)";
     ctx.stroke();
 
-    // Crisp inner specular highlight on the active orbit
+    // 6. Crisp specular filament + animated directional flow dashes + 2 traveling energy pulses
     if (active) {
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, TWO_PI);
       ctx.lineWidth = 1.3;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
       ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([14, 28]);
+      ctx.lineDashOffset = -bgTime * 54 * (player.direction || 1);
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, TWO_PI);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#ffffff";
+      for (let p = 0; p < 2; p++) {
+        const pa = bgTime * 1.15 * (player.direction || 1) + p * Math.PI;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(pa) * radius, cy + Math.sin(pa) * radius, 2.8, 0, TWO_PI);
+        ctx.fill();
+      }
     }
     ctx.restore();
   }
@@ -8567,6 +8732,70 @@
       ctx.stroke();
       ctx.restore();
     }
+
+    // --- Thumper-Inspired Obsidian Rhythm-Tunnel Abyss (zero shadowBlur, low-contrast) ---
+    ctx.save();
+    const voidRot = reducedMotion ? 0 : bgTime * 0.04;
+    const voidBaseAlpha = 0.055 + bass * 0.11 + (beatPulse * 0.055);
+    const spineIn = innerRadius * 0.62;
+    const spineOut = maxStarR * 1.15;
+
+    // 8 radial obsidian spine struts anchoring the void depth
+    ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.14, 0.04 + bass * 0.06)})`;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    for (let s = 0; s < 8; s++) {
+      const sa = (s * TWO_PI) / 8 + voidRot;
+      const csa = Math.cos(sa);
+      const ssa = Math.sin(sa);
+      ctx.moveTo(cx + csa * spineIn, cy + ssa * spineIn);
+      ctx.lineTo(cx + csa * spineOut, cy + ssa * spineOut);
+    }
+    ctx.stroke();
+
+    // 9 depth-advancing octagonal abyss ribs (distinct from circular playable orbits!)
+    const ribSpeed = reducedMotion ? 0 : 0.22 + audioEnergy * 0.14;
+    for (let r = 0; r < 9; r++) {
+      const prog = (r / 9 + bgTime * ribSpeed) % 1;
+      const ribR = spineIn + Math.pow(prog, 2.25) * (spineOut - spineIn);
+      const ribAlpha = Math.sin(prog * Math.PI) * voidBaseAlpha * 1.15;
+      if (ribAlpha <= 0.008) continue;
+      ctx.strokeStyle = `rgba(2, 6, 23, ${Math.min(0.32, ribAlpha * 2.1)})`;
+      ctx.lineWidth = 2.6 + prog * 4.5;
+      ctx.beginPath();
+      for (let v = 0; v < 8; v++) {
+        const va = (v * TWO_PI) / 8 + voidRot;
+        const vx = cx + Math.cos(va) * ribR;
+        const vy = cy + Math.sin(va) * ribR;
+        if (v === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.22, ribAlpha)})`;
+      ctx.lineWidth = 1.0 + prog * 1.2;
+      ctx.stroke();
+    }
+
+    // 16 subtle rhythm void warp streaks rushing outward during active play
+    if (state === "PLAYING" && !reducedMotion) {
+      const streakStart = outerRadius * 1.12;
+      ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.18, 0.05 + audioEnergy * 0.1)})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const sa = i * 2.39996 + voidRot * 1.4;
+        const p = (i * 0.173 + bgTime * (0.48 + audioBass * 0.4)) % 1;
+        const r0 = streakStart + Math.pow(p, 1.8) * (spineOut - streakStart);
+        const r1 = r0 + 18 + p * 46;
+        const csa = Math.cos(sa);
+        const ssa = Math.sin(sa);
+        ctx.moveTo(cx + csa * r0, cy + ssa * r0);
+        ctx.lineTo(cx + csa * r1, cy + ssa * r1);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
 
     // Soft ambient audio-reactive nebula pulse (no extra ring around the playable orbits)
     if (audioEnergy > 0.03) {
@@ -8886,13 +9115,19 @@
         }
         ctx.stroke();
 
-        // Perspective glowing rails (left cyan, right amber)
+        // Perspective glowing rails (machined gunmetal bed, steel bevels, glowing plasma, specular core)
         const railSegs = 14;
         for (let l = 0; l < 2; l++) {
           const ly = l === 0 ? -m.laneOffset : m.laneOffset;
           const isActive = player.lane === l;
           const rCol = isActive ? (l === 0 ? "#22d3ee" : "#fbbf24") : "rgba(186, 230, 253, 0.45)";
-          const rGlow = isActive ? (l === 0 ? "rgba(34, 211, 238, 0.25)" : "rgba(251, 191, 36, 0.25)") : "rgba(2, 6, 23, 0.48)";
+          const rGlow = isActive ? (l === 0 ? "rgba(34, 211, 238, 0.28)" : "rgba(251, 191, 36, 0.28)") : "rgba(2, 6, 23, 0.5)";
+          // Brushed steel outer bevel edge
+          const edgeL0 = projectRailPoint(minVisX, ly + (l === 0 ? -6 : 6), 0, railCam3D, m);
+          const edgeL1 = projectRailPoint(endX, ly + (l === 0 ? -6 : 6), 0, railCam3D, m);
+          ctx.strokeStyle = isActive ? "rgba(148, 163, 184, 0.55)" : "rgba(100, 116, 139, 0.3)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(edgeL0.x, edgeL0.y); ctx.lineTo(edgeL1.x, edgeL1.y); ctx.stroke();
           for (let s = 0; s < railSegs; s++) {
             const x0 = minVisX + ((endX - minVisX) * s) / railSegs;
             const x1 = minVisX + ((endX - minVisX) * (s + 1)) / railSegs;
@@ -8902,12 +9137,20 @@
             ctx.beginPath();
             ctx.moveTo(p0.x, p0.y);
             ctx.lineTo(p1.x, p1.y);
+            ctx.lineWidth = (isActive ? 12.5 : 7.5) * avgS;
+            ctx.strokeStyle = "#0b1120";
+            ctx.stroke();
             ctx.lineWidth = (isActive ? 11 : 6.5) * avgS;
             ctx.strokeStyle = rGlow;
             ctx.stroke();
-            ctx.lineWidth = (isActive ? 4.2 : 2.4) * avgS;
+            ctx.lineWidth = (isActive ? 4.4 : 2.5) * avgS;
             ctx.strokeStyle = rCol;
             ctx.stroke();
+            if (isActive) {
+              ctx.lineWidth = 1.4 * avgS;
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+              ctx.stroke();
+            }
           }
         }
 
@@ -9151,27 +9394,58 @@
         ctx.translate(cx, cy);
         ctx.rotate(railAngle);
 
-        // Subtle glowing rail lanes + moving speed ticks
+        // Retro-industrial glowing rail lanes (gunmetal bed, steel bevels, plasma channel, traveling pulses)
         for (let l = 0; l < 2; l++) {
           const ly = l === 0 ? -m.laneOffset : m.laneOffset;
           const isActive = player.lane === l;
+          const bev = isActive ? 4.4 : 3.2;
+          // Gunmetal bed
           ctx.beginPath();
           ctx.moveTo(startX, ly);
           ctx.lineTo(endX, ly);
-          ctx.lineWidth = isActive ? 10 : 6;
-          ctx.strokeStyle = isActive ? (l === 0 ? "rgba(34, 211, 238, 0.25)" : "rgba(251, 191, 36, 0.25)") : "rgba(2, 6, 23, 0.5)";
+          ctx.lineWidth = isActive ? 11 : 7.5;
+          ctx.strokeStyle = "#0b1120";
           ctx.stroke();
-          ctx.lineWidth = isActive ? 3.8 : 2.2;
+          // Twin brushed-steel edges
+          ctx.strokeStyle = isActive ? "rgba(148, 163, 184, 0.55)" : "rgba(100, 116, 139, 0.34)";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(startX, ly - bev); ctx.lineTo(endX, ly - bev);
+          ctx.moveTo(startX, ly + bev); ctx.lineTo(endX, ly + bev);
+          ctx.stroke();
+          // Glow + recessed plasma channel
+          ctx.beginPath();
+          ctx.moveTo(startX, ly);
+          ctx.lineTo(endX, ly);
+          if (isActive) {
+            ctx.lineWidth = 12;
+            ctx.strokeStyle = l === 0 ? "rgba(34, 211, 238, 0.25)" : "rgba(251, 191, 36, 0.25)";
+            ctx.stroke();
+          }
+          ctx.lineWidth = isActive ? 4.2 : 2.4;
           ctx.strokeStyle = isActive ? (l === 0 ? "#22d3ee" : "#fbbf24") : "rgba(186, 230, 253, 0.35)";
           ctx.stroke();
+          if (isActive) {
+            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+            ctx.stroke();
+            ctx.fillStyle = "#ffffff";
+            for (let p = 0; p < 2; p++) {
+              const u = (bgTime * 0.65 + p * 0.5) % 1;
+              const px = endX - u * (endX - Math.max(startX, -m.halfLen * 1.4));
+              ctx.beginPath();
+              ctx.arc(px, ly, 2.6, 0, TWO_PI);
+              ctx.fill();
+            }
+          }
         }
-        // Speed ticks rushing from core toward player
-        ctx.strokeStyle = "rgba(186, 230, 253, 0.18)";
-        ctx.lineWidth = 1.5;
+        // Industrial sleeper brackets rushing from core toward player
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         for (let tx = endX - railScrollOffset; tx > startX; tx -= 48) {
-          ctx.moveTo(tx, -m.laneOffset - 10); ctx.lineTo(tx, -m.laneOffset - 4);
-          ctx.moveTo(tx, m.laneOffset + 4); ctx.lineTo(tx, m.laneOffset + 10);
+          ctx.moveTo(tx, -m.laneOffset - 11); ctx.lineTo(tx, -m.laneOffset - 4);
+          ctx.moveTo(tx, m.laneOffset + 4); ctx.lineTo(tx, m.laneOffset + 11);
         }
         ctx.stroke();
 
@@ -9393,6 +9667,11 @@
         ctx.restore();
       }
     } else {
+      const hasOrbitCam = state !== "MENU" && state !== "VICTORY_ANIM" && state !== "VICTORY" && orbitCam3D > 0.001;
+      if (hasOrbitCam) {
+        ctx.save();
+        applyOrbitCamTransform();
+      }
 
     // Single-Ring Twin Sweeping Laser Beams:
     //   - Inner ring (lane 0): fires outward from the core and stops cleanly at innerRadius.
@@ -9644,6 +9923,24 @@
     const coreSkin = equippedCoreSkin || "reactor";
     const coreSkinObj = CORE_SKINS.find((c) => c.id === coreSkin) || CORE_SKINS[0];
     if (!coreExploded && !hideArenaCoreForIntro) {
+      // 3D towering core column base rings when tilted into 3rd-person chase view
+      if (hasOrbitCam) {
+        const ocCore = getOrbitCamParams();
+        for (let k = 1; k <= 3; k++) {
+          const lift = (k / 3) * 22 * ocCore.e;
+          const kcx = cx + ocCore.upX * lift;
+          const kcy = cy + ocCore.upY * lift;
+          ctx.save();
+          ctx.fillStyle = k === 3 ? "rgba(15, 23, 42, 0.86)" : "#0b1120";
+          ctx.strokeStyle = k === 3 ? `rgba(${sector.accentRgb}, 0.55)` : "rgba(100, 116, 139, 0.45)";
+          ctx.lineWidth = k === 3 ? 2.2 : 1.4;
+          ctx.beginPath();
+          ctx.arc(kcx, kcy, coreR * (1.02 - k * 0.05), 0, TWO_PI);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
       const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(8, coreR * 2.35));
       const coreGlowColor = bossActive
         ? "rgba(244, 63, 94, 0.68)"
@@ -10699,6 +10996,34 @@
         ctx.strokeStyle = titanRed ? "#ffe4e6" : sector.hazardCore;
         ctx.stroke();
 
+        // 3D vertical extruded barrier wall when in 3rd-person chase view (solves foreshortening!)
+        if (orbitCam3D > 0.01 && state !== "MENU" && state !== "VICTORY_ANIM" && state !== "VICTORY") {
+          const ocH = getOrbitCamParams();
+          const hOffX = ocH.upX * 14 * ocH.e;
+          const hOffY = ocH.upY * 14 * ocH.e;
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          for (const ea of [startA, endA]) {
+            const bx = cx + Math.cos(ea) * r;
+            const by = cy + Math.sin(ea) * r;
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + hOffX, by + hOffY);
+          }
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx + hOffX, cy + hOffY, r, startA, endA);
+          ctx.lineWidth = baseW * 0.72;
+          ctx.strokeStyle = "#0f172a";
+          ctx.stroke();
+          ctx.lineWidth = baseW * 0.44;
+          ctx.strokeStyle = hCol;
+          ctx.stroke();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = titanRed ? "#ffe4e6" : "#ffffff";
+          ctx.stroke();
+        }
+
         // Perpendicular steel end-cap emitter clamps at startA and endA
         const capHalf = baseW * 0.62;
         for (const ea of [startA, endA]) {
@@ -10805,6 +11130,17 @@
       const px = cx + Math.cos(player.angle) * player.radius;
       const py = cy + Math.sin(player.angle) * player.radius;
       const activeOrbCol = renderMode === "chroma" ? CHROMA_COLORS[player.lane].hex : skinColor;
+
+      // Grounded 3D contact shadow under player orb when in 3rd-person chase view
+      if (hasOrbitCam) {
+        const ocP = getOrbitCamParams();
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+        ctx.beginPath();
+        ctx.arc(px - ocP.upX * 9 * ocP.e, py - ocP.upY * 9 * ocP.e, playerSize * 1.15, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
+      }
 
       // Dual-Core glowing tether + tapered twin plasma ribbon
       if (renderMode === "dual") {
@@ -11049,6 +11385,9 @@
         drawPlayerShape(introAnim.orbX, introAnim.orbY, introSkinCol, sector.playerCore, introAnim.orbAlpha, aimAng, introAnim.orbScale);
       }
     }
+      if (hasOrbitCam) {
+        ctx.restore();
+      }
     } // end else (non-rail arena)
 
     // --- Level Complete Finisher: 3D Orbit Leap + Massive Core-Cracking Hyper-Laser -> Center Dive / Rail Exit ---
@@ -11555,6 +11894,12 @@
       drawPlayerShape(victoryAnim.px, victoryAnim.py, victoryAnim.color, victoryAnim.coreColor, 1, orbFacingAngle, victoryAnim.scale);
     }
 
+    const postOrbitCam = !isRailScene && state !== "MENU" && state !== "VICTORY_ANIM" && state !== "VICTORY" && orbitCam3D > 0.001;
+    if (postOrbitCam) {
+      ctx.save();
+      applyOrbitCamTransform();
+    }
+
     // Electric Near-Miss Graze Tether Arcs
     if (grazeArcs.length > 0) {
       ctx.save();
@@ -11589,6 +11934,10 @@
     ctx.restore();
     ctx.globalAlpha = 1;
 
+    if (postOrbitCam) {
+      ctx.restore();
+    }
+
     if (floatingTexts.length > 0) {
       ctx.save();
       ctx.font = "900 13px system-ui, sans-serif";
@@ -11596,10 +11945,11 @@
       ctx.strokeStyle = "rgba(0,0,0,0.8)";
       ctx.lineWidth = 3;
       for (const f of floatingTexts) {
+        const fp = postOrbitCam ? orbitWorldToScreen(f.x, f.y) : f;
         ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
-        ctx.strokeText(f.text, f.x, f.y);
+        ctx.strokeText(f.text, fp.x, fp.y);
         ctx.fillStyle = f.color;
-        ctx.fillText(f.text, f.x, f.y);
+        ctx.fillText(f.text, fp.x, fp.y);
       }
       ctx.restore();
     }
