@@ -7312,9 +7312,16 @@
     const isDrift = playMode === "drift";
     if (isDrift && !inSafePractice) {
       if (driftMorphGrace > 0) driftMorphGrace = Math.max(0, driftMorphGrace - rawDt);
-      const morphStep = rawDt / 1.35;
+      const morphStep = rawDt / 1.8;
       if (driftMorph < driftMorphTarget) driftMorph = Math.min(driftMorphTarget, driftMorph + morphStep);
       else if (driftMorph > driftMorphTarget) driftMorph = Math.max(driftMorphTarget, driftMorph - morphStep);
+
+      // Keep rail lane position & orbit radius synced during morph so lane jumps stay responsive
+      if (driftMorph > 0.001 && driftMorph < 0.999) {
+        const mSync = getRailMetrics();
+        const targetRY = player.lane === 0 ? -mSync.laneOffset : mSync.laneOffset;
+        railPlayerY += (targetRY - railPlayerY) * Math.min(1, rawDt * 24);
+      }
 
       if (driftSubMode === "orbit") {
         orbitCam3D = 1;
@@ -7329,12 +7336,18 @@
               spawnParticles(hx, hy, "#38bdf8", 5, 110);
             }
             hazards = []; solarFlares = []; pulseWaves = []; orbitalHazards = [];
+            railAngle = -Math.PI / 2;
+            railTargetAngle = -Math.PI / 2;
+            railCam3D = 1;
+            railCam3DTarget = 1;
+            railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
             driftMorphTarget = 1;
-            driftMorphGrace = 1.6;
+            driftMorphGrace = 2.0;
             showToast("⚡ UNCOILING → HYPER RAIL!", "OBSIDIAN VIADUCT SHIFT");
             playSoftTone(145, 0.36, 0.11, 240);
           }
-        } else if (driftMorph >= 0.5) {
+        } else if (driftMorph >= 0.999) {
+          driftMorph = 1;
           driftSubMode = "rail";
           hazards = []; solarFlares = []; pulseWaves = []; orbitalHazards = []; orbs = [];
           railHazards = []; railBeams = []; railOrbs = []; railTrail = [];
@@ -7370,11 +7383,12 @@
           }
           railHazards = []; railBeams = [];
           driftMorphTarget = 0;
-          driftMorphGrace = 1.6;
+          driftMorphGrace = 2.0;
           showToast("⚡ COILING → ORBIT!", "3RD-PERSON SINGULARITY LOOP");
           playSoftTone(210, 0.34, 0.1, 140);
         }
-        if (driftMorphTarget === 0 && driftMorph <= 0.5) {
+        if (driftMorphTarget === 0 && driftMorph <= 0.001) {
+          driftMorph = 0;
           driftSubMode = "orbit";
           driftPendingRecoil = false;
           railHazards = []; railBeams = []; railOrbs = []; railTrail = [];
@@ -9338,6 +9352,130 @@
       }
       ctx.stroke();
     }
+    // --- 5 Rotating Cosmic / Thumper Skybox Megastructures (zero shadowBlur, low contrast) ---
+    const skySpin = reducedMotion ? 0 : bgTime;
+
+    // 1) Counter-Rotating Dyson Gear-Rings
+    for (let g = 0; g < 2; g++) {
+      const gR = g === 0 ? Math.max(outerRadius * 1.55, maxStarR * 0.74) : Math.max(outerRadius * 1.85, maxStarR * 0.94);
+      const gRot = skySpin * (g === 0 ? 0.11 : -0.08);
+      const segs = g === 0 ? 6 : 8;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(gRot);
+      ctx.strokeStyle = `rgba(${g === 0 ? "148, 163, 184" : sector.accentRgb}, ${Math.min(0.16, 0.055 + bass * 0.06)})`;
+      ctx.lineWidth = g === 0 ? 2.2 : 1.8;
+      ctx.beginPath();
+      for (let s = 0; s < segs; s++) {
+        const a0 = (s * TWO_PI) / segs + 0.14;
+        const a1 = ((s + 1) * TWO_PI) / segs - 0.14;
+        ctx.moveTo(Math.cos(a0) * gR, Math.sin(a0) * gR);
+        ctx.arc(0, 0, gR, a0, a1);
+        // Protruding industrial gear teeth
+        const tMid = (a0 + a1) * 0.5;
+        const toothOut = gR + (g === 0 ? 12 : 15);
+        ctx.moveTo(Math.cos(tMid - 0.04) * gR, Math.sin(tMid - 0.04) * gR);
+        ctx.lineTo(Math.cos(tMid - 0.025) * toothOut, Math.sin(tMid - 0.025) * toothOut);
+        ctx.lineTo(Math.cos(tMid + 0.025) * toothOut, Math.sin(tMid + 0.025) * toothOut);
+        ctx.lineTo(Math.cos(tMid + 0.04) * gR, Math.sin(tMid + 0.04) * gR);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2) Counter-Rotating Sacred-Geometry Hexagram Lattice
+    const hexR = Math.max(outerRadius * 1.38, maxStarR * 0.64);
+    ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.15, 0.04 + beatPulse * 0.08)})`;
+    ctx.lineWidth = 1.1;
+    for (let h = 0; h < 2; h++) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(skySpin * (h === 0 ? 0.09 : -0.07) + h * (Math.PI / 6));
+      ctx.beginPath();
+      for (let t = 0; t < 2; t++) {
+        for (let v = 0; v < 3; v++) {
+          const va = (v * TWO_PI) / 3 + t * (Math.PI / 3);
+          const vx = Math.cos(va) * hexR;
+          const vy = Math.sin(va) * hexR;
+          if (v === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3) 5 Orbiting Tumbling Monolith Pylons
+    for (let p = 0; p < 5; p++) {
+      const pDist = outerRadius * 1.42 + (p % 3) * (maxStarR * 0.14);
+      const pAng = (p * TWO_PI) / 5 + skySpin * (p % 2 === 0 ? 0.12 : -0.09);
+      const pxM = cx + Math.cos(pAng) * pDist;
+      const pyM = cy + Math.sin(pAng) * pDist;
+      const pLen = 14 + (p % 3) * 7;
+      const pWid = 4.5 + (p % 2) * 2;
+      ctx.save();
+      ctx.translate(pxM, pyM);
+      ctx.rotate(skySpin * (p % 2 === 0 ? 0.65 : -0.55) + p);
+      ctx.fillStyle = "rgba(8, 14, 28, 0.56)";
+      ctx.strokeStyle = `rgba(148, 163, 184, ${Math.min(0.22, 0.08 + mid * 0.08)})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -pLen);
+      ctx.lineTo(pWid, -pLen * 0.35);
+      ctx.lineTo(pWid * 0.85, pLen);
+      ctx.lineTo(-pWid * 0.85, pLen);
+      ctx.lineTo(-pWid, -pLen * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = `rgba(${sector.accentRgb}, ${Math.min(0.22, 0.08 + beatPulse * 0.12)})`;
+      ctx.fillRect(-1.1, -pLen * 0.55, 2.2, pLen * 1.1);
+      ctx.restore();
+    }
+
+    // 4) Twin Sweeping Void-Radar Beams
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(skySpin * 0.32);
+    const radarAlpha = Math.min(0.11, 0.03 + mid * 0.055);
+    ctx.fillStyle = `rgba(${sector.accentRgb}, ${radarAlpha})`;
+    for (let r = 0; r < 2; r++) {
+      const ra = r * Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, maxStarR * 1.15, ra - 0.16, ra + 0.16);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 5) 4 Rotating Cosmic Spiral Filaments
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(skySpin * (0.14 + audioEnergy * 0.08));
+    ctx.strokeStyle = `rgba(203, 213, 225, ${Math.min(0.14, 0.04 + treb * 0.07)})`;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([8, 12]);
+    ctx.beginPath();
+    const spStart = outerRadius * 1.25;
+    const spEnd = maxStarR * 1.15;
+    for (let arm = 0; arm < 4; arm++) {
+      const baseA = (arm * TWO_PI) / 4;
+      for (let k = 0; k <= 14; k++) {
+        const u = k / 14;
+        const r = spStart + u * (spEnd - spStart);
+        const a = baseA + u * 1.45;
+        const sx = Math.cos(a) * r;
+        const sy = Math.sin(a) * r;
+        if (k === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
     ctx.restore();
 
     // Soft ambient audio-reactive nebula pulse (no extra ring around the playable orbits)
@@ -9419,14 +9557,11 @@
       ctx.fillRect(0, 0, width, height);
     }
 
-    // --- HYPER RAIL / SINGULARITY DRIFT Dedicated 2-Line Straight-Track Renderer ---
-    const isRailScene = isRailSubActive() && state !== "MENU";
+    // --- HYPER RAIL / SINGULARITY DRIFT Dedicated 2-Line Straight-Track & Curve-to-Line Morph Renderer ---
     const isDriftMode = getActivePlayMode() === "drift";
-    if (isRailScene) {
-      const m = getRailMetrics();
-      const startX = -m.edgeExtent;
-      const endX = m.coreX - m.coreR * 0.72;
-      const drawSingularityCoreBody = (cr, shifting, shiftPulse, gyroSpeed) => {
+    const isDriftMorphing = isDriftMode && state !== "MENU" && driftMorph > 0.001 && driftMorph < 0.999;
+    const isRailScene = isRailSubActive() && state !== "MENU";
+    const drawSingularityCoreBody = (cr, shifting, shiftPulse, gyroSpeed) => {
         // Ambient glow sprite behind engine (zero shadowBlur)
         const cg = getGlowSprite(shifting ? "251, 146, 60" : "56, 189, 248");
         ctx.globalAlpha = 0.34 + audioBass * 0.2 + shiftPulse * 0.22;
@@ -9623,6 +9758,132 @@
         ctx.arc(0, 0, cr * 0.085, 0, TWO_PI);
         ctx.fill();
       };
+
+    if (isDriftMorphing) {
+      // --- TRUE CONTINUOUS 44-VERTEX CURVE-TO-LINE GEOMETRIC MORPH (zero snap!) ---
+      const u = driftMorph * driftMorph * (3 - 2 * driftMorph);
+      const savedRailAngle = railAngle;
+      railAngle = -Math.PI / 2;
+      const m = getRailMetrics();
+      const minVisX = Math.max(-m.edgeExtent, m.playerX - 180);
+      const endX = m.coreX - m.coreR * 0.72;
+      const oc = getOrbitCamParams();
+      const N = 44;
+      const pts0 = new Array(N + 1);
+      const pts1 = new Array(N + 1);
+      for (let i = 0; i <= N; i++) {
+        const s = i / N;
+        const ang = player.angle + player.direction * (-0.32 + s * (TWO_PI - 0.12));
+        const rx = minVisX + s * (endX - minVisX);
+        const o0 = orbitWorldToScreen(cx + Math.cos(ang) * innerRadius, cy + Math.sin(ang) * innerRadius);
+        const o1 = orbitWorldToScreen(cx + Math.cos(ang) * outerRadius, cy + Math.sin(ang) * outerRadius);
+        const r0 = projectRailPoint(rx, -m.laneOffset, 0, 1, m);
+        const r1 = projectRailPoint(rx, m.laneOffset, 0, 1, m);
+        pts0[i] = { x: o0.x + (r0.x - o0.x) * u, y: o0.y + (r0.y - o0.y) * u };
+        pts1[i] = { x: o1.x + (r1.x - o1.x) * u, y: o1.y + (r1.y - o1.y) * u };
+      }
+
+      // 1. Obsidian Chrome Maglev Deck quad strip bridging both morphing rails
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 14, 28, 0.56)";
+      ctx.beginPath();
+      ctx.moveTo(pts0[0].x, pts0[0].y);
+      for (let i = 1; i <= N; i++) ctx.lineTo(pts0[i].x, pts0[i].y);
+      for (let i = N; i >= 0; i--) ctx.lineTo(pts1[i].x, pts1[i].y);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. 16 Bass-Reactive Embedded Floor Chevron Light-Bars curving into straight deck
+      ctx.strokeStyle = `rgba(56, 189, 248, ${0.28 + audioBass * 0.34 + beatPulse * 0.16})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let c = 0; c < 16; c++) {
+        const sPos = ((c / 16 - bgTime * 0.28) % 1 + 1) % 1;
+        const idx = Math.min(N - 1, Math.floor(sPos * N));
+        const idxTip = Math.min(N, idx + 1);
+        const a0 = pts0[idx];
+        const a1 = pts1[idx];
+        const mid = {
+          x: (pts0[idxTip].x + pts1[idxTip].x) * 0.5,
+          y: (pts0[idxTip].y + pts1[idxTip].y) * 0.5,
+        };
+        ctx.moveTo(a0.x, a0.y);
+        ctx.lineTo(mid.x, mid.y);
+        ctx.lineTo(a1.x, a1.y);
+      }
+      ctx.stroke();
+
+      // 3. Inner & Outer Glowing Morphing Rails (gunmetal bed -> chrome rim -> plasma -> specular core)
+      for (let l = 0; l < 2; l++) {
+        const arr = l === 0 ? pts0 : pts1;
+        const isActive = player.lane === l;
+        ctx.beginPath();
+        ctx.moveTo(arr[0].x, arr[0].y);
+        for (let i = 1; i <= N; i++) ctx.lineTo(arr[i].x, arr[i].y);
+        ctx.lineWidth = isActive ? 12 : 8;
+        ctx.strokeStyle = "#0b1120";
+        ctx.stroke();
+        ctx.lineWidth = isActive ? 6.5 : 4.2;
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.38)";
+        ctx.stroke();
+        ctx.lineWidth = isActive ? 4.4 : 2.6;
+        ctx.strokeStyle = isActive ? (l === 0 ? "#22d3ee" : "#fbbf24") : "rgba(186, 230, 253, 0.45)";
+        ctx.stroke();
+        if (isActive) {
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+        }
+      }
+
+      // 4. Morphing Singularity Engine Core gliding smoothly from orbit tower to horizon
+      const orbitCoreX = cx;
+      const orbitCoreY = cy + oc.shiftY;
+      const railCoreP = projectRailPoint(m.coreX, 0, 0, 1, m);
+      const railCoreX = railCoreP.x;
+      const railCoreY = railCoreP.y - 20;
+      const morphCoreX = orbitCoreX + (railCoreX - orbitCoreX) * u;
+      const morphCoreY = orbitCoreY + (railCoreY - orbitCoreY) * u;
+      const orbitCoreR = Math.max(24, innerRadius * 0.36);
+      const railCoreR = m.coreR * Math.max(0.72, railCoreP.scale * 1.28);
+      const morphCoreR = orbitCoreR + (railCoreR - orbitCoreR) * u;
+      ctx.save();
+      ctx.translate(morphCoreX, morphCoreY);
+      drawSingularityCoreBody(morphCoreR, true, 0.5 + 0.5 * Math.sin(bgTime * 18), 3.6);
+      ctx.restore();
+
+      // 5. Morphing Singularity Beetle gliding & pivoting smoothly from track tangent to straight up!
+      const oPx = cx + Math.cos(player.angle) * player.radius;
+      const oPy = cy + Math.sin(player.angle) * player.radius;
+      const oFloor = orbitWorldToScreen(oPx, oPy);
+      const rFloor = projectRailPoint(m.playerX, railPlayerY, 0, 1, m);
+      const bFloorX = oFloor.x + (rFloor.x - oFloor.x) * u;
+      const bFloorY = oFloor.y + (rFloor.y - oFloor.y) * u;
+      const bStartHeading = player.direction > 0 ? -Math.PI / 2 : Math.PI / 2;
+      const bHeading = bStartHeading * (1 - u);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+      ctx.beginPath();
+      ctx.ellipse(bFloorX, bFloorY, playerSize * 1.35, playerSize * 0.5, 0, 0, TWO_PI);
+      ctx.fill();
+      drawSingularityBeetle(bFloorX, bFloorY - 18, bHeading, 1.12, 0, 0.85);
+      ctx.restore();
+
+      railAngle = savedRailAngle;
+      for (const w of ringWaves) {
+        const alpha = Math.max(0, w.life / w.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.7;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, w.radius, 0, TWO_PI);
+        ctx.lineWidth = w.lineWidth;
+        ctx.strokeStyle = w.color;
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (isRailScene) {
+      const m = getRailMetrics();
+      const startX = -m.edgeExtent;
+      const endX = m.coreX - m.coreR * 0.72;
 
       if (railCam3D > 0.002) {
         // --- 2.5D Elevated 3rd-Person Chase Perspective Renderer ---
@@ -10555,41 +10816,21 @@
       const vShake = state === "VICTORY_ANIM" && victoryAnim.fired && !victoryAnim.exploded ? 4 + victoryAnim.crackProg * 6 : 0;
       ctx.translate(cx + (Math.random() - 0.5) * vShake, cy + (Math.random() - 0.5) * vShake);
       if (ocCore) {
-        // Undo camera rotation & Y-squash so core stands tall, spherical & 3D in chase view!
+        // Undo camera rotation & Y-squash so core stays DEAD-CENTER and 1:1 spherical in 3rd-person!
         ctx.rotate(-ocCore.rot);
         ctx.scale(1, ocCore.scaleX / ocCore.scaleY);
-        const towerH = 34 * ocCore.e;
-        const baseW = coreR * 0.72;
-        // 3D armored vertical reactor tower shaft
+        // Concentric machined gunmetal base bezel ring
         ctx.fillStyle = "#0b1120";
-        ctx.strokeStyle = "#475569";
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.52)";
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
-        ctx.moveTo(-baseW * 0.7, 0);
-        ctx.lineTo(-baseW * 0.45, -towerH);
-        ctx.lineTo(baseW * 0.45, -towerH);
-        ctx.lineTo(baseW * 0.7, 0);
-        ctx.closePath();
+        ctx.arc(0, 0, coreR * 1.12, 0, TWO_PI);
         ctx.fill();
         ctx.stroke();
-        // Vertical glowing plasma conduit inside tower
-        ctx.fillStyle = `rgba(${sector.accentRgb}, 0.55)`;
-        ctx.fillRect(-3.5, -towerH, 7, towerH);
-        // Steel collar ribs
-        ctx.strokeStyle = "#94a3b8";
-        ctx.lineWidth = 1.3;
-        for (let r = 1; r <= 2; r++) {
-          const ry = -(towerH * r) / 3;
-          ctx.beginPath();
-          ctx.moveTo(-baseW * (0.7 - r * 0.08), ry);
-          ctx.lineTo(baseW * (0.7 - r * 0.08), ry);
-          ctx.stroke();
-        }
-        ctx.translate(0, -towerH);
-        // Dark 3D underside rim behind core sphere
+        // Subtle 3D underside depth crescent
         ctx.fillStyle = "#020617";
         ctx.beginPath();
-        ctx.arc(0, 5 * ocCore.e, coreR * 1.02, 0, TWO_PI);
+        ctx.arc(0, 4.5 * ocCore.e, coreR * 1.02, 0, TWO_PI);
         ctx.fill();
       }
     const rimColor = bossActive
@@ -11687,11 +11928,18 @@
         ctx.strokeStyle = titanRed ? "#ffe4e6" : sector.hazardCore;
         ctx.stroke();
 
-        // 3D vertical extruded barrier wall when in 3rd-person chase view (solves foreshortening!)
+        // Flush, track-mounted 3D curved plasma gate in 3rd-person (aligned cleanly along the rail!)
         if (orbitCam3D > 0.01 && state !== "MENU" && state !== "VICTORY_ANIM" && state !== "VICTORY") {
           const ocH = getOrbitCamParams();
-          const hOffX = ocH.upX * 14 * ocH.e;
-          const hOffY = ocH.upY * 14 * ocH.e;
+          const hOffX = ocH.upX * 6.5 * ocH.e;
+          const hOffY = ocH.upY * 6.5 * ocH.e;
+          // Solid dark-gunmetal barrier wall mid-layer bridging track base to top cap
+          ctx.beginPath();
+          ctx.arc(cx + hOffX * 0.5, cy + hOffY * 0.5, r, startA, endA);
+          ctx.lineWidth = baseW * 0.9;
+          ctx.strokeStyle = "#0f172a";
+          ctx.stroke();
+          // Twin radial steel end-posts aligned to the ring
           ctx.strokeStyle = "#cbd5e1";
           ctx.lineWidth = 2.0;
           ctx.beginPath();
@@ -11702,15 +11950,16 @@
             ctx.lineTo(bx + hOffX, by + hOffY);
           }
           ctx.stroke();
+          // Flush glowing plasma top-edge strip + specular filament
           ctx.beginPath();
           ctx.arc(cx + hOffX, cy + hOffY, r, startA, endA);
-          ctx.lineWidth = baseW * 0.72;
+          ctx.lineWidth = baseW * 0.64;
           ctx.strokeStyle = "#0f172a";
           ctx.stroke();
-          ctx.lineWidth = baseW * 0.44;
+          ctx.lineWidth = baseW * 0.4;
           ctx.strokeStyle = hCol;
           ctx.stroke();
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.5;
           ctx.strokeStyle = titanRed ? "#ffe4e6" : "#ffffff";
           ctx.stroke();
         }
@@ -11942,7 +12191,8 @@
           const screenHeading = player.angle + ocP.rot;
           if (isDriftMode) {
             const flareAmt = Math.min(1, audioBass * 0.65 + (dashPhaseTimer > 0 ? 0.5 : 0) + (driftMorph > 0.02 && driftMorph < 0.98 ? 0.85 : 0));
-            drawSingularityBeetle(0, -hoverH, screenHeading + Math.PI / 2, 1.12, 0, flareAmt);
+            const orbitBeetleHeading = player.direction > 0 ? -Math.PI / 2 : Math.PI / 2;
+            drawSingularityBeetle(0, -hoverH, orbitBeetleHeading, 1.12, 0, flareAmt);
           } else {
             drawPlayerShape(0, -hoverH + 5 * ocP.e, "#0f172a", "#475569", 0.95, screenHeading, 1.05);
             drawPlayerShape(0, -hoverH, drawCol, drawCore, 1, screenHeading, 1.05);
