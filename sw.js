@@ -1,4 +1,4 @@
-const CACHE_NAME = "orbit-dodge-pwa-v43";
+const CACHE_NAME = "orbit-dodge-pwa-v45";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

@@ -2679,7 +2679,7 @@
   const CLASSIC_BASS_PATTERN = [0, 0, 0, 0, 3, 3, 5, 5, 0, 0, 7, 7, 5, 5, 3, 2];
   const CLASSIC_ARP_PATTERN = [0, 2, 4, 6, 4, 2, 5, 4, 0, 2, 4, 7, 6, 4, 3, 2];
 
-  // 16-Track Original Soundtrack (3 Procedural Synth Originals + 13 Compressed MP3 Soundtracks)
+  // 17-Track Original Soundtrack (3 Procedural Synth Originals + 14 Compressed MP3 Soundtracks)
   const MUSIC_TRACKS = [
     {
       name: "TITAN REQUIEM",
@@ -2726,8 +2726,9 @@
     { name: "TERMINAL RAIN", engine: "audio", src: "./audio/Terminal_Rain.mp3" },
     { name: "TWO MOONS APART", engine: "audio", src: "./audio/Two_Moons_Apart.mp3" },
     { name: "A THRONE OF COLD BRASS", engine: "audio", src: "./audio/A_Throne_of_Cold_Brass.mp3" },
-    { name: "CELESTIAL PIANO", engine: "audio", src: "./audio/Celestial_Piano.mp3" },
-    { name: "SOLAR FLAMENCO", engine: "audio", src: "./audio/Solar_Flamenco.mp3" },
+    { name: "OBSIDIAN CHOIR", engine: "audio", src: "./audio/Obsidian_Choir.mp3" },
+    { name: "MIRAGE PULSE", engine: "audio", src: "./audio/Mirage_Pulse.mp3" },
+    { name: "HYPER OVERDRIVE", engine: "audio", src: "./audio/Hyper_Overdrive.mp3" },
   ];
 
   let activeTrackIndex = Math.floor(Math.random() * MUSIC_TRACKS.length);
