@@ -3971,18 +3971,20 @@
 
   function getOrbitCamParams() {
     const e = orbitCam3D * orbitCam3D * (3 - 2 * orbitCam3D);
-    const scaleX = 1 + e * 0.32;
-    const scaleY = scaleX * (1 - e * 0.42);
-    const shiftY = -e * Math.min(width, height) * 0.12;
+    const scaleX = 1 + e * 0.42;
+    const scaleY = scaleX * (1 - e * 0.36);
+    const minD = Math.min(width, height);
+    const shiftX = e * minD * 0.13;
+    const shiftY = -e * minD * 0.15;
     const rot = orbitCamAngle;
     const upX = -Math.sin(rot);
     const upY = -Math.cos(rot);
-    return { e, scaleX, scaleY, shiftY, rot, upX, upY };
+    return { e, scaleX, scaleY, shiftX, shiftY, rot, upX, upY };
   }
 
   function applyOrbitCamTransform() {
     const oc = getOrbitCamParams();
-    ctx.translate(cx, cy + oc.shiftY);
+    ctx.translate(cx + oc.shiftX, cy + oc.shiftY);
     ctx.scale(oc.scaleX, oc.scaleY);
     ctx.rotate(oc.rot);
     ctx.translate(-cx, -cy);
@@ -3997,9 +3999,17 @@
     const rx = dx * c - dy * s;
     const ry = dx * s + dy * c;
     return {
-      x: cx + rx * oc.scaleX,
+      x: cx + oc.shiftX + rx * oc.scaleX,
       y: cy + oc.shiftY + ry * oc.scaleY,
     };
+  }
+
+  function unsquashInOrbitCam() {
+    if (orbitCam3D > 0.01 && state !== "MENU" && state !== "VICTORY_ANIM" && state !== "VICTORY") {
+      const oc = getOrbitCamParams();
+      ctx.rotate(-oc.rot);
+      ctx.scale(1, oc.scaleX / oc.scaleY);
+    }
   }
   let railHazardTimer = 1.25;
   let railBeamTimer = 6.0;
@@ -6032,6 +6042,7 @@
           const ringR = 16 + (1 - prog) * 14;
           ctx.save();
           ctx.translate(bx, by);
+          unsquashInOrbitCam();
 
           // CRT segmented countdown reticle + 8 tick marks
           ctx.strokeStyle = `rgba(251, 146, 60, ${0.28 + prog * 0.6})`;
@@ -6232,6 +6243,7 @@
         const vx = cx + Math.cos(o.angle) * r;
         const vy = cy + Math.sin(o.angle) * r;
         ctx.translate(vx, vy);
+        unsquashInOrbitCam();
 
         // Outer counter-rotating CRT phase ring (sky)
         ctx.save();
@@ -6324,6 +6336,7 @@
         for (const a of [a1, a2]) {
           ctx.save();
           ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+          unsquashInOrbitCam();
           ctx.rotate(a);
           // Steel flange collar
           ctx.fillStyle = "#334155";
@@ -6355,6 +6368,7 @@
           const sy = cy + Math.sin(ang) * r;
           ctx.save();
           ctx.translate(sx, sy);
+          unsquashInOrbitCam();
           ctx.rotate(bgTime * (o.active ? 7.5 : 2));
           // Precision 10-tooth beveled circular steel sawblade
           const teeth = 10;
@@ -7326,7 +7340,7 @@
       if (driftSubMode === "orbit") {
         orbitCam3D = 1;
         orbitCam3DTarget = 1;
-        orbitCamAngle += signedAngleDelta(orbitCamAngle, Math.PI / 2 - player.angle) * Math.min(1, rawDt * 14);
+        orbitCamAngle += signedAngleDelta(orbitCamAngle, Math.PI / 2 - player.angle - player.direction * 0.22) * Math.min(1, rawDt * 14);
         if (driftMorphTarget === 0) {
           driftPhaseTimer -= dt;
           if (driftPhaseTimer <= 0) {
@@ -7355,13 +7369,14 @@
           railTargetAngle = -Math.PI / 2;
           railCam3D = 1;
           railCam3DTarget = 1;
-          railCam3DTimer = 7.0 + Math.random() * 3.5;
-          railShiftTimer = 3.6 + Math.random() * 2.4;
+          railCam3DTimer = 14.0 + Math.random() * 4.5;
+          railShiftTimer = 3.6 + Math.random() * 2.2;
           railShiftWarnTimer = 0;
           railSpinTimer = 0;
           railSpinSpeed = 0;
+          railShiftsSince3D = 0;
           railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
-          driftPhaseTimer = 20 + Math.random() * 8;
+          driftPhaseTimer = 36 + Math.random() * 10;
           driftPendingRecoil = false;
           spawnRailOrb();
           sectorPill.textContent = getModeLevelLabel();
@@ -7395,8 +7410,8 @@
           hazards = []; solarFlares = []; pulseWaves = []; orbitalHazards = [];
           orbitCam3D = 1;
           orbitCam3DTarget = 1;
-          orbitCamAngle = Math.PI / 2 - player.angle;
-          driftPhaseTimer = 15 + Math.random() * 7;
+          orbitCamAngle = Math.PI / 2 - player.angle - player.direction * 0.22;
+          driftPhaseTimer = 13 + Math.random() * 4;
           spawnOrb();
           sectorPill.textContent = getModeLevelLabel();
         }
@@ -7406,7 +7421,7 @@
     if (playMode !== "rail" && playMode !== "drift" && !inSafePractice) {
       if (orbitCam3DTarget === 1) {
         orbitCam3D = Math.min(1, orbitCam3D + rawDt * (reducedMotion ? 0.85 : 1.05));
-        const targetRot = Math.PI / 2 - player.angle;
+        const targetRot = Math.PI / 2 - player.angle - player.direction * 0.22;
         orbitCamAngle += signedAngleDelta(orbitCamAngle, targetRot) * Math.min(1, rawDt * (orbitCam3D > 0.7 ? 14 : 6.5));
         orbitCam3DTimer -= dt;
         if (orbitCam3DTimer <= 0) {
@@ -7491,19 +7506,20 @@
           const canSpin = isDrift || (!activeLvl && modeLevel >= 2) || (activeLvl && activeLvl.id >= 4);
           const roll = Math.random();
           const dir = Math.random() < 0.5 ? 1 : -1;
-          const backTo3DChance = isDrift ? 0.28 : 0.52;
-          if (railCam3DTarget === 0 && ((!isDrift && railShiftsSince3D >= 1) || roll < backTo3DChance)) {
+          const backTo3DChance = isDrift ? 0.25 : 0.52;
+          const allowReturn3D = isDrift ? railShiftsSince3D >= 3 : (railShiftsSince3D >= 1 || roll < backTo3DChance);
+          if (railCam3DTarget === 0 && (allowReturn3D && (!isDrift || roll < backTo3DChance))) {
             railShiftsSince3D = 0;
             railTargetAngle = Math.round((railAngle + Math.PI / 2) / TWO_PI) * TWO_PI - Math.PI / 2;
             railCam3DTarget = 1;
-            railCam3DTimer = isDrift ? (7.5 + Math.random() * 3.5) : (19.0 + Math.random() * 5.0);
+            railCam3DTimer = isDrift ? (14.0 + Math.random() * 4.5) : (19.0 + Math.random() * 5.0);
             railShiftCooldown = 1.05;
             showToast("🎥 3RD-PERSON CHASE!", "HYPER PERSPECTIVE ENGAGED");
             playSoftTone(150, 0.34, 0.11, 230);
-          } else if (canSpin && roll < (isDrift ? 0.62 : 0.78)) {
+          } else if (canSpin && roll < (isDrift ? 0.65 : 0.78)) {
             railShiftsSince3D++;
             railSpinSpeed = dir * (0.34 + Math.min(0.28, difficulty * 0.24));
-            railSpinTimer = 5.5 + Math.random() * 4.0;
+            railSpinTimer = isDrift ? (7.5 + Math.random() * 4.0) : (5.5 + Math.random() * 4.0);
             railShiftCooldown = 0.6;
             showToast("⟳ VORTEX DRIFT!", dir > 0 ? "CW CONTINUOUS SPIN" : "CCW CONTINUOUS SPIN");
             playSoftTone(170, 0.32, 0.1, 210);
@@ -9837,7 +9853,7 @@
       }
 
       // 4. Morphing Singularity Engine Core gliding smoothly from orbit tower to horizon
-      const orbitCoreX = cx;
+      const orbitCoreX = cx + oc.shiftX;
       const orbitCoreY = cy + oc.shiftY;
       const railCoreP = projectRailPoint(m.coreX, 0, 0, 1, m);
       const railCoreX = railCoreP.x;
@@ -9894,67 +9910,166 @@
         const gyroSpeed = shifting ? 4.2 : 1.0;
 
         ctx.save();
-        // Perspective highway deck between the two rails
-        const dlNear = projectRailPoint(minVisX, -m.laneOffset, 0, railCam3D, m);
-        const drNear = projectRailPoint(minVisX, m.laneOffset, 0, railCam3D, m);
-        const drFar = projectRailPoint(endX, m.laneOffset, 0, railCam3D, m);
-        const dlFar = projectRailPoint(endX, -m.laneOffset, 0, railCam3D, m);
-        ctx.fillStyle = `rgba(10, 18, 38, ${0.42 * e})`;
+        // --- FULL 3D SUSPENDED MAGLEV VIADUCT (zero shadowBlur, 60fps) ---
+        const curbOff = m.laneOffset + 26;
+        const deckNearL = projectRailPoint(minVisX, -curbOff, 0, railCam3D, m);
+        const deckNearR = projectRailPoint(minVisX, curbOff, 0, railCam3D, m);
+        const deckFarR = projectRailPoint(endX, curbOff, 0, railCam3D, m);
+        const deckFarL = projectRailPoint(endX, -curbOff, 0, railCam3D, m);
+
+        // 1. Under-Viaduct Structural Support Pylons plunging into the dark void
+        ctx.fillStyle = "rgba(8, 13, 26, 0.72)";
+        ctx.strokeStyle = "rgba(71, 85, 105, 0.42)";
+        ctx.lineWidth = 1.2;
+        for (let px = endX - 60 - (railScrollOffset * 2) % 120; px > minVisX; px -= 120) {
+          for (const side of [-1, 1]) {
+            const topP = projectRailPoint(px, side * (curbOff - 6), 0, railCam3D, m);
+            const botP = projectRailPoint(px, side * (curbOff + 8), -34 * e, railCam3D, m);
+            const pw = Math.max(2, 5.5 * topP.scale);
+            ctx.beginPath();
+            ctx.moveTo(topP.x - pw, topP.y);
+            ctx.lineTo(topP.x + pw, topP.y);
+            ctx.lineTo(botP.x + pw * 0.7, botP.y);
+            ctx.lineTo(botP.x - pw * 0.7, botP.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // 2. 3D Highway Underside Slab Thickness
+        const slabNearL = projectRailPoint(minVisX, -curbOff, -9 * e, railCam3D, m);
+        const slabNearR = projectRailPoint(minVisX, curbOff, -9 * e, railCam3D, m);
+        const slabFarR = projectRailPoint(endX, curbOff, -9 * e, railCam3D, m);
+        const slabFarL = projectRailPoint(endX, -curbOff, -9 * e, railCam3D, m);
+        ctx.fillStyle = "#030712";
         ctx.beginPath();
-        ctx.moveTo(dlNear.x, dlNear.y);
-        ctx.lineTo(drNear.x, drNear.y);
-        ctx.lineTo(drFar.x, drFar.y);
-        ctx.lineTo(dlFar.x, dlFar.y);
+        ctx.moveTo(slabNearL.x, slabNearL.y);
+        ctx.lineTo(slabNearR.x, slabNearR.y);
+        ctx.lineTo(slabFarR.x, slabFarR.y);
+        ctx.lineTo(slabFarL.x, slabFarL.y);
         ctx.closePath();
         ctx.fill();
 
-        // Perspective speed cross-ties rushing from core toward camera
-        ctx.strokeStyle = `rgba(148, 163, 184, ${0.18 + 0.08 * e})`;
-        ctx.lineWidth = 1.4;
+        // 3. Polished Obsidian-Chrome Roadbed Deck with Core Specular Reflection
+        const deckGrad = ctx.createLinearGradient(0, deckFarL.y, 0, deckNearL.y);
+        deckGrad.addColorStop(0, "rgba(14, 24, 48, 0.88)");
+        deckGrad.addColorStop(0.55, "rgba(8, 15, 32, 0.84)");
+        deckGrad.addColorStop(1, "rgba(4, 8, 20, 0.92)");
+        ctx.fillStyle = deckGrad;
+        ctx.beginPath();
+        ctx.moveTo(deckNearL.x, deckNearL.y);
+        ctx.lineTo(deckNearR.x, deckNearR.y);
+        ctx.lineTo(deckFarR.x, deckFarR.y);
+        ctx.lineTo(deckFarL.x, deckFarL.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Center shimmering core reflection streak along obsidian deck
+        const refNearL = projectRailPoint(minVisX, -14, 0, railCam3D, m);
+        const refNearR = projectRailPoint(minVisX, 14, 0, railCam3D, m);
+        const refFarR = projectRailPoint(endX, 10, 0, railCam3D, m);
+        const refFarL = projectRailPoint(endX, -10, 0, railCam3D, m);
+        const refGrad = ctx.createLinearGradient(0, refFarL.y, 0, refNearL.y);
+        refGrad.addColorStop(0, `rgba(56, 189, 248, ${0.26 + audioBass * 0.16})`);
+        refGrad.addColorStop(0.5, `rgba(148, 163, 184, ${0.09 + audioBass * 0.06})`);
+        refGrad.addColorStop(1, "rgba(14, 165, 233, 0.02)");
+        ctx.fillStyle = refGrad;
+        ctx.beginPath();
+        ctx.moveTo(refNearL.x, refNearL.y);
+        ctx.lineTo(refNearR.x, refNearR.y);
+        ctx.lineTo(refFarR.x, refFarR.y);
+        ctx.lineTo(refFarL.x, refFarL.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // 4. Embedded Bass-Reactive Glowing Floor Chevrons rushing toward camera
+        const chevAlpha = Math.min(0.75, 0.24 + audioBass * 0.36 + beatPulse * 0.18);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${chevAlpha})`;
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
         for (let tx = endX - railScrollOffset; tx > minVisX; tx -= 48) {
-          const pL = projectRailPoint(tx, -m.laneOffset, 0, railCam3D, m);
-          const pR = projectRailPoint(tx, m.laneOffset, 0, railCam3D, m);
+          const pL = projectRailPoint(tx, -m.laneOffset + 10, 0, railCam3D, m);
+          const pR = projectRailPoint(tx, m.laneOffset - 10, 0, railCam3D, m);
+          const pTip = projectRailPoint(tx - 16, 0, 0, railCam3D, m);
           ctx.moveTo(pL.x, pL.y);
+          ctx.lineTo(pTip.x, pTip.y);
           ctx.lineTo(pR.x, pR.y);
         }
         ctx.stroke();
 
-        // Perspective glowing rails (machined gunmetal bed, steel bevels, glowing plasma, specular core)
-        const railSegs = 14;
+        // 5. 3D Extruded Outer Side-Wall Curbs + Rushing LED Edge Marker Lights
+        for (const side of [-1, 1]) {
+          const cBase0 = projectRailPoint(minVisX, side * curbOff, 0, railCam3D, m);
+          const cBase1 = projectRailPoint(endX, side * curbOff, 0, railCam3D, m);
+          const cTop0 = projectRailPoint(minVisX, side * (curbOff + 4), 13 * e, railCam3D, m);
+          const cTop1 = projectRailPoint(endX, side * (curbOff + 4), 13 * e, railCam3D, m);
+          // Outer armored steel wall face
+          ctx.fillStyle = "#0f172a";
+          ctx.strokeStyle = "#475569";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(cBase0.x, cBase0.y);
+          ctx.lineTo(cBase1.x, cBase1.y);
+          ctx.lineTo(cTop1.x, cTop1.y);
+          ctx.lineTo(cTop0.x, cTop0.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Brushed liquid-chrome top bevel strip
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(cTop0.x, cTop0.y);
+          ctx.lineTo(cTop1.x, cTop1.y);
+          ctx.stroke();
+          // Rushing cyan/amber LED edge marker lights along curb
+          ctx.fillStyle = side < 0 ? "#22d3ee" : "#fbbf24";
+          for (let lx = endX - railScrollOffset; lx > minVisX; lx -= 48) {
+            const ledP = projectRailPoint(lx, side * (curbOff + 1), 8 * e, railCam3D, m);
+            const rLed = Math.max(1.2, 2.4 * ledP.scale);
+            ctx.beginPath();
+            ctx.arc(ledP.x, ledP.y, rLed, 0, TWO_PI);
+            ctx.fill();
+          }
+        }
+
+        // 6. FILLED TAPERED CHROME-TROUGH RAILS (real 3D width quads, NOT thin strokes!)
+        const drawTaperedQuad = (ly, halfW, fill, stroke = null, lw = 1) => {
+          const a0 = projectRailPoint(minVisX, ly - halfW, 0.5 * e, railCam3D, m);
+          const a1 = projectRailPoint(minVisX, ly + halfW, 0.5 * e, railCam3D, m);
+          const b1 = projectRailPoint(endX, ly + halfW, 0.5 * e, railCam3D, m);
+          const b0 = projectRailPoint(endX, ly - halfW, 0.5 * e, railCam3D, m);
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y); ctx.lineTo(b0.x, b0.y);
+          ctx.closePath();
+          ctx.fill();
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+        };
         for (let l = 0; l < 2; l++) {
           const ly = l === 0 ? -m.laneOffset : m.laneOffset;
           const isActive = player.lane === l;
-          const rCol = isActive ? (l === 0 ? "#22d3ee" : "#fbbf24") : "rgba(186, 230, 253, 0.45)";
-          const rGlow = isActive ? (l === 0 ? "rgba(34, 211, 238, 0.28)" : "rgba(251, 191, 36, 0.28)") : "rgba(2, 6, 23, 0.5)";
-          // Brushed steel outer bevel edge
-          const edgeL0 = projectRailPoint(minVisX, ly + (l === 0 ? -6 : 6), 0, railCam3D, m);
-          const edgeL1 = projectRailPoint(endX, ly + (l === 0 ? -6 : 6), 0, railCam3D, m);
-          ctx.strokeStyle = isActive ? "rgba(148, 163, 184, 0.55)" : "rgba(100, 116, 139, 0.3)";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.moveTo(edgeL0.x, edgeL0.y); ctx.lineTo(edgeL1.x, edgeL1.y); ctx.stroke();
-          for (let s = 0; s < railSegs; s++) {
-            const x0 = minVisX + ((endX - minVisX) * s) / railSegs;
-            const x1 = minVisX + ((endX - minVisX) * (s + 1)) / railSegs;
-            const p0 = projectRailPoint(x0, ly, 0, railCam3D, m);
-            const p1 = projectRailPoint(x1, ly, 0, railCam3D, m);
-            const avgS = (p0.scale + p1.scale) * 0.5;
-            ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1.x, p1.y);
-            ctx.lineWidth = (isActive ? 12.5 : 7.5) * avgS;
-            ctx.strokeStyle = "#0b1120";
-            ctx.stroke();
-            ctx.lineWidth = (isActive ? 11 : 6.5) * avgS;
-            ctx.strokeStyle = rGlow;
-            ctx.stroke();
-            ctx.lineWidth = (isActive ? 4.4 : 2.5) * avgS;
-            ctx.strokeStyle = rCol;
-            ctx.stroke();
-            if (isActive) {
-              ctx.lineWidth = 1.4 * avgS;
-              ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
-              ctx.stroke();
+          const rCol = isActive ? (l === 0 ? "#22d3ee" : "#fbbf24") : "rgba(148, 163, 184, 0.45)";
+          // Wide recessed dark gunmetal trough
+          drawTaperedQuad(ly, isActive ? 10.5 : 8.0, "#050b16", isActive ? "#cbd5e1" : "#475569", 1.3);
+          // Brushed liquid-chrome flange strips
+          drawTaperedQuad(ly - (isActive ? 8.2 : 6.2), 1.6, isActive ? "#e2e8f0" : "#64748b");
+          drawTaperedQuad(ly + (isActive ? 8.2 : 6.2), 1.6, isActive ? "#e2e8f0" : "#64748b");
+          // Glowing plasma energy ribbon inside trough
+          drawTaperedQuad(ly, isActive ? 5.2 : 3.0, rCol);
+          if (isActive) {
+            // White-hot specular core ribbon
+            drawTaperedQuad(ly, 1.8, "#ffffff");
+            // 3 traveling plasma energy surges racing down active trough
+            ctx.fillStyle = "#ffffff";
+            for (let p = 0; p < 3; p++) {
+              const u = (bgTime * 0.95 + p / 3) % 1;
+              const sx = endX - u * (endX - minVisX);
+              const sp = projectRailPoint(sx, ly, 1 * e, railCam3D, m);
+              ctx.beginPath();
+              ctx.ellipse(sp.x, sp.y, Math.max(2, 4.2 * sp.scale), Math.max(3, 10 * sp.scale), 0, 0, TWO_PI);
+              ctx.fill();
             }
           }
         }
@@ -10263,21 +10378,52 @@
         ctx.translate(cx, cy);
         ctx.rotate(railAngle);
 
-        // Retro-industrial glowing rail lanes (gunmetal bed, steel bevels, plasma channel, traveling pulses)
+        // Obsidian-Chrome Maglev Viaduct deck & outer guardrail curbs in 2D
+        const curb2D = m.laneOffset + 22;
+        ctx.fillStyle = "rgba(7, 13, 28, 0.72)";
+        ctx.fillRect(startX, -curb2D, endX - startX, curb2D * 2);
+        // Brushed liquid-chrome outer guardrails
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(startX, -curb2D); ctx.lineTo(endX, -curb2D);
+        ctx.moveTo(startX, curb2D); ctx.lineTo(endX, curb2D);
+        ctx.stroke();
+        // Bass-reactive embedded floor chevron light-bars
+        ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(0.65, 0.22 + audioBass * 0.34 + beatPulse * 0.16)})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        for (let tx = endX - railScrollOffset; tx > startX; tx -= 48) {
+          ctx.moveTo(tx, -m.laneOffset + 10);
+          ctx.lineTo(tx - 14, 0);
+          ctx.lineTo(tx, m.laneOffset - 10);
+        }
+        ctx.stroke();
+        // Rushing LED edge marker lights along outer curbs
+        for (const side of [-1, 1]) {
+          ctx.fillStyle = side < 0 ? "#22d3ee" : "#fbbf24";
+          for (let lx = endX - railScrollOffset; lx > startX; lx -= 48) {
+            ctx.beginPath();
+            ctx.arc(lx, side * curb2D, 2.2, 0, TWO_PI);
+            ctx.fill();
+          }
+        }
+
+        // Machined double-flange chrome-trough rail lanes
         for (let l = 0; l < 2; l++) {
           const ly = l === 0 ? -m.laneOffset : m.laneOffset;
           const isActive = player.lane === l;
-          const bev = isActive ? 4.4 : 3.2;
-          // Gunmetal bed
+          const bev = isActive ? 6.4 : 4.6;
+          // Recessed dark gunmetal trough
           ctx.beginPath();
           ctx.moveTo(startX, ly);
           ctx.lineTo(endX, ly);
-          ctx.lineWidth = isActive ? 11 : 7.5;
-          ctx.strokeStyle = "#0b1120";
+          ctx.lineWidth = isActive ? 14 : 10;
+          ctx.strokeStyle = "#050b16";
           ctx.stroke();
-          // Twin brushed-steel edges
-          ctx.strokeStyle = isActive ? "rgba(148, 163, 184, 0.55)" : "rgba(100, 116, 139, 0.34)";
-          ctx.lineWidth = 1.1;
+          // Twin brushed liquid-chrome flange walls
+          ctx.strokeStyle = isActive ? "#e2e8f0" : "#64748b";
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.moveTo(startX, ly - bev); ctx.lineTo(endX, ly - bev);
           ctx.moveTo(startX, ly + bev); ctx.lineTo(endX, ly + bev);
@@ -10291,19 +10437,19 @@
             ctx.strokeStyle = l === 0 ? "rgba(34, 211, 238, 0.25)" : "rgba(251, 191, 36, 0.25)";
             ctx.stroke();
           }
-          ctx.lineWidth = isActive ? 4.2 : 2.4;
+          ctx.lineWidth = isActive ? 5.0 : 2.6;
           ctx.strokeStyle = isActive ? (l === 0 ? "#22d3ee" : "#fbbf24") : "rgba(186, 230, 253, 0.35)";
           ctx.stroke();
           if (isActive) {
-            ctx.lineWidth = 1.3;
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
             ctx.stroke();
             ctx.fillStyle = "#ffffff";
-            for (let p = 0; p < 2; p++) {
-              const u = (bgTime * 0.65 + p * 0.5) % 1;
+            for (let p = 0; p < 3; p++) {
+              const u = (bgTime * 0.72 + p / 3) % 1;
               const px = endX - u * (endX - Math.max(startX, -m.halfLen * 1.4));
               ctx.beginPath();
-              ctx.arc(px, ly, 2.6, 0, TWO_PI);
+              ctx.arc(px, ly, 2.8, 0, TWO_PI);
               ctx.fill();
             }
           }
@@ -10614,6 +10760,7 @@
             const pyE = b === 0 ? sy1 : sy2;
             ctx.save();
             ctx.translate(pxE, pyE);
+            unsquashInOrbitCam();
             ctx.rotate((b === 0 ? w.angle : oppA));
             ctx.fillStyle = "#0f172a";
             ctx.strokeStyle = "#94a3b8";
@@ -10682,6 +10829,7 @@
             const pyE = b === 0 ? sy1 : sy2;
             ctx.save();
             ctx.translate(pxE, pyE);
+            unsquashInOrbitCam();
             ctx.rotate((b === 0 ? w.angle : oppA));
             ctx.fillStyle = "#0f172a";
             ctx.strokeStyle = "#cbd5e1";
@@ -10754,6 +10902,7 @@
       // Machined thermal vent nozzle at core edge
       ctx.save();
       ctx.translate(sx, sy);
+      unsquashInOrbitCam();
       ctx.rotate(f.angle);
       ctx.fillStyle = "#1e293b";
       ctx.strokeStyle = "#94a3b8";
@@ -10769,6 +10918,7 @@
       // Metallic impact clamp on innerRadius
       ctx.save();
       ctx.translate(cx + cosF * innerRadius, cy + sinF * innerRadius);
+      unsquashInOrbitCam();
       ctx.rotate(f.angle);
       ctx.fillStyle = "#0f172a";
       ctx.strokeStyle = f.active ? "#fdba74" : "#64748b";
@@ -11652,6 +11802,7 @@
       const mr = playerSize * (0.78 + Math.sin(m.pulse) * 0.08);
       ctx.save();
       ctx.translate(mx, my);
+      unsquashInOrbitCam();
       if (arming) ctx.globalAlpha = 0.52;
       ctx.rotate(bgTime * 1.4 + m.angle);
       // 6 beveled metallic contact horns
