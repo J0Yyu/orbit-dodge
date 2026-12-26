@@ -8795,6 +8795,84 @@
       }
       ctx.stroke();
     }
+
+    // Flanking Obsidian Monolith Rib-Walls along far left & right edges (Thumper canyon feel)
+    const wallSpan = Math.min(width * 0.16, 130);
+    const segs = 12;
+    for (const side of [-1, 1]) {
+      const edgeX = side < 0 ? 0 : width;
+      ctx.fillStyle = `rgba(2, 6, 23, ${0.42 + bass * 0.14})`;
+      ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.2, 0.06 + bass * 0.08)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(edgeX, 0);
+      for (let i = 0; i <= segs; i++) {
+        const py = (i / segs) * height;
+        const tooth = i % 2 === 0 ? 0.55 : 1.0;
+        const wave = 0.8 + 0.2 * Math.sin(bgTime * 1.4 + i * 0.9 + side);
+        const depth = wallSpan * tooth * wave * (0.68 + mid * 0.35);
+        ctx.lineTo(edgeX - side * depth, py);
+      }
+      ctx.lineTo(edgeX, height);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 4 Distant Wireframe Void Octahedra slowly tumbling in outer corners
+    const octDist = Math.max(outerRadius * 1.48, maxStarR * 0.72);
+    const octR = Math.max(18, Math.min(38, maxStarR * 0.065));
+    ctx.strokeStyle = `rgba(${sector.accentRgb}, ${Math.min(0.2, 0.065 + beatPulse * 0.09)})`;
+    ctx.lineWidth = 1.2;
+    for (let c = 0; c < 4; c++) {
+      const ca = Math.PI * 0.25 + c * Math.PI * 0.5;
+      const ox = cx + Math.cos(ca) * octDist;
+      const oy = cy + Math.sin(ca) * octDist;
+      const spin = (reducedMotion ? 0.3 : bgTime * (c % 2 === 0 ? 0.32 : -0.28)) + c;
+      const sq = 0.45 + 0.3 * Math.sin(spin * 1.3);
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.rotate(spin);
+      ctx.beginPath();
+      ctx.moveTo(0, -octR);
+      ctx.lineTo(octR * sq, 0);
+      ctx.lineTo(0, octR);
+      ctx.lineTo(-octR * sq, 0);
+      ctx.closePath();
+      ctx.moveTo(-octR * 0.82, 0);
+      ctx.lineTo(octR * 0.82, 0);
+      ctx.moveTo(0, -octR);
+      ctx.lineTo(octR * 0.82, 0);
+      ctx.lineTo(0, octR);
+      ctx.lineTo(-octR * 0.82, 0);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4 Diagonal Bass-Reactive Rhythm Shock-Chevrons surging outward
+    if (!reducedMotion) {
+      const chStart = outerRadius * 1.15;
+      const chAlpha = Math.min(0.2, 0.045 + bass * 0.1 + beatPulse * 0.06);
+      ctx.strokeStyle = `rgba(${sector.accentRgb}, ${chAlpha})`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let d = 0; d < 4; d++) {
+        const da = Math.PI * 0.25 + d * Math.PI * 0.5;
+        for (let k = 0; k < 2; k++) {
+          const p = (bgTime * (0.42 + bass * 0.28) + k * 0.5 + d * 0.13) % 1;
+          const r = chStart + Math.pow(p, 1.7) * (spineOut - chStart);
+          const sz = 10 + p * 18;
+          const cosD = Math.cos(da), sinD = Math.sin(da);
+          const nx = -sinD, ny = cosD;
+          const tx = cx + cosD * r, ty = cy + sinD * r;
+          ctx.moveTo(tx - cosD * sz + nx * sz * 0.9, ty - sinD * sz + ny * sz * 0.9);
+          ctx.lineTo(tx, ty);
+          ctx.lineTo(tx - cosD * sz - nx * sz * 0.9, ty - sinD * sz - ny * sz * 0.9);
+        }
+      }
+      ctx.stroke();
+    }
     ctx.restore();
 
     // Soft ambient audio-reactive nebula pulse (no extra ring around the playable orbits)
@@ -9177,10 +9255,27 @@
           }
         }
 
-        // Singularity Engine Core + twin plasma intake manifolds at the horizon
+        // Singularity Engine Core + twin armored support buttresses + 3D cylindrical drum rim
         if (!coreExploded) {
-          const coreP = projectRailPoint(m.coreX, 0, 0, railCam3D, m);
-          const drawCoreR = m.coreR * Math.max(0.72, coreP.scale * 1.28);
+          const coreFloorP = projectRailPoint(m.coreX, 0, 0, railCam3D, m);
+          const drawCoreR = m.coreR * Math.max(0.72, coreFloorP.scale * 1.28);
+          const coreLiftY = 20 * e;
+          const coreP = { x: coreFloorP.x, y: coreFloorP.y - coreLiftY, scale: coreFloorP.scale };
+
+          // Twin angled armored steel support buttresses plunging into the abyss beneath the track
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 14 * coreFloorP.scale;
+          ctx.beginPath();
+          ctx.moveTo(coreP.x - drawCoreR * 0.65, coreP.y + drawCoreR * 0.45);
+          ctx.lineTo(coreP.x - drawCoreR * 1.05, coreFloorP.y + drawCoreR * 1.5);
+          ctx.moveTo(coreP.x + drawCoreR * 0.65, coreP.y + drawCoreR * 0.45);
+          ctx.lineTo(coreP.x + drawCoreR * 1.05, coreFloorP.y + drawCoreR * 1.5);
+          ctx.stroke();
+          ctx.strokeStyle = "#475569";
+          ctx.lineWidth = 2 * coreFloorP.scale;
+          ctx.stroke();
+
+          // Twin plasma intake manifolds connecting rails up into lifted core
           for (let l = 0; l < 2; l++) {
             const my = l === 0 ? -m.laneOffset : m.laneOffset;
             const mCol = l === 0 ? "#22d3ee" : "#fbbf24";
@@ -9202,6 +9297,25 @@
             ctx.arc(entryX + (railEndP.x - entryX) * pT, entryY + (railEndP.y - entryY) * pT, 2.8 * coreP.scale, 0, TWO_PI);
             ctx.fill();
           }
+
+          // 3D cylindrical armored drum rim behind turbine face for solid thickness
+          ctx.save();
+          ctx.translate(coreP.x, coreP.y + 9 * e);
+          ctx.fillStyle = "#020617";
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let s = 0; s < 8; s++) {
+            const sa = (s * TWO_PI) / 8 + Math.PI / 8;
+            const px = Math.cos(sa) * (drawCoreR * 1.06);
+            const py = Math.sin(sa) * (drawCoreR * 1.06);
+            if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
           ctx.save();
           ctx.translate(coreP.x, coreP.y);
           drawSingularityCoreBody(drawCoreR, shifting, shiftPulse, gyroSpeed);
@@ -9374,17 +9488,35 @@
           ctx.globalAlpha = 1;
         }
 
-        // Player equipped Orb Skin in foreground chase view with contact glow & bank tilt
+        // Player equipped Orb Skin hovering high in foreground with hover beam, under-hull keel & thrusters
         if (state === "PLAYING" || state === "PAUSED") {
           const pFloor = projectRailPoint(m.playerX, railPlayerY, 0, railCam3D, m);
-          const pPos = projectRailPoint(m.playerX, railPlayerY, 8 * e, railCam3D, m);
+          const pPos = projectRailPoint(m.playerX, railPlayerY, 16 * e, railCam3D, m);
           const targetYNow = player.lane === 0 ? -m.laneOffset : m.laneOffset;
           const bankTilt = Math.max(-0.35, Math.min(0.35, ((targetYNow - railPlayerY) / Math.max(1, m.laneOffset)) * 0.45)) * e;
           const pCol = getSkinColor(sector);
-          ctx.fillStyle = "rgba(34, 211, 238, 0.32)";
+          // Grounded floor shadow + glowing hover-beam cone
+          ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
           ctx.beginPath();
-          ctx.ellipse(pFloor.x, pFloor.y, playerSize * 1.25 * pFloor.scale, playerSize * 0.48 * pFloor.scale, 0, 0, TWO_PI);
+          ctx.ellipse(pFloor.x, pFloor.y, playerSize * 1.35 * pFloor.scale, playerSize * 0.5 * pFloor.scale, 0, 0, TWO_PI);
           ctx.fill();
+          ctx.fillStyle = "rgba(34, 211, 238, 0.22)";
+          ctx.beginPath();
+          ctx.moveTo(pPos.x - playerSize * 0.65 * pPos.scale, pPos.y + 3);
+          ctx.lineTo(pPos.x + playerSize * 0.65 * pPos.scale, pPos.y + 3);
+          ctx.lineTo(pFloor.x + playerSize * 1.15 * pFloor.scale, pFloor.y);
+          ctx.lineTo(pFloor.x - playerSize * 1.15 * pFloor.scale, pFloor.y);
+          ctx.closePath();
+          ctx.fill();
+          // Dual rear thruster exhaust plumes
+          const plumeL = (12 + audioBass * 9) * pPos.scale * e;
+          ctx.fillStyle = "rgba(56, 189, 248, 0.68)";
+          ctx.beginPath();
+          ctx.ellipse(pPos.x - 5 * pPos.scale, pPos.y + 8 * pPos.scale + plumeL * 0.35, 2.8 * pPos.scale, plumeL * 0.55, 0, 0, TWO_PI);
+          ctx.ellipse(pPos.x + 5 * pPos.scale, pPos.y + 8 * pPos.scale + plumeL * 0.35, 2.8 * pPos.scale, plumeL * 0.55, 0, 0, TWO_PI);
+          ctx.fill();
+          // 3D dark-steel under-hull keel for solid physical thickness
+          drawPlayerShape(pPos.x, pPos.y + 5 * e * pPos.scale, "#0f172a", "#475569", 0.95, railAngle - Math.PI / 2 + bankTilt, pPos.scale * 1.04);
           drawPlayerShape(pPos.x, pPos.y, pCol, sector.playerCore, 1, railAngle - Math.PI / 2 + bankTilt, pPos.scale);
         }
         ctx.restore();
@@ -9923,24 +10055,7 @@
     const coreSkin = equippedCoreSkin || "reactor";
     const coreSkinObj = CORE_SKINS.find((c) => c.id === coreSkin) || CORE_SKINS[0];
     if (!coreExploded && !hideArenaCoreForIntro) {
-      // 3D towering core column base rings when tilted into 3rd-person chase view
-      if (hasOrbitCam) {
-        const ocCore = getOrbitCamParams();
-        for (let k = 1; k <= 3; k++) {
-          const lift = (k / 3) * 22 * ocCore.e;
-          const kcx = cx + ocCore.upX * lift;
-          const kcy = cy + ocCore.upY * lift;
-          ctx.save();
-          ctx.fillStyle = k === 3 ? "rgba(15, 23, 42, 0.86)" : "#0b1120";
-          ctx.strokeStyle = k === 3 ? `rgba(${sector.accentRgb}, 0.55)` : "rgba(100, 116, 139, 0.45)";
-          ctx.lineWidth = k === 3 ? 2.2 : 1.4;
-          ctx.beginPath();
-          ctx.arc(kcx, kcy, coreR * (1.02 - k * 0.05), 0, TWO_PI);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
+      const ocCore = hasOrbitCam ? getOrbitCamParams() : null;
       const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(8, coreR * 2.35));
       const coreGlowColor = bossActive
         ? "rgba(244, 63, 94, 0.68)"
@@ -9958,6 +10073,44 @@
       ctx.save();
       const vShake = state === "VICTORY_ANIM" && victoryAnim.fired && !victoryAnim.exploded ? 4 + victoryAnim.crackProg * 6 : 0;
       ctx.translate(cx + (Math.random() - 0.5) * vShake, cy + (Math.random() - 0.5) * vShake);
+      if (ocCore) {
+        // Undo camera rotation & Y-squash so core stands tall, spherical & 3D in chase view!
+        ctx.rotate(-ocCore.rot);
+        ctx.scale(1, ocCore.scaleX / ocCore.scaleY);
+        const towerH = 34 * ocCore.e;
+        const baseW = coreR * 0.72;
+        // 3D armored vertical reactor tower shaft
+        ctx.fillStyle = "#0b1120";
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-baseW * 0.7, 0);
+        ctx.lineTo(-baseW * 0.45, -towerH);
+        ctx.lineTo(baseW * 0.45, -towerH);
+        ctx.lineTo(baseW * 0.7, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Vertical glowing plasma conduit inside tower
+        ctx.fillStyle = `rgba(${sector.accentRgb}, 0.55)`;
+        ctx.fillRect(-3.5, -towerH, 7, towerH);
+        // Steel collar ribs
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.3;
+        for (let r = 1; r <= 2; r++) {
+          const ry = -(towerH * r) / 3;
+          ctx.beginPath();
+          ctx.moveTo(-baseW * (0.7 - r * 0.08), ry);
+          ctx.lineTo(baseW * (0.7 - r * 0.08), ry);
+          ctx.stroke();
+        }
+        ctx.translate(0, -towerH);
+        // Dark 3D underside rim behind core sphere
+        ctx.fillStyle = "#020617";
+        ctx.beginPath();
+        ctx.arc(0, 5 * ocCore.e, coreR * 1.02, 0, TWO_PI);
+        ctx.fill();
+      }
     const rimColor = bossActive
       ? "#f43f5e"
       : overdriveTimer > 0
@@ -11132,13 +11285,18 @@
       const activeOrbCol = renderMode === "chroma" ? CHROMA_COLORS[player.lane].hex : skinColor;
 
       // Grounded 3D contact shadow under player orb when in 3rd-person chase view
-      if (hasOrbitCam) {
-        const ocP = getOrbitCamParams();
+      const ocP = hasOrbitCam ? getOrbitCamParams() : null;
+      if (ocP) {
         ctx.save();
-        ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
         ctx.beginPath();
-        ctx.arc(px - ocP.upX * 9 * ocP.e, py - ocP.upY * 9 * ocP.e, playerSize * 1.15, 0, TWO_PI);
+        ctx.arc(px, py, playerSize * 1.25, 0, TWO_PI);
         ctx.fill();
+        ctx.strokeStyle = `rgba(${sector.accentRgb}, 0.35)`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(px, py, playerSize * 1.45, 0, TWO_PI);
+        ctx.stroke();
         ctx.restore();
       }
 
@@ -11227,15 +11385,43 @@
       if (!blinkHide) {
         const drawCol = activeOrbCol;
         const drawCore = renderMode === "chroma" ? CHROMA_COLORS[player.lane].core : sector.playerCore;
-        drawPlayerShape(px, py, drawCol, drawCore, 1);
-        if (renderMode === "chroma") {
+        if (ocP) {
+          const hoverH = 18 * ocP.e;
           ctx.save();
-          ctx.font = "900 11px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillStyle = "#070b14";
-          ctx.fillText(CHROMA_COLORS[player.lane].symbol, px, py + 0.5);
+          ctx.translate(px, py);
+          ctx.rotate(-ocP.rot);
+          ctx.scale(1, ocP.scaleX / ocP.scaleY);
+          // Translucent vertical hover-thruster glow column
+          ctx.fillStyle = `rgba(${sector.accentRgb}, 0.25)`;
+          ctx.beginPath();
+          ctx.moveTo(-playerSize * 0.55, -hoverH + 4);
+          ctx.lineTo(playerSize * 0.55, -hoverH + 4);
+          ctx.lineTo(playerSize * 0.9, 0);
+          ctx.lineTo(-playerSize * 0.9, 0);
+          ctx.closePath();
+          ctx.fill();
+          // 3D dark-gunmetal under-hull keel
+          drawPlayerShape(0, -hoverH + 5 * ocP.e, "#0f172a", "#475569", 0.95, 0, 1.05);
+          drawPlayerShape(0, -hoverH, drawCol, drawCore, 1, 0, 1.05);
+          if (renderMode === "chroma") {
+            ctx.font = "900 11px system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#070b14";
+            ctx.fillText(CHROMA_COLORS[player.lane].symbol, 0, -hoverH + 0.5);
+          }
           ctx.restore();
+        } else {
+          drawPlayerShape(px, py, drawCol, drawCore, 1);
+          if (renderMode === "chroma") {
+            ctx.save();
+            ctx.font = "900 11px system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#070b14";
+            ctx.fillText(CHROMA_COLORS[player.lane].symbol, px, py + 0.5);
+            ctx.restore();
+          }
         }
       }
     }
