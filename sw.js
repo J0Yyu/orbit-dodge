@@ -1,9 +1,9 @@
-const CACHE_NAME = "orbit-dodge-pwa-v45";
+const CACHE_NAME = "orbit-dodge-pwa-v47";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
-  "./style.css",
-  "./game.js",
+  "./style.css?v=47",
+  "./game.js?v=47",
   "./manifest.json",
   "./icons/icon.svg",
   "./icons/icon-192.png",
