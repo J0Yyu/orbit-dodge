@@ -196,6 +196,14 @@
       cue: "HOW IT PLAYS: Tap or Space to jump between the 2 rails — dodge bars & grab gold orbs.",
       bestKey: "orbit_dodge_best_rail_v1",
     },
+    drift: {
+      id: "drift",
+      name: "SINGULARITY DRIFT",
+      cta: "▶ FREE RUN",
+      desc: "Pilot the Liquid-Chrome Singularity Beetle as the Obsidian Maglev Viaduct morphs seamlessly between 3rd-person Orbit and rotating Hyper Rail!",
+      cue: "HOW IT PLAYS: Zero-pause morphs between curved Orbit & Hyper Rail — swap lanes to survive.",
+      bestKey: "orbit_dodge_best_drift_v1",
+    },
     titan: {
       id: "titan",
       name: "TITAN SLAYER",
@@ -1211,6 +1219,10 @@
       { name: "KAI-9", score: 35 }, { name: "VEX", score: 75 }, { name: "NOVA", score: 130 },
       { name: "SOLARIS", score: 200 }, { name: "ZEPHER", score: 290 }, { name: "AETHER", score: 400 }, { name: "APEX", score: 540 },
     ],
+    drift: [
+      { name: "KAI-9", score: 30 }, { name: "VEX", score: 70 }, { name: "NOVA", score: 125 },
+      { name: "SOLARIS", score: 195 }, { name: "ZEPHER", score: 280 }, { name: "AETHER", score: 390 }, { name: "APEX", score: 520 },
+    ],
     classic: [
       { name: "KAI-9", score: 35 }, { name: "VEX", score: 75 }, { name: "NOVA", score: 125 },
       { name: "SOLARIS", score: 185 }, { name: "ZEPHER", score: 260 }, { name: "AETHER", score: 350 }, { name: "APEX", score: 480 },
@@ -1335,6 +1347,7 @@
       tether: "💡 Shock-Tether Tip: Wait for the electric arc to blink OFF, or swap safely to the other ring!",
       apex: "💡 Singularity Saws Tip: Counter-orbiting saws only occupy one ring — hop to the clear ring!",
       rail: "💡 Hyper Rail Tip: Watch ahead toward the Core and jump rails before bars, beams, or gravity shifts arrive!",
+      drift: "💡 Singularity Drift Tip: Stay centered during uncoil/recoil morphs and read 2D 90° shifts early!",
     };
     return tips[cause] || tips.blade;
   }
@@ -1520,9 +1533,10 @@
     getTotalCampaignStars() > 0;
   let menuExtrasExpanded = false;
 
-  const MODE_ORDER = ["classic", "rail", "titan", "chroma", "dual", "hunter"];
+  const MODE_ORDER = ["classic", "drift", "rail", "titan", "chroma", "dual", "hunter"];
   const MODE_SHOWCASE = {
     classic: { tag: "2-RING SURVIVAL", title: "CLASSIC ORBIT", biome: 0, sector: 0 },
+    drift: { tag: "MORPHING 3RD-PERSON LAB", title: "SINGULARITY DRIFT", biome: 5, sector: 0 },
     rail: { tag: "2-RAIL GRAVITY SHIFT", title: "HYPER RAIL", biome: 4, sector: 1 },
     titan: { tag: "BOSS ARENA", title: "TITAN SLAYER", biome: 8, sector: 4 },
     chroma: { tag: "POLARITY FLOW", title: "CHROMA SHATTER", biome: 6, sector: 3 },
@@ -1565,7 +1579,7 @@
     if (prevMode && prevMode !== modeId && audioCtx && audioCtx.state === "running") {
       pickRandomTrack(false, true);
     }
-    campaignPlayMode = modeId;
+    if (modeId !== "drift") campaignPlayMode = modeId;
     if (startOverlay) startOverlay.dataset.activeMode = modeId;
     const m = MODES[modeId];
     const showcase = MODE_SHOWCASE[modeId] || MODE_SHOWCASE.classic;
@@ -1581,12 +1595,17 @@
     const heroStatEl = document.getElementById("heroModeStat");
     const heroLevelsEl = document.getElementById("heroLevelsProgress");
     const heroCardEl = document.getElementById("heroModeCard");
+    const openLevelsBtn = document.getElementById("openModeLevelsBtn");
     if (heroTagEl) heroTagEl.textContent = showcase.tag;
     if (heroTitleEl) heroTitleEl.textContent = showcase.title;
     if (heroStatEl) {
-      heroStatEl.textContent = `BEST ${getModeBest(modeId)} · ★ ${getTotalCampaignStars(modeId)}/150`;
+      heroStatEl.textContent =
+        modeId === "drift"
+          ? `BEST ${getModeBest(modeId)} · FREE RUN LAB`
+          : `BEST ${getModeBest(modeId)} · ★ ${getTotalCampaignStars(modeId)}/150`;
     }
-    if (heroLevelsEl) {
+    if (openLevelsBtn) openLevelsBtn.classList.toggle("hidden", modeId === "drift");
+    if (heroLevelsEl && modeId !== "drift") {
       heroLevelsEl.textContent = `${getCampaignModeData(modeId).unlocked}/50`;
     }
     if (heroCardEl && dir !== 0 && !reducedMotion) {
@@ -3844,6 +3863,7 @@
     if (currentMode === "dual") return `DUAL-CORE · LVL ${modeLevel}`;
     if (currentMode === "hunter") return `HUNTER · LVL ${modeLevel}`;
     if (currentMode === "rail") return `HYPER RAIL · LVL ${modeLevel}`;
+    if (currentMode === "drift") return `DRIFT · ${driftSubMode === "rail" ? "HYPER RAIL" : "ORBIT"} · L${modeLevel}`;
     return `${MODES[currentMode].name} · LVL ${modeLevel}`;
   }
 
@@ -3937,6 +3957,17 @@
   let orbitCam3DTimer = 0;
   let orbitCamTimer = 9.0;
   let orbitCamAngle = 0;
+  let driftSubMode = "orbit";
+  let driftMorph = 0;
+  let driftMorphTarget = 0;
+  let driftPhaseTimer = 18.0;
+  let driftMorphGrace = 0;
+  let driftPendingRecoil = false;
+
+  function isRailSubActive() {
+    const pm = getActivePlayMode();
+    return pm === "rail" || (pm === "drift" && driftSubMode === "rail");
+  }
 
   function getOrbitCamParams() {
     const e = orbitCam3D * orbitCam3D * (3 - 2 * orbitCam3D);
@@ -4632,18 +4663,30 @@
     railSpinSpeed = 0;
     railSpinTimer = 0;
     railMidLevelShifted = false;
-    if (playMode === "rail") {
-      railCam3D = 0;
-      railCam3DTarget = 0;
-      railCam3DTimer = 0;
+    if (playMode === "rail" || playMode === "drift") {
+      railCam3D = playMode === "drift" ? 1 : 0;
+      railCam3DTarget = playMode === "drift" ? 1 : 0;
+      railCam3DTimer = playMode === "drift" ? 8.0 : 0;
       railShiftsSince3D = 0;
       railAngle = activeLvl && activeLvl.id >= 6 && Math.floor((activeLvl.id - 1) / 5) % 2 === 1 ? -Math.PI / 2 : 0;
       railTargetAngle = railAngle;
       railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
-      railShiftTimer = 7.5 + Math.random() * 2.5;
+      railShiftTimer = playMode === "drift" ? 4.2 + Math.random() * 2.2 : 7.5 + Math.random() * 2.5;
       railHazardTimer = 1.25;
       railBeamTimer = 6.2;
       railOrbTimer = 0.8;
+    }
+    driftSubMode = "orbit";
+    driftMorph = 0;
+    driftMorphTarget = 0;
+    driftPhaseTimer = 15 + Math.random() * 7;
+    driftMorphGrace = 0;
+    driftPendingRecoil = false;
+    if (playMode === "drift") {
+      orbitCam3D = 1;
+      orbitCam3DTarget = 1;
+      orbitCam3DTimer = 9999;
+      orbitCamAngle = Math.PI / 2 - player.angle;
     }
     bossOrbs = [];
     orbs = [];
@@ -5180,6 +5223,11 @@
     orbitCam3DTimer = 0;
     orbitCamAngle = 0;
     orbitCamTimer = 8.0 + Math.random() * 3.0;
+    driftSubMode = "orbit";
+    driftMorph = 0;
+    driftMorphTarget = 0;
+    driftPendingRecoil = false;
+    driftMorphGrace = 0;
     railMidLevelShifted = false;
     bossOrbs = [];
     chromaWalls = [];
@@ -5241,6 +5289,11 @@
     orbitCam3DTimer = 0;
     orbitCamAngle = 0;
     orbitCamTimer = 8.0 + Math.random() * 3.0;
+    driftSubMode = "orbit";
+    driftMorph = 0;
+    driftMorphTarget = 0;
+    driftPendingRecoil = false;
+    driftMorphGrace = 0;
     chromaWalls = [];
     mines = [];
     if (getActivePlayMode() === "hunter") hunterFuel = 12.0;
@@ -5483,7 +5536,7 @@
 
     const sector = SECTORS[currentSectorIndex];
     const deathPos =
-      getActivePlayMode() === "rail"
+      isRailSubActive()
         ? railToWorld(getRailMetrics().playerX, railPlayerY)
         : {
             x: cx + Math.cos(player.angle) * player.radius,
@@ -5633,11 +5686,12 @@
     if (!reducedMotion) cameraZoom = Math.max(cameraZoom, 1.012);
 
     const playMode = getActivePlayMode();
-    const mRailSwap = playMode === "rail" ? getRailMetrics() : null;
+    const railSwapActive = isRailSubActive();
+    const mRailSwap = railSwapActive ? getRailMetrics() : null;
     const swapPos = mRailSwap ? railToWorld(mRailSwap.playerX, railPlayerY) : { x: cx + Math.cos(player.angle) * player.radius, y: cy + Math.sin(player.angle) * player.radius };
     const px = swapPos.x;
     const py = swapPos.y;
-    const swapColor = playMode === "chroma" ? CHROMA_COLORS[player.lane].hex : playMode === "rail" ? (player.lane === 0 ? "#22d3ee" : "#fbbf24") : sector.accent;
+    const swapColor = playMode === "chroma" ? CHROMA_COLORS[player.lane].hex : railSwapActive ? (player.lane === 0 ? "#22d3ee" : "#fbbf24") : playMode === "drift" ? "#38bdf8" : sector.accent;
     spawnParticles(px, py, swapColor, 9, 125);
     spawnRingWave(px, py, 40, swapColor, 2.2);
 
@@ -7209,18 +7263,21 @@
     const mTier = Math.max(0, modeLevel - 1);
     const milestoneFactor = 1 - Math.exp(-mTier * 0.22);
     const difficulty = activeLvl ? Math.min(1, activeLvl.id / 15) : milestoneFactor;
-    const scoreRamp = Math.log1p(Math.max(0, score) / 48) * 0.74;
+    // Calmer Free Run speed curve (Campaign levels untouched!)
+    const scoreRamp = Math.log1p(Math.max(0, score) / 88) * 0.52;
     const modeBaseSpeed = campCfg
       ? campCfg.speed + (elapsed / 45) * 0.3
       : playMode === "titan"
-      ? 1.75 + scoreRamp * 0.82
+      ? 1.50 + scoreRamp * 0.80
       : playMode === "chroma"
-      ? 1.74 + scoreRamp * 0.92
+      ? 1.50 + scoreRamp * 0.86
       : playMode === "hunter"
-      ? (2.08 + scoreRamp * 0.80) * (hunterSurge > 0 ? 1.35 : 1)
+      ? (1.80 + scoreRamp * 0.78) * (hunterSurge > 0 ? 1.35 : 1)
       : playMode === "dual"
-      ? 1.48 + scoreRamp * 0.86
-      : 1.56 + scoreRamp;
+      ? 1.28 + scoreRamp * 0.82
+      : playMode === "drift"
+      ? 1.32 + scoreRamp * 0.85
+      : 1.34 + scoreRamp;
 
     // Balanced linear speed: inner ring 1.0x, outer ring glides smoothly to 0.74x while scaling with levels & milestones
     const radiusT = Math.max(0, Math.min(1, (player.radius - innerRadius) / Math.max(1, outerRadius - innerRadius)));
@@ -7251,7 +7308,88 @@
       for (const t of player.twinTrail) t.alpha *= 0.89;
     }
 
-    if (playMode !== "rail" && !inSafePractice) {
+    // SINGULARITY DRIFT zero-pause Orbit 3rd-Person <-> Hyper Rail morph coordinator
+    const isDrift = playMode === "drift";
+    if (isDrift && !inSafePractice) {
+      if (driftMorphGrace > 0) driftMorphGrace = Math.max(0, driftMorphGrace - rawDt);
+      const morphStep = rawDt / 1.35;
+      if (driftMorph < driftMorphTarget) driftMorph = Math.min(driftMorphTarget, driftMorph + morphStep);
+      else if (driftMorph > driftMorphTarget) driftMorph = Math.max(driftMorphTarget, driftMorph - morphStep);
+
+      if (driftSubMode === "orbit") {
+        orbitCam3D = 1;
+        orbitCam3DTarget = 1;
+        orbitCamAngle += signedAngleDelta(orbitCamAngle, Math.PI / 2 - player.angle) * Math.min(1, rawDt * 14);
+        if (driftMorphTarget === 0) {
+          driftPhaseTimer -= dt;
+          if (driftPhaseTimer <= 0) {
+            for (const h of hazards) {
+              const hx = cx + Math.cos(h.angle) * laneRadius(h.lane);
+              const hy = cy + Math.sin(h.angle) * laneRadius(h.lane);
+              spawnParticles(hx, hy, "#38bdf8", 5, 110);
+            }
+            hazards = []; solarFlares = []; pulseWaves = []; orbitalHazards = [];
+            driftMorphTarget = 1;
+            driftMorphGrace = 1.6;
+            showToast("⚡ UNCOILING → HYPER RAIL!", "OBSIDIAN VIADUCT SHIFT");
+            playSoftTone(145, 0.36, 0.11, 240);
+          }
+        } else if (driftMorph >= 0.5) {
+          driftSubMode = "rail";
+          hazards = []; solarFlares = []; pulseWaves = []; orbitalHazards = []; orbs = [];
+          railHazards = []; railBeams = []; railOrbs = []; railTrail = [];
+          railAngle = -Math.PI / 2;
+          railTargetAngle = -Math.PI / 2;
+          railCam3D = 1;
+          railCam3DTarget = 1;
+          railCam3DTimer = 7.0 + Math.random() * 3.5;
+          railShiftTimer = 3.6 + Math.random() * 2.4;
+          railShiftWarnTimer = 0;
+          railSpinTimer = 0;
+          railSpinSpeed = 0;
+          railPlayerY = player.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset;
+          driftPhaseTimer = 20 + Math.random() * 8;
+          driftPendingRecoil = false;
+          spawnRailOrb();
+          sectorPill.textContent = getModeLevelLabel();
+        }
+      } else {
+        if (!driftPendingRecoil) {
+          driftPhaseTimer -= dt;
+          if (driftPhaseTimer <= 0) {
+            driftPendingRecoil = true;
+            railCam3DTarget = 1;
+            railSpinTimer = 0;
+            railSpinSpeed = 0;
+            railShiftWarnTimer = 0;
+          }
+        } else if (railCam3D >= 0.92 && driftMorphTarget === 1) {
+          for (const h of railHazards) {
+            const hw = railToWorld(h.x, h.lane === 0 ? -getRailMetrics().laneOffset : getRailMetrics().laneOffset);
+            spawnParticles(hw.x, hw.y, "#38bdf8", 5, 120);
+          }
+          railHazards = []; railBeams = [];
+          driftMorphTarget = 0;
+          driftMorphGrace = 1.6;
+          showToast("⚡ COILING → ORBIT!", "3RD-PERSON SINGULARITY LOOP");
+          playSoftTone(210, 0.34, 0.1, 140);
+        }
+        if (driftMorphTarget === 0 && driftMorph <= 0.5) {
+          driftSubMode = "orbit";
+          driftPendingRecoil = false;
+          railHazards = []; railBeams = []; railOrbs = []; railTrail = [];
+          hazards = []; solarFlares = []; pulseWaves = []; orbitalHazards = [];
+          orbitCam3D = 1;
+          orbitCam3DTarget = 1;
+          orbitCamAngle = Math.PI / 2 - player.angle;
+          driftPhaseTimer = 15 + Math.random() * 7;
+          spawnOrb();
+          sectorPill.textContent = getModeLevelLabel();
+        }
+      }
+    }
+
+    if (playMode !== "rail" && playMode !== "drift" && !inSafePractice) {
       if (orbitCam3DTarget === 1) {
         orbitCam3D = Math.min(1, orbitCam3D + rawDt * (reducedMotion ? 0.85 : 1.05));
         const targetRot = Math.PI / 2 - player.angle;
@@ -7289,7 +7427,7 @@
       }
     }
 
-    if (playMode === "rail") {
+    if (playMode === "rail" || (playMode === "drift" && driftSubMode === "rail")) {
       if (inSafePractice) return;
       const m = getRailMetrics();
       const hTier = getUnlockedHazardTier(activeLvl);
@@ -7302,12 +7440,14 @@
         if (Math.abs(railTargetAngle - railAngle) < 0.35) {
           railCam3D = Math.min(1, railCam3D + rawDt * 1.25);
         }
-        railCam3DTimer -= dt;
-        if (railCam3DTimer <= 0) {
-          railCam3DTarget = 0;
-          railShiftTimer = getNextRailShiftInterval(activeLvl);
-          showToast("⟳ TOP-DOWN 2D", "CLASSIC RAIL VIEW");
-          playSoftTone(175, 0.24, 0.09, 135);
+        if (!driftPendingRecoil) {
+          railCam3DTimer -= dt;
+          if (railCam3DTimer <= 0) {
+            railCam3DTarget = 0;
+            railShiftTimer = isDrift ? (3.2 + Math.random() * 2.4) : getNextRailShiftInterval(activeLvl);
+            showToast("⟳ TOP-DOWN 2D", isDrift ? "ROTATING MAGLEV GRID" : "CLASSIC RAIL VIEW");
+            playSoftTone(175, 0.24, 0.09, 135);
+          }
         }
       } else {
         if (railCam3D > 0) {
@@ -7321,12 +7461,12 @@
           if (railSpinTimer === 0) {
             railSpinSpeed = 0;
             railTargetAngle = Math.round(railAngle / (Math.PI / 2)) * (Math.PI / 2);
-            railShiftTimer = getNextRailShiftInterval(activeLvl);
+            railShiftTimer = isDrift ? (3.2 + Math.random() * 2.4) : getNextRailShiftInterval(activeLvl);
             showToast("⟳ AXIS LOCKED", "STABILIZED 90° TRACK");
             playSoftTone(180, 0.2, 0.08, 140);
           }
         } else {
-          railAngle += (railTargetAngle - railAngle) * Math.min(1, rawDt * 4.2);
+          railAngle += (railTargetAngle - railAngle) * Math.min(1, rawDt * (isDrift ? 5.2 : 4.2));
         }
       }
 
@@ -7334,30 +7474,31 @@
       if (railShiftWarnTimer > 0) {
         railShiftWarnTimer = Math.max(0, railShiftWarnTimer - rawDt);
         if (railShiftWarnTimer === 0) {
-          const canSpin = (!activeLvl && modeLevel >= 2) || (activeLvl && activeLvl.id >= 4);
+          const canSpin = isDrift || (!activeLvl && modeLevel >= 2) || (activeLvl && activeLvl.id >= 4);
           const roll = Math.random();
           const dir = Math.random() < 0.5 ? 1 : -1;
-          if (railCam3DTarget === 0 && (railShiftsSince3D >= 1 || roll < 0.52)) {
+          const backTo3DChance = isDrift ? 0.28 : 0.52;
+          if (railCam3DTarget === 0 && ((!isDrift && railShiftsSince3D >= 1) || roll < backTo3DChance)) {
             railShiftsSince3D = 0;
             railTargetAngle = Math.round((railAngle + Math.PI / 2) / TWO_PI) * TWO_PI - Math.PI / 2;
             railCam3DTarget = 1;
-            railCam3DTimer = 19.0 + Math.random() * 5.0;
-            railShiftCooldown = 1.15;
+            railCam3DTimer = isDrift ? (7.5 + Math.random() * 3.5) : (19.0 + Math.random() * 5.0);
+            railShiftCooldown = 1.05;
             showToast("🎥 3RD-PERSON CHASE!", "HYPER PERSPECTIVE ENGAGED");
             playSoftTone(150, 0.34, 0.11, 230);
-          } else if (canSpin && roll < 0.78) {
+          } else if (canSpin && roll < (isDrift ? 0.62 : 0.78)) {
             railShiftsSince3D++;
-            railSpinSpeed = dir * (0.28 + Math.min(0.24, difficulty * 0.22));
-            railSpinTimer = 6.5 + Math.random() * 4.5;
-            railShiftCooldown = 0.7;
+            railSpinSpeed = dir * (0.34 + Math.min(0.28, difficulty * 0.24));
+            railSpinTimer = 5.5 + Math.random() * 4.0;
+            railShiftCooldown = 0.6;
             showToast("⟳ VORTEX DRIFT!", dir > 0 ? "CW CONTINUOUS SPIN" : "CCW CONTINUOUS SPIN");
             playSoftTone(170, 0.32, 0.1, 210);
           } else {
             railShiftsSince3D++;
             const baseSnap = Math.round(railAngle / (Math.PI / 2)) * (Math.PI / 2);
             railTargetAngle = baseSnap + dir * (Math.PI / 2);
-            railShiftCooldown = 1.15;
-            railShiftTimer = getNextRailShiftInterval(activeLvl);
+            railShiftCooldown = 0.95;
+            railShiftTimer = isDrift ? (3.2 + Math.random() * 2.4) : getNextRailShiftInterval(activeLvl);
             showToast("⟳ GRAVITY SHIFT!", dir > 0 ? "90° CLOCKWISE" : "90° COUNTER-CW");
             playSoftTone(190, 0.28, 0.11, 130);
           }
@@ -7385,7 +7526,8 @@
         }
       }
 
-      const railSpeed = (campCfg ? campCfg.speed : 265 + Math.log1p(Math.max(0, score) / 48) * 145) * (overdriveTimer > 0 ? 1.15 : 1) * (dailyTrialActive ? 1.22 : 1);
+      // Calmer Free Run rail speed curve (Campaign levels untouched!)
+      const railSpeed = (campCfg ? campCfg.speed : 222 + Math.log1p(Math.max(0, score) / 88) * 102) * (overdriveTimer > 0 ? 1.15 : 1) * (dailyTrialActive ? 1.22 : 1);
       railScrollOffset = (railScrollOffset + railSpeed * dt) % 48;
 
       const targetRailY = player.lane === 0 ? -m.laneOffset : m.laneOffset;
@@ -7402,7 +7544,7 @@
         hudDirty = true;
       }
 
-      if (railShiftCooldown <= 0) {
+      if (railShiftCooldown <= 0 && (!isDrift || driftMorphGrace <= 0)) {
         railHazardTimer -= dt;
         if (railHazardTimer <= 0) {
           spawnRailHazard(hTier, railSpeed);
@@ -8406,13 +8548,160 @@
     return equippedSkin === "default" ? sector.accent : cachedSkinObj ? cachedSkinObj.color : sector.accent;
   }
 
+  // --- SINGULARITY DRIFT: From-Scratch Liquid-Chrome Singularity Beetle (Thumper-inspired, zero shadowBlur) ---
+  function drawSingularityBeetle(px, py, heading = 0, scale = 1, bankTilt = 0, flareAmt = 0) {
+    const s = playerSize * 1.18;
+    const flare = Math.max(0, Math.min(1, flareAmt));
+    const wingOpen = flare * 0.28 + (overdriveTimer > 0 ? 0.14 : 0);
+    const wingGap = flare * s * 0.34;
+    const coreGlow = flare > 0.35 || overdriveTimer > 0 ? "#fde047" : "#38bdf8";
+
+    ctx.save();
+    ctx.translate(px, py);
+    if (scale !== 1) ctx.scale(scale, scale);
+    ctx.rotate(heading + bankTilt);
+
+    // Intense additive plasma halo behind beetle
+    const bloomR = s * (2.6 + flare * 0.9);
+    const spr = getGlowSprite(flare > 0.4 ? "253, 224, 71" : "56, 189, 248");
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.38 + audioBass * 0.16 + flare * 0.22;
+    ctx.drawImage(spr, -bloomR, -bloomR, bloomR * 2, bloomR * 2);
+    ctx.restore();
+
+    // Flickering magnetic energy arcs snapping off flanks toward rails
+    ctx.strokeStyle = coreGlow;
+    ctx.lineWidth = 1.4;
+    for (const side of [-1, 1]) {
+      const jitter = Math.sin(bgTime * 46 + side * 2.1) * s * 0.28;
+      ctx.globalAlpha = 0.52 + 0.35 * (0.5 + 0.5 * Math.sin(bgTime * 32 + side));
+      ctx.beginPath();
+      ctx.moveTo(side * s * 0.65, -s * 0.15);
+      ctx.lineTo(side * (s * 1.18 + Math.abs(jitter)), s * 0.15 + jitter * 0.4);
+      ctx.lineTo(side * s * 1.45, s * 0.55);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Multi-layer incandescent core thruster jet (pointing aft along +Y)
+    const jetLen = s * (1.25 + audioBass * 0.75 + flare * 0.85);
+    ctx.fillStyle = "rgba(56, 189, 248, 0.52)";
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.34, s * 0.72);
+    ctx.lineTo(0, s * 0.72 + jetLen * 1.25);
+    ctx.lineTo(s * 0.34, s * 0.72);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = coreGlow;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.2, s * 0.72);
+    ctx.lineTo(0, s * 0.72 + jetLen * 0.82);
+    ctx.lineTo(s * 0.2, s * 0.72);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.1, s * 0.72);
+    ctx.lineTo(0, s * 0.72 + jetLen * 0.45);
+    ctx.lineTo(s * 0.1, s * 0.72);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sculpted obsidian-chrome central chassis & glowing reactor core revealed between plates
+    ctx.fillStyle = "#020617";
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 1.25);
+    ctx.lineTo(s * 0.56, -s * 0.1);
+    ctx.lineTo(s * 0.42, s * 0.88);
+    ctx.lineTo(0, s * 0.72);
+    ctx.lineTo(-s * 0.42, s * 0.88);
+    ctx.lineTo(-s * 0.56, -s * 0.1);
+    ctx.closePath();
+    ctx.fill();
+
+    // Exposed incandescent reactor core strip
+    const cGrad = ctx.createRadialGradient(0, s * 0.12, 1, 0, s * 0.12, s * 0.48);
+    cGrad.addColorStop(0, "#ffffff");
+    cGrad.addColorStop(0.45, coreGlow);
+    cGrad.addColorStop(1, "rgba(14, 165, 233, 0.08)");
+    ctx.fillStyle = cGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, s * 0.12, s * (0.26 + flare * 0.16), s * 0.56, 0, 0, TWO_PI);
+    ctx.fill();
+
+    // Razor-sharp chrome forward mandibles
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = "#e2e8f0";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(side * s * 0.16, -s * 0.86);
+      ctx.lineTo(side * s * 0.42, -s * 1.38);
+      ctx.lineTo(side * s * 0.24, -s * 0.56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Articulated left & right Liquid-Chrome split carapace armor plates (flare open dynamically!)
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(side * wingGap * 0.55, -s * 0.1);
+      ctx.rotate(side * -wingOpen);
+      const plateGrad = ctx.createLinearGradient(side * s * 0.08, -s * 0.8, side * s * 0.95, s * 0.85);
+      plateGrad.addColorStop(0, "#f8fafc");
+      plateGrad.addColorStop(0.28, "#64748b");
+      plateGrad.addColorStop(0.55, "#0f172a");
+      plateGrad.addColorStop(0.82, "#38bdf8");
+      plateGrad.addColorStop(1, "#020617");
+      ctx.fillStyle = plateGrad;
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(side * s * 0.06, -s * 0.68);
+      ctx.lineTo(side * s * 0.82, -s * 0.12);
+      ctx.lineTo(side * s * 0.98, s * 0.54);
+      ctx.lineTo(side * s * 0.42, s * 0.96);
+      ctx.lineTo(side * s * 0.08, s * 0.62);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Chrome specular ridge along each wing plate
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(side * s * 0.18, -s * 0.46);
+      ctx.lineTo(side * s * 0.68, s * 0.08);
+      ctx.lineTo(side * s * 0.36, s * 0.76);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Forward sapphire sensor lens
+    ctx.fillStyle = "#020617";
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.56, s * 0.18, s * 0.24, 0, 0, TWO_PI);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#67e8f9";
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.6, s * 0.09, 0, TWO_PI);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
   function drawPlayerShape(px, py, color, coreColor, alpha = 1, angleOverride = player.angle, scale = 1) {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(px, py);
     if (scale !== 1) ctx.scale(scale, scale);
-    // Additive neon bloom aura behind the orb via cached glow sprite
-    const bloomR = playerSize * (overdriveTimer > 0 ? 3.1 : 2.35);
+    // Additive neon bloom aura behind the ship via cached glow sprite
+    const bloomR = playerSize * (overdriveTimer > 0 ? 3.1 : 2.4);
     const bloomSpr = getGlowSprite(color);
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -8420,63 +8709,239 @@
     ctx.drawImage(bloomSpr, -bloomR, -bloomR, bloomR * 2, bloomR * 2);
     ctx.restore();
 
+    const s = playerSize;
     if (equippedSkin === "comet") {
+      // 3D Sculpted Interceptor: split-shaded delta wings, dorsal spine ridge, glowing canopy, twin engines
       ctx.rotate(angleOverride + (player.direction > 0 ? Math.PI / 2 : -Math.PI / 2));
-      ctx.fillStyle = color;
+      // Subtle 3D underside drop shadow rim
+      ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
       ctx.beginPath();
-      ctx.moveTo(playerSize * 1.35, 0);
-      ctx.lineTo(-playerSize * 0.8, playerSize * 0.85);
-      ctx.lineTo(-playerSize * 0.35, 0);
-      ctx.lineTo(-playerSize * 0.8, -playerSize * 0.85);
+      ctx.moveTo(s * 1.4, 2.2);
+      ctx.lineTo(-s * 0.86, s * 0.94 + 2.2);
+      ctx.lineTo(-s * 0.36, 2.2);
+      ctx.lineTo(-s * 0.86, -s * 0.94 + 2.2);
       ctx.closePath();
       ctx.fill();
-    } else if (equippedSkin === "ring") {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, playerSize * 0.95, 0, TWO_PI);
-      ctx.stroke();
-      ctx.fillStyle = coreColor;
-      ctx.beginPath();
-      ctx.arc(0, 0, playerSize * 0.32, 0, TWO_PI);
-      ctx.fill();
-    } else if (equippedSkin === "star") {
-      ctx.rotate(coreRot * 2);
+      // Left (lit) wing facet
       ctx.fillStyle = color;
       ctx.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const rad = i % 2 === 0 ? playerSize * 1.25 : playerSize * 0.5;
+      ctx.moveTo(s * 1.42, 0);
+      ctx.lineTo(-s * 0.85, -s * 0.92);
+      ctx.lineTo(-s * 0.38, 0);
+      ctx.closePath();
+      ctx.fill();
+      // Right (shadowed gunmetal) wing facet for real 3D crease
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.moveTo(s * 1.42, 0);
+      ctx.lineTo(-s * 0.38, 0);
+      ctx.lineTo(-s * 0.85, s * 0.92);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = alpha * 0.62;
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.globalAlpha = alpha;
+      // Brushed-steel outer wing bevels
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(s * 1.42, 0);
+      ctx.lineTo(-s * 0.85, -s * 0.92);
+      ctx.lineTo(-s * 0.38, 0);
+      ctx.lineTo(-s * 0.85, s * 0.92);
+      ctx.closePath();
+      ctx.stroke();
+      // Raised dorsal spine ridge
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.34, 0);
+      ctx.lineTo(s * 1.18, 0);
+      ctx.stroke();
+      // Glowing glass cockpit canopy
+      ctx.fillStyle = coreColor;
+      ctx.beginPath();
+      ctx.ellipse(s * 0.28, 0, s * 0.34, s * 0.16, 0, 0, TWO_PI);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(s * 0.36, -s * 0.05, s * 0.09, 0, TWO_PI);
+      ctx.fill();
+      // Twin rear engine thruster ports
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(-s * 0.64, -s * 0.38, s * 0.14, 0, TWO_PI);
+      ctx.arc(-s * 0.64, s * 0.38, s * 0.14, 0, TWO_PI);
+      ctx.fill();
+    } else if (equippedSkin === "ring") {
+      // 3D Machined Torus Gyro: gunmetal outer ring, specular bevel arc, glowing channel, spherical nucleus
+      ctx.strokeStyle = "rgba(2, 6, 23, 0.85)";
+      ctx.lineWidth = 6.2;
+      ctx.beginPath();
+      ctx.arc(0, 2.0, s * 0.96, 0, TWO_PI);
+      ctx.stroke();
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 5.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.96, 0, TWO_PI);
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.96, 0, TWO_PI);
+      ctx.stroke();
+      // Top-left brushed-steel specular bevel arc
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 1.06, Math.PI * 0.9, Math.PI * 1.75);
+      ctx.stroke();
+      // 3D spherical nucleus orb
+      const nGrad = ctx.createRadialGradient(-s * 0.14, -s * 0.14, s * 0.04, 0, 0, s * 0.42);
+      nGrad.addColorStop(0, "#ffffff");
+      nGrad.addColorStop(0.45, coreColor);
+      nGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = nGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.42, 0, TWO_PI);
+      ctx.fill();
+    } else if (equippedSkin === "star") {
+      // 3D Faceted Crystalline Star: alternating lit/shadowed bevel facets + glowing core gem
+      ctx.rotate(coreRot * 1.4);
+      const pts = 8;
+      for (let i = 0; i < pts; i++) {
+        const a0 = (i * TWO_PI) / pts;
+        const a1 = ((i + 0.5) * TWO_PI) / pts;
+        const a2 = ((i + 1) * TWO_PI) / pts;
+        const rTip = s * 1.28;
+        const rVal = s * 0.52;
+        // Lit facet half
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a0) * rTip, Math.sin(a0) * rTip);
+        ctx.lineTo(Math.cos(a1) * rVal, Math.sin(a1) * rVal);
+        ctx.closePath();
+        ctx.fill();
+        // Shadowed facet half for crisp 3D diamond ridge
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a1) * rVal, Math.sin(a1) * rVal);
+        ctx.lineTo(Math.cos(a2) * rTip, Math.sin(a2) * rTip);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.globalAlpha = alpha;
+      }
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i < pts * 2; i++) {
+        const rad = i % 2 === 0 ? s * 1.28 : s * 0.52;
         const a = (i * Math.PI) / 4;
         if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
         else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
       }
       ctx.closePath();
+      ctx.stroke();
+      const sGrad = ctx.createRadialGradient(-s * 0.12, -s * 0.12, s * 0.04, 0, 0, s * 0.4);
+      sGrad.addColorStop(0, "#ffffff");
+      sGrad.addColorStop(0.55, coreColor);
+      sGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = sGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.38, 0, TWO_PI);
       ctx.fill();
     } else if (equippedSkin === "hex") {
-      ctx.rotate(coreRot * 1.6);
-      ctx.fillStyle = color;
+      // 3D Beveled Armored Hex-Drone: dark hull rim, brushed-steel highlights, 6 rivets, optical sphere
+      ctx.rotate(coreRot * 1.2);
+      ctx.fillStyle = "rgba(2, 6, 23, 0.85)";
       ctx.beginPath();
       for (let i = 0; i < 6; i++) {
         const a = (i * TWO_PI) / 6;
-        const x = Math.cos(a) * playerSize * 1.1;
-        const y = Math.sin(a) * playerSize * 1.1;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        const hx = Math.cos(a) * s * 1.14;
+        const hy = Math.sin(a) * s * 1.14 + 2.2;
+        if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
       }
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = coreColor;
+      const hGrad = ctx.createLinearGradient(-s, -s, s, s);
+      hGrad.addColorStop(0, "#cbd5e1");
+      hGrad.addColorStop(0.28, color);
+      hGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = hGrad;
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(0, 0, playerSize * 0.42, 0, TWO_PI);
+      for (let i = 0; i < 6; i++) {
+        const a = (i * TWO_PI) / 6;
+        const hx = Math.cos(a) * s * 1.12;
+        const hy = Math.sin(a) * s * 1.12;
+        if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+      }
+      ctx.closePath();
       ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * TWO_PI) / 6;
+        const hx = Math.cos(a) * s * 0.72;
+        const hy = Math.sin(a) * s * 0.72;
+        if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      const eyeGrad = ctx.createRadialGradient(-s * 0.14, -s * 0.14, s * 0.04, 0, 0, s * 0.48);
+      eyeGrad.addColorStop(0, "#ffffff");
+      eyeGrad.addColorStop(0.5, coreColor);
+      eyeGrad.addColorStop(1, color);
+      ctx.fillStyle = eyeGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.46, 0, TWO_PI);
+      ctx.fill();
+      // 6 corner hull rivets
+      ctx.fillStyle = "#e2e8f0";
+      for (let i = 0; i < 6; i++) {
+        const a = (i * TWO_PI) / 6;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * s * 0.94, Math.sin(a) * s * 0.94, 1.15, 0, TWO_PI);
+        ctx.fill();
+      }
     } else {
-      ctx.fillStyle = color;
+      // 3D Armored Plasma Orb (Default & Prism): true spherical shading, equatorial band, glass glint
+      ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
       ctx.beginPath();
-      ctx.arc(0, 0, playerSize, 0, TWO_PI);
+      ctx.arc(0, 2.2, s * 1.04, 0, TWO_PI);
       ctx.fill();
-      ctx.fillStyle = coreColor;
+      const oGrad = ctx.createRadialGradient(-s * 0.34, -s * 0.34, s * 0.08, 0, 0, s * 1.06);
+      oGrad.addColorStop(0, "#ffffff");
+      oGrad.addColorStop(0.32, coreColor);
+      oGrad.addColorStop(0.68, color);
+      oGrad.addColorStop(1, "#070d1d");
+      ctx.fillStyle = oGrad;
       ctx.beginPath();
-      ctx.arc(0, 0, playerSize * 0.48, 0, TWO_PI);
+      ctx.arc(0, 0, s * 1.04, 0, TWO_PI);
+      ctx.fill();
+      // Brushed-steel equatorial containment band
+      ctx.strokeStyle = "rgba(203, 213, 225, 0.72)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 1.04, s * 0.36, -0.35, 0, TWO_PI);
+      ctx.stroke();
+      // Inner plasma core lens
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.28, 0, TWO_PI);
+      ctx.fill();
+      // Crisp top-left glass specular highlight
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.34, -s * 0.36, s * 0.24, s * 0.14, -0.6, 0, TWO_PI);
       ctx.fill();
     }
     ctx.restore();
@@ -8954,8 +9419,9 @@
       ctx.fillRect(0, 0, width, height);
     }
 
-    // --- HYPER RAIL Dedicated 2-Line Straight-Track Renderer (2D + Smooth 2.5D Chase Camera) ---
-    const isRailScene = getActivePlayMode() === "rail" && state !== "MENU";
+    // --- HYPER RAIL / SINGULARITY DRIFT Dedicated 2-Line Straight-Track Renderer ---
+    const isRailScene = isRailSubActive() && state !== "MENU";
+    const isDriftMode = getActivePlayMode() === "drift";
     if (isRailScene) {
       const m = getRailMetrics();
       const startX = -m.edgeExtent;
@@ -9488,19 +9954,19 @@
           ctx.globalAlpha = 1;
         }
 
-        // Player equipped Orb Skin hovering high in foreground with hover beam, under-hull keel & thrusters
+        // Player equipped Orb Skin or Liquid-Chrome Singularity Beetle hovering in foreground
         if (state === "PLAYING" || state === "PAUSED") {
           const pFloor = projectRailPoint(m.playerX, railPlayerY, 0, railCam3D, m);
           const pPos = projectRailPoint(m.playerX, railPlayerY, 16 * e, railCam3D, m);
           const targetYNow = player.lane === 0 ? -m.laneOffset : m.laneOffset;
           const bankTilt = Math.max(-0.35, Math.min(0.35, ((targetYNow - railPlayerY) / Math.max(1, m.laneOffset)) * 0.45)) * e;
-          const pCol = getSkinColor(sector);
+          const pCol = isDriftMode ? "#38bdf8" : getSkinColor(sector);
           // Grounded floor shadow + glowing hover-beam cone
           ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
           ctx.beginPath();
           ctx.ellipse(pFloor.x, pFloor.y, playerSize * 1.35 * pFloor.scale, playerSize * 0.5 * pFloor.scale, 0, 0, TWO_PI);
           ctx.fill();
-          ctx.fillStyle = "rgba(34, 211, 238, 0.22)";
+          ctx.fillStyle = "rgba(56, 189, 248, 0.24)";
           ctx.beginPath();
           ctx.moveTo(pPos.x - playerSize * 0.65 * pPos.scale, pPos.y + 3);
           ctx.lineTo(pPos.x + playerSize * 0.65 * pPos.scale, pPos.y + 3);
@@ -9508,16 +9974,26 @@
           ctx.lineTo(pFloor.x - playerSize * 1.15 * pFloor.scale, pFloor.y);
           ctx.closePath();
           ctx.fill();
-          // Dual rear thruster exhaust plumes
-          const plumeL = (12 + audioBass * 9) * pPos.scale * e;
-          ctx.fillStyle = "rgba(56, 189, 248, 0.68)";
-          ctx.beginPath();
-          ctx.ellipse(pPos.x - 5 * pPos.scale, pPos.y + 8 * pPos.scale + plumeL * 0.35, 2.8 * pPos.scale, plumeL * 0.55, 0, 0, TWO_PI);
-          ctx.ellipse(pPos.x + 5 * pPos.scale, pPos.y + 8 * pPos.scale + plumeL * 0.35, 2.8 * pPos.scale, plumeL * 0.55, 0, 0, TWO_PI);
-          ctx.fill();
-          // 3D dark-steel under-hull keel for solid physical thickness
-          drawPlayerShape(pPos.x, pPos.y + 5 * e * pPos.scale, "#0f172a", "#475569", 0.95, railAngle - Math.PI / 2 + bankTilt, pPos.scale * 1.04);
-          drawPlayerShape(pPos.x, pPos.y, pCol, sector.playerCore, 1, railAngle - Math.PI / 2 + bankTilt, pPos.scale);
+          if (isDriftMode) {
+            // Live chrome deck reflection beneath the Singularity Beetle
+            ctx.fillStyle = "rgba(226, 232, 240, 0.18)";
+            ctx.beginPath();
+            ctx.ellipse(pFloor.x, pFloor.y, playerSize * 1.7 * pFloor.scale, playerSize * 0.34 * pFloor.scale, 0, 0, TWO_PI);
+            ctx.fill();
+            const flareAmt = Math.min(1, audioBass * 0.65 + (dashPhaseTimer > 0 ? 0.5 : 0) + (driftMorph > 0.02 && driftMorph < 0.98 ? 0.85 : 0));
+            drawSingularityBeetle(pPos.x, pPos.y, 0, pPos.scale * 1.12, bankTilt, flareAmt);
+          } else {
+            // Dual rear thruster exhaust plumes
+            const plumeL = (12 + audioBass * 9) * pPos.scale * e;
+            ctx.fillStyle = "rgba(56, 189, 248, 0.68)";
+            ctx.beginPath();
+            ctx.ellipse(pPos.x - 5 * pPos.scale, pPos.y + 8 * pPos.scale + plumeL * 0.35, 2.8 * pPos.scale, plumeL * 0.55, 0, 0, TWO_PI);
+            ctx.ellipse(pPos.x + 5 * pPos.scale, pPos.y + 8 * pPos.scale + plumeL * 0.35, 2.8 * pPos.scale, plumeL * 0.55, 0, 0, TWO_PI);
+            ctx.fill();
+            // 3D dark-steel under-hull keel for solid physical thickness
+            drawPlayerShape(pPos.x, pPos.y + 5 * e * pPos.scale, "#0f172a", "#475569", 0.95, railAngle - Math.PI / 2 + bankTilt, pPos.scale * 1.04);
+            drawPlayerShape(pPos.x, pPos.y, pCol, sector.playerCore, 1, railAngle - Math.PI / 2 + bankTilt, pPos.scale);
+          }
         }
         ctx.restore();
       } else {
@@ -9778,9 +10254,14 @@
           ctx.globalAlpha = 1;
         }
 
-        // Player equipped Orb Skin facing straight into the Core
+        // Player equipped Orb Skin or Liquid-Chrome Singularity Beetle facing straight into the Core
         if (state === "PLAYING" || state === "PAUSED") {
-          drawPlayerShape(m.playerX, railPlayerY, getSkinColor(sector), sector.playerCore, 1, railAngle - Math.PI / 2, 1);
+          if (isDriftMode) {
+            const flareAmt = Math.min(1, audioBass * 0.6 + (dashPhaseTimer > 0 ? 0.5 : 0));
+            drawSingularityBeetle(m.playerX, railPlayerY, Math.PI / 2, 1.05, 0, flareAmt);
+          } else {
+            drawPlayerShape(m.playerX, railPlayerY, getSkinColor(sector), sector.playerCore, 1, railAngle - Math.PI / 2, 1);
+          }
         }
 
         ctx.restore();
@@ -10407,6 +10888,63 @@
       ctx.fillText("▲", cx, cy + outerRadius);
       ctx.restore();
     } else {
+      // Render Obsidian Chrome Maglev Viaduct deck & rhythmic bass-reactive chevron light-bars in SINGULARITY DRIFT
+      if (isDriftMode && state !== "MENU") {
+        const deckW = outerRadius - innerRadius;
+        const deckMid = (innerRadius + outerRadius) * 0.5;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, deckMid, 0, TWO_PI);
+        ctx.lineWidth = deckW;
+        ctx.strokeStyle = "rgba(8, 14, 28, 0.52)";
+        ctx.stroke();
+        // Brushed liquid-metal outer/inner guardrail rims
+        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.42)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, innerRadius - 6, 0, TWO_PI);
+        ctx.moveTo(cx + outerRadius + 6, cy);
+        ctx.arc(cx, cy, outerRadius + 6, 0, TWO_PI);
+        ctx.stroke();
+        // 18 bass-reactive embedded floor chevron light-bars
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.22 + audioBass * 0.34 + beatPulse * 0.16})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i < 18; i++) {
+          const a = (i * TWO_PI) / 18 - bgTime * 0.25;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const aTip = a + 0.045;
+          const ct = Math.cos(aTip), st = Math.sin(aTip);
+          ctx.moveTo(cx + ca * (innerRadius + 8), cy + sa * (innerRadius + 8));
+          ctx.lineTo(cx + ct * deckMid, cy + st * deckMid);
+          ctx.lineTo(cx + ca * (outerRadius - 8), cy + sa * (outerRadius - 8));
+        }
+        ctx.stroke();
+        // Periodic plasma discharge nodes along outer chrome rim
+        ctx.fillStyle = audioBass > 0.45 ? "#fde047" : "#38bdf8";
+        for (let i = 0; i < 8; i++) {
+          const na = (i * TWO_PI) / 8 + bgTime * 0.15;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(na) * (outerRadius + 6), cy + Math.sin(na) * (outerRadius + 6), 2.8, 0, TWO_PI);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      // Seamless Morph Shockwave Ribbon when uncoiling / coiling between Orbit & Hyper Rail
+      if (isDriftMode && driftMorph > 0.02 && driftMorph < 0.98) {
+        const mAlpha = Math.sin(driftMorph * Math.PI);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `rgba(226, 232, 240, ${mAlpha * 0.65})`;
+        ctx.lineWidth = 8 + mAlpha * 18;
+        ctx.beginPath();
+        ctx.arc(cx, cy, (innerRadius + outerRadius) * 0.5, 0, TWO_PI);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${mAlpha * 0.85})`;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+      }
       drawRing(innerRadius, (player.lane === 0 || renderMode === "dual") && state === "PLAYING", sector);
       drawRing(outerRadius, (player.lane === 1 || renderMode === "dual") && state === "PLAYING", sector);
     }
@@ -11400,9 +11938,15 @@
           ctx.lineTo(-playerSize * 0.9, 0);
           ctx.closePath();
           ctx.fill();
-          // 3D dark-gunmetal under-hull keel
-          drawPlayerShape(0, -hoverH + 5 * ocP.e, "#0f172a", "#475569", 0.95, 0, 1.05);
-          drawPlayerShape(0, -hoverH, drawCol, drawCore, 1, 0, 1.05);
+          // 3D dark-gunmetal under-hull keel (or Liquid-Chrome Singularity Beetle in Drift mode!)
+          const screenHeading = player.angle + ocP.rot;
+          if (isDriftMode) {
+            const flareAmt = Math.min(1, audioBass * 0.65 + (dashPhaseTimer > 0 ? 0.5 : 0) + (driftMorph > 0.02 && driftMorph < 0.98 ? 0.85 : 0));
+            drawSingularityBeetle(0, -hoverH, screenHeading + Math.PI / 2, 1.12, 0, flareAmt);
+          } else {
+            drawPlayerShape(0, -hoverH + 5 * ocP.e, "#0f172a", "#475569", 0.95, screenHeading, 1.05);
+            drawPlayerShape(0, -hoverH, drawCol, drawCore, 1, screenHeading, 1.05);
+          }
           if (renderMode === "chroma") {
             ctx.font = "900 11px system-ui, sans-serif";
             ctx.textAlign = "center";
